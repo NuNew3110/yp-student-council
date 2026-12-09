@@ -8,6 +8,7 @@ import AdminOrganizationManager from "@/components/AdminOrganizationManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
 import AdminFeedbackManager from "@/components/AdminFeedbackManager";
 import AdminArchiveManager from "@/components/AdminArchiveManager";
+import AdminDashboardManager from "@/components/AdminDashboardManager";
 
 type Section = "dashboard" | "news" | "projects" | "voting" | "organization" | "pages" | "feedback" | "archive";
 
@@ -123,11 +124,7 @@ export default function AdminWorkspace({ section }: { section: Section }) {
         {!["news","projects","voting","organization","pages","feedback"].includes(active) && <div className="mb-5 rounded-xl border border-[#ead7e9] bg-[#fff7fc] px-4 py-3 text-sm text-[#71316f]"><strong>หมายเหตุ:</strong> หมวดนี้ยังอยู่ระหว่างพัฒนาและยังไม่เชื่อมต่อการบันทึกข้อมูลจริง</div>}
         {notice && <div role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
 
-        {active === "dashboard" && <div className="grid gap-5">
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{ n: "ข่าวสาร", v: "—", s: "รายการเผยแพร่" }, { n: "โครงการ", v: "—", s: "กำลังดำเนินการ" }, { n: "ระบบโหวต", v: "—", s: "หัวข้อที่เปิดอยู่" }, { n: "ข้อเสนอแนะ", v: "—", s: "เรื่องที่รอตรวจสอบ" }].map(x => <Panel key={x.n}><div className="text-sm text-[#817584]">{x.n}</div><div className="mt-2 text-3xl font-bold text-[#211C8A]">{x.v}</div><div className="mt-1 text-xs text-[#9a8e9e]">{x.s} · ยังไม่มีข้อมูลจริง</div></Panel>)}</div>
-          <Panel><div className="mb-4 flex items-center justify-between"><div><h2 className="font-bold text-[#211C8A]">งานที่ควรตรวจสอบ</h2><p className="mt-1 text-xs text-[#817584]">ทางลัดไปยังรายการที่ต้องจัดการในแต่ละหมวด</p></div></div><div className="grid gap-3 md:grid-cols-2">{[{ t: "ตรวจสอบข้อเสนอแนะใหม่", d: "เปิดกล่องข้อเสนอแนะและพิจารณารับเรื่อง", s: "feedback" as Section },{t:"ตรวจทานข่าวก่อนเผยแพร่",d:"ตรวจสอบเนื้อหา รูปภาพ และกำหนดการ",s:"news" as Section},{t:"อัปเดตความคืบหน้าโครงการ",d:"บันทึกความคืบหน้าพร้อมหลักฐาน",s:"projects" as Section},{t:"ตรวจสอบช่วงเวลาโหวต",d:"ดูสถานะและช่วงเวลาของหัวข้อโหวต",s:"voting" as Section}].map(x=><button key={x.t} onClick={()=>setActive(x.s)} className="rounded-xl border border-[#eee6ef] p-4 text-left hover:border-[#d9b5d6] hover:bg-[#fffafe]"><div className="font-semibold">{x.t}</div><div className="mt-1 text-xs text-[#817584]">{x.d}</div><div className="mt-3 text-xs font-bold text-[#94007D]">ไปยังหมวดนี้ →</div></button>)}</div></Panel>
-          <Panel><h2 className="font-bold text-[#211C8A]">เริ่มต้นใช้งาน</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[#817584]">เลือกหมวดจากแถบเมนูด้านซ้าย แต่ละหมวดมีเครื่องมือเฉพาะตามชนิดข้อมูล เช่น ตัวแก้ไขข่าว ตัวติดตามโครงการ และตัวสร้างโพล ไม่ใช้แบบฟอร์มกลางร่วมกัน</p></Panel>
-        </div>}
+        {active === "dashboard" && <AdminDashboardManager />}
 
         {active === "news" && <AdminNewsManager />}
 

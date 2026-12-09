@@ -18,6 +18,7 @@ type NewsItem = {
   id: string;
   title: string;
   type?: string;
+  featured?: boolean;
   summary?: string;
   content?: string;
   coverImage?: string;
@@ -32,6 +33,7 @@ type NewsItem = {
 const emptyForm = {
   title: "",
   type: "ประกาศ",
+  featured: false,
   summary: "",
   content: "",
   coverImage: "",
@@ -124,6 +126,7 @@ export default function AdminNewsManager() {
     setForm({
       title: item.title || "",
       type: item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ",
+      featured: item.featured === true,
       summary: item.summary || "",
       content: item.content || "",
       coverImage: item.coverImage || "",
@@ -164,6 +167,7 @@ export default function AdminNewsManager() {
       const payload = {
         ...form,
         title: form.title.trim(),
+        featured: form.type === "ประกาศ" && form.featured,
         publishAtTimestamp,
         visible: form.status === "published",
         publishedAt: form.status === "published" ? serverTimestamp() : null,
@@ -270,6 +274,7 @@ export default function AdminNewsManager() {
                     <span className="text-xs text-[#817584]">{item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ"} · ปีการศึกษา {item.academicYear || "2569"}</span>
                   </div>
                   <h3 className="font-semibold text-[#2e2532]">{item.title}</h3>
+                  {item.featured && item.type !== "กิจกรรม" && <span className="mt-1 inline-flex w-fit rounded-full bg-[#FFECF5] px-2.5 py-1 text-xs font-semibold text-[#94007D]">ประกาศเด่นหน้าแรก</span>}
                   {item.summary && <p className="mt-1 line-clamp-2 text-sm text-[#817584]">{item.summary}</p>}
                   {item.status === "scheduled" && item.publishAt && <p className="mt-1 text-xs font-medium text-blue-700">กำหนดเผยแพร่: {item.publishAt.replace("T", " ") } (เวลาไทย)</p>}
                 </div>
@@ -311,6 +316,12 @@ export default function AdminNewsManager() {
               <label className={labelClass}>วันที่เกี่ยวข้อง (ถ้ามี)
                 <input type="date" value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} className={inputClass} />
               </label>
+              {form.type === "ประกาศ" && (
+                <label className="sm:col-span-2 flex items-start gap-3 rounded-xl border border-[#ead6e8] bg-[#fff8fc] p-3.5 text-sm text-[#34283a]">
+                  <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="mt-0.5 size-4 accent-[#94007D]" />
+                  <span><strong className="block">แสดงเป็นประกาศเด่นบนหน้าแรก</strong><span className="mt-0.5 block text-xs text-[#817584]">นำประกาศนี้ไปแสดงในช่องสี่เหลี่ยมใหญ่เดิมบนหน้าแรก แทนข้อความแนะนำเว็บไซต์</span></span>
+                </label>
+              )}
               <label className={labelClass}>กำหนดเวลาเผยแพร่ (เวลาไทย)
                 <input type="datetime-local" value={form.publishAt} onChange={(e) => setForm({ ...form, publishAt: e.target.value })} className={inputClass} />
               </label>

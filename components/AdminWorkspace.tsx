@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
+import Link from "next/link";
 import { db } from "@/lib/firebase";
 import AdminDashboardManager from "@/components/AdminDashboardManager";
 import AdminNewsManager from "@/components/AdminNewsManager";
@@ -49,7 +50,11 @@ export default function AdminWorkspace({ section }: { section: Section }) {
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
           <span className="hidden rounded-full bg-[#FFECF5] px-3 py-2 text-xs font-semibold text-[#7d247a] sm:inline-flex">ปีการศึกษา {academicYear}</span>
-          <div className="text-right">
+          <Link href="/" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#ead8e8] bg-white px-3 text-xs font-semibold text-[#94007D] transition hover:bg-[#FFECF5] sm:px-4 sm:text-sm">
+            <span aria-hidden="true">←</span>
+            <span>กลับหน้าหลัก</span>
+          </Link>
+          <div className="hidden text-right sm:block">
             <div className="text-sm font-semibold">ผู้ดูแลระบบ</div>
             <div className="text-xs text-[#827785]">พื้นที่ผู้ดูแลระบบ</div>
           </div>

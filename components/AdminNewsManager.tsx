@@ -266,6 +266,7 @@ export default function AdminNewsManager() {
                   </div>
                   <h3 className="font-semibold text-[#2e2532]">{item.title}</h3>
                   {item.summary && <p className="mt-1 line-clamp-2 text-sm text-[#817584]">{item.summary}</p>}
+                  {item.status === "scheduled" && item.publishAt && <p className="mt-1 text-xs font-medium text-blue-700">กำหนดเผยแพร่: {item.publishAt.replace("T", " ") } (เวลาไทย)</p>}
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
                   <button onClick={() => openEdit(item)} className="min-h-9 rounded-lg border border-[#e7dce8] px-3 text-sm font-semibold text-[#211C8A] hover:bg-[#FFECF5]">แก้ไข</button>

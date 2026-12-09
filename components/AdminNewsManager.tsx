@@ -12,6 +12,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import AdminLivePreview from "@/components/AdminLivePreview";
 
 type NewsItem = {
   id: string;
@@ -326,6 +327,9 @@ export default function AdminNewsManager() {
                   <option value="draft">ฉบับร่าง</option><option value="published">เผยแพร่แล้ว</option><option value="scheduled">ตั้งเวลาเผยแพร่ (ต้องกำหนดวันและเวลาก่อน)</option>
                 </select>
               </label>
+            </div>
+            <div className="mt-5">
+              <AdminLivePreview title={form.title} subtitle={form.type} description={form.summary || form.content} imageUrl={form.coverImage} metadata={form.eventDate ? new Date(form.eventDate+"T00:00:00").toLocaleDateString("th-TH") : "ปีการศึกษา "+form.academicYear} status={form.status==="published"?"พร้อมเผยแพร่":form.status==="scheduled"?"ตั้งเวลาเผยแพร่":"ฉบับร่าง"} />
             </div>
             <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-[#eee6ef] pt-4">
               <button type="button" onClick={() => setEditorOpen(false)} className="min-h-10 rounded-xl border border-[#e7dce8] px-4 text-sm font-semibold text-[#211C8A]">ยกเลิก</button>

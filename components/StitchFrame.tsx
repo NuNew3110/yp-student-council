@@ -327,7 +327,7 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
       title: desktopSlide.querySelector<HTMLElement>("h1, h2"),
       summary: desktopSlide.querySelector<HTMLElement>("p"),
       image: desktopSlide.querySelector<HTMLImageElement>("img"),
-      badge: desktopSlide.querySelector<HTMLElement>("span"),
+      badge: desktopSlide.querySelector<HTMLElement>("span.inline-flex"),
       buttons: Array.from(desktopSlide.querySelectorAll<HTMLElement>("button, a"))
     } : null,
     mobileCard ? {
@@ -335,7 +335,7 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
       title: mobileCard.querySelector<HTMLElement>("h1, h2"),
       summary: mobileCard.querySelector<HTMLElement>("p"),
       image: mobileCard.querySelector<HTMLImageElement>("img"),
-      badge: mobileCard.querySelector<HTMLElement>("span"),
+      badge: mobileCard.querySelector<HTMLElement>("span.inline-flex"),
       buttons: Array.from(mobileCard.querySelectorAll<HTMLElement>("button, a"))
     } : null
   ].filter(Boolean) as Array<{root:HTMLElement;title:HTMLElement|null;summary:HTMLElement|null;image:HTMLImageElement|null;badge:HTMLElement|null;buttons:HTMLElement[]}>;

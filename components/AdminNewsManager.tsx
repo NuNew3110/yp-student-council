@@ -145,6 +145,10 @@ export default function AdminNewsManager() {
   async function saveNews(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!db || !form.title.trim()) return;
+    if (form.type === "ประกาศ" && form.featured && !form.coverImage) {
+      setError("กรุณาอัปโหลดภาพก่อนเพิ่มประกาศนี้ลงสไลด์หน้าแรก");
+      return;
+    }
     setSaving(true);
     setError("");
     setNotice("");

@@ -232,6 +232,138 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
   }
 }
 
+
+type HomeNews = { id: string; title?: string; type?: string; summary?: string; content?: string; coverImage?: string; eventDate?: string; link?: string; academicYear?: string; status?: string; visible?: boolean };
+type HomeProject = { id: string; title?: string; description?: string; owner?: string; department?: string; progress?: number; status?: string; academicYear?: string; visible?: boolean };
+
+function formatThaiDate(value?: string) {
+  if (!value) return "";
+  const date = new Date(value + (value.length === 10 ? "T00:00:00" : ""));
+  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", year: "numeric" }).format(date);
+}
+
+function renderHomeNews(doc: Document, items: HomeNews[]) {
+  const yearSelect = doc.querySelector<HTMLSelectElement>("#year-select");
+  const selectedYear = yearSelect?.value || "2569";
+  const visible = items.filter((item) => (item.academicYear || "2569") === selectedYear)
+    .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || "")).slice(0, 2);
+
+  const section = doc.querySelector<HTMLElement>("section#activities");
+  if (!section) return;
+  const grid = section.querySelector<HTMLElement>(".grid");
+  if (!grid) return;
+  const mobile = doc.documentElement.clientWidth <= 600 || !!doc.querySelector("meta[name='viewport']")?.getAttribute("content")?.includes("width=device-width");
+  const template = grid.querySelector<HTMLElement>("article") || section.querySelector<HTMLElement>("article");
+  if (!template) return;
+  grid.querySelectorAll("[data-yp-dynamic-news]").forEach((node) => node.remove());
+  const originals = Array.from(grid.querySelectorAll<HTMLElement>("article"));
+  originals.forEach((node) => { if (node !== template) node.remove(); });
+  template.style.display = "none";
+
+  if (visible.length === 0) {
+    let empty = grid.querySelector<HTMLElement>("[data-yp-news-empty]");
+    if (!empty) {
+      empty = doc.createElement("p");
+      empty.dataset.ypNewsEmpty = "true";
+      empty.className = "rounded-xl border border-dashed border-light-outline-variant p-6 text-center text-sm text-light-on-surface-variant";
+      grid.appendChild(empty);
+    }
+    empty.textContent = "ยังไม่มีข่าวสารหรือกิจกรรมที่เผยแพร่ในปีการศึกษานี้";
+    return;
+  }
+  grid.querySelector("[data-yp-news-empty]")?.remove();
+  visible.forEach((item) => {
+    const card = template.cloneNode(true) as HTMLElement;
+    card.dataset.ypDynamicNews = "true";
+    card.style.display = "";
+    const image = card.querySelector<HTMLImageElement>("img");
+    if (image) {
+      if (item.coverImage && /^https:\/\//i.test(item.coverImage)) image.src = item.coverImage;
+      else image.remove();
+      if (image.isConnected) image.alt = item.title || "ภาพข่าวสารและกิจกรรม";
+    }
+    const spans = Array.from(card.querySelectorAll<HTMLElement>("span"));
+    const badge = spans.find((node) => /เปิดรับ|ดำเนิน|กิจกรรม|ประกาศ|ข่าว/.test(node.textContent || ""));
+    if (badge) badge.textContent = item.type || "ข่าวสาร";
+    const dateNode = spans.find((node) => /\\d{1,2}\\s*(ธ\\.ค\\.|ม\\.ค\\.|ก\\.พ\\.|มี\\.ค\\.|เม\\.ย\\.|พ\\.ค\\.|มิ\\.ย\\.|ก\\.ค\\.|ส\\.ค\\.|ก\\.ย\\.|ต\\.ค\\.|พ\\.ย\\.)/.test(node.textContent || ""));
+    if (dateNode) dateNode.textContent = formatThaiDate(item.eventDate);
+    const heading = card.querySelector<HTMLElement>("h3");
+    if (heading) heading.textContent = item.title || "ข่าวสารและกิจกรรม";
+    const paragraphs = Array.from(card.querySelectorAll<HTMLElement>("p"));
+    if (paragraphs[0]) paragraphs[0].textContent = item.summary || item.content || "";
+    const button = card.querySelector<HTMLAnchorElement>("a[href],button");
+    if (button && button.tagName === "A" && item.link && /^https:\/\//i.test(item.link)) (button as HTMLAnchorElement).href = item.link;
+    else if (button && button.tagName === "BUTTON") {
+      if (item.link && /^https:\/\//i.test(item.link)) {
+        const link = doc.createElement("a");
+        link.href = item.link; link.target = "_blank"; link.rel = "noopener noreferrer";
+        link.className = button.className; link.textContent = "ดูรายละเอียด";
+        button.replaceWith(link);
+      } else button.remove();
+    }
+    grid.appendChild(card);
+  });
+}
+
+function renderHomeProjects(doc: Document, items: HomeProject[]) {
+  const yearSelect = doc.querySelector<HTMLSelectElement>("#year-select");
+  const selectedYear = yearSelect?.value || "2569";
+  const visible = items.filter((item) => (item.academicYear || "2569") === selectedYear)
+    .sort((a, b) => (b.progress || 0) - (a.progress || 0)).slice(0, 2);
+  const section = doc.querySelector<HTMLElement>("section#projects");
+  if (!section) return;
+  const grid = section.querySelector<HTMLElement>(".grid") || section;
+  const template = grid.querySelector<HTMLElement>("article");
+  if (!template) return;
+  grid.querySelectorAll("[data-yp-dynamic-project]").forEach((node) => node.remove());
+  const originals = Array.from(grid.querySelectorAll<HTMLElement>("article"));
+  originals.forEach((node) => { if (node !== template) node.remove(); });
+  template.style.display = "none";
+
+  if (visible.length === 0) {
+    let empty = grid.querySelector<HTMLElement>("[data-yp-project-empty]");
+    if (!empty) {
+      empty = doc.createElement("p");
+      empty.dataset.ypProjectEmpty = "true";
+      empty.className = "rounded-xl border border-dashed border-light-outline-variant p-6 text-center text-sm text-light-on-surface-variant";
+      grid.appendChild(empty);
+    }
+    empty.textContent = "ยังไม่มีโครงการที่เผยแพร่ในปีการศึกษานี้";
+    return;
+  }
+  grid.querySelector("[data-yp-project-empty]")?.remove();
+  visible.forEach((item) => {
+    const card = template.cloneNode(true) as HTMLElement;
+    card.dataset.ypDynamicProject = "true";
+    card.style.display = "";
+    card.querySelector("img")?.remove();
+    const badge = card.querySelector<HTMLElement>("span");
+    if (badge) badge.textContent = item.status === "completed" ? "เสร็จสิ้น" : item.status === "in-progress" ? "กำลังดำเนินการ" : "เร็ว ๆ นี้";
+    const heading = card.querySelector<HTMLElement>("h3");
+    if (heading) heading.textContent = item.title || "โครงการ";
+    const paragraph = card.querySelector<HTMLElement>("p");
+    if (paragraph) paragraph.textContent = "ผู้รับผิดชอบ: " + (item.owner || item.department || "สภานักเรียน");
+    const progressLabels = Array.from(card.querySelectorAll<HTMLElement>("span"));
+    const percent = progressLabels.find((node) => /\\d+%/.test(node.textContent || ""));
+    if (percent) percent.textContent = Math.max(0, Math.min(100, item.progress || 0)) + "%";
+    const bar = card.querySelector<HTMLElement>(".h-full");
+    if (bar) {
+      const value = Math.max(0, Math.min(100, item.progress || 0));
+      bar.style.width = value + "%";
+      bar.className = "h-full rounded-full bg-light-primary";
+    }
+    grid.appendChild(card);
+  });
+}
+
+function bindHomeYearSelector(doc: Document, render: () => void) {
+  const selector = doc.querySelector<HTMLSelectElement>("#year-select");
+  if (selector && selector.dataset.ypYearBound !== "true") {
+    selector.dataset.ypYearBound = "true";
+    selector.addEventListener("change", render);
+  }
+}
+
 type Props = { desktopSrc: string; mobileSrc: string; title: string; pageKey: string };
 
 export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: Props) {
@@ -254,13 +386,25 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         applyContactSettings(frameDoc, snapshot.data()?.contact as ContactSettings | undefined);
       }) : () => {};
       const overridesQuery = query(collection(db, "uiTextOverrides"), where("pageKey", "==", pageKey));
+      const stopHomeNews = pageKey === "home" ? onSnapshot(query(collection(db, "news"), where("visible", "==", true)), (snapshot) => {
+        const items = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as HomeNews));
+        const render = () => renderHomeNews(frameDoc, items);
+        bindHomeYearSelector(frameDoc, render);
+        render();
+      }) : () => {};
+      const stopHomeProjects = pageKey === "home" ? onSnapshot(query(collection(db, "projects"), where("visible", "==", true)), (snapshot) => {
+        const items = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as HomeProject));
+        const render = () => renderHomeProjects(frameDoc, items);
+        bindHomeYearSelector(frameDoc, render);
+        render();
+      }) : () => {};
       const stopText = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>
           typeof item.originalText === "string" && typeof item.replacementText === "string"
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      cleanups.push(stopBranding, stopText, stopContact);
+      cleanups.push(stopBranding, stopText, stopContact, stopHomeNews, stopHomeProjects);
     };
 
     const listeners = frames.map((frame) => {

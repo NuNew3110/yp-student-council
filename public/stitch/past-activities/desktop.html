@@ -1,0 +1,348 @@
+<!DOCTYPE html><html lang="th"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>กิจกรรมที่ผ่านมา — Y.P. Student Council</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-magenta': '#D936D9',
+        'brand-navy': '#13087D',
+        'brand-pink-soft': '#FCE4FF',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#94007D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B81D9C',
+        'light-on-primary-container': '#FFDDF0',
+        'light-secondary': '#211C8A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2DFFF',
+        'light-on-secondary-container': '#0B006B',
+        'light-tertiary': '#6E3C73',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFD6FD',
+        'light-on-tertiary-container': '#34043B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#1C1B22',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E6E0EB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF7FC',
+        'light-surface-container': '#F4EFF8',
+        'light-surface-container-high': '#ECE6F2',
+        'light-surface-container-highest': '#E6E0EB',
+        'light-on-surface': '#1C1B22',
+        'light-surface-variant': '#FFECF5',
+        'light-on-surface-variant': '#55414D',
+        'light-outline': '#88717E',
+        'light-outline-variant': '#E6DCE4',
+        'light-inverse-surface': '#1C1B22',
+        'light-inverse-on-surface': '#F4EFF9',
+        'light-inverse-primary': '#FFADE3',
+        'dark-primary': '#FFADE3',
+        'dark-on-primary': '#5F004F',
+        'dark-primary-container': '#B81D9C',
+        'dark-on-primary-container': '#FFDDF0',
+        'dark-secondary': '#C1C1FF',
+        'dark-on-secondary': '#0B006B',
+        'dark-secondary-container': '#3938A1',
+        'dark-on-secondary-container': '#E2DFFF',
+        'dark-tertiary': '#F0B2F1',
+        'dark-on-tertiary': '#4C1D52',
+        'dark-tertiary-container': '#65346A',
+        'dark-on-tertiary-container': '#FFD6FD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#14121A',
+        'dark-on-background': '#E6E0EB',
+        'dark-surface': '#14121A',
+        'dark-surface-dim': '#14121A',
+        'dark-surface-bright': '#3A3840',
+        'dark-surface-container-lowest': '#0F0D14',
+        'dark-surface-container-low': '#1C1B22',
+        'dark-surface-container': '#201F26',
+        'dark-surface-container-high': '#2B2931',
+        'dark-surface-container-highest': '#36343C',
+        'dark-on-surface': '#E6E0EB',
+        'dark-surface-variant': '#3D2B36',
+        'dark-on-surface-variant': '#DABFCE',
+        'dark-outline': '#A28A98',
+        'dark-outline-variant': '#55414D',
+        'dark-inverse-surface': '#E6E0EB',
+        'dark-inverse-on-surface': '#312F37',
+        'dark-inverse-primary': '#AD0C93',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans Thai"', 'sans-serif'],
+        'headline': ['"Noto Sans Thai"', 'sans-serif'],
+        'title': ['"Noto Sans Thai"', 'sans-serif'],
+        'body': ['"Noto Sans Thai"', 'sans-serif'],
+        'label': ['"Noto Sans Thai"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '320ms',
+        'slide-transition': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'slide-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'slide-transition': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Shell Header -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#top" class="flex items-center gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDFA0etwqbHlKjoa_lIcEjXbmd3EemWlSNyTC99wvSZqEQ23PIPMzzfXEf1xNSN_hnUi-Q4M-OH-5qgSSOs4J-zlMjzlZ0-QHJK7VcoE3CD8VT_kDIlnDIgw5cOcN3SogJ1vck0E9TpMlrUD-5M9fFMkPg5F6jUBGWbq7npv6F3YvZTLdW8J8M8LSqXGm4U5ZSk34VK42DvcrVrObg-b-vnwQrExsT3qTgDPbZcyUdEJP4R6eImQMefy3pl" alt="ตราสภานักเรียน" class="w-10 h-10 object-contain rounded-sm">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-light-secondary leading-tight">Y.P. Student Council</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">สภานักเรียน ร.ร.ย่านตาขาวรัฐชนูปถัมภ์</span>
+          </div>
+        </a>
+        <nav aria-label="เมนูหลัก" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="#home" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface">หน้าหลัก</a>
+          <a href="#past-activities" class="font-label text-label-lg text-light-primary">กิจกรรมที่ผ่านมา</a>
+          <a href="#projects" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface">ติดตามโครงการ</a>
+          <a href="#voting" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface">โหวตออนไลน์</a>
+        </nav>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="px-3 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-md text-light-secondary">ปีการศึกษา 2569</span>
+          <a href="#contact" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-full bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">contact_support</span>
+            <span class="font-label text-label-lg">ช่องทางติดต่อ</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-lg py-section-sm flex flex-col gap-gutter-xl">
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-primary">บันทึกประวัติกิจกรรมสภานักเรียน</span>
+          <h1 id="past-title" class="font-headline text-headline-lg text-light-on-surface">กิจกรรมที่ผ่านมา ปีการศึกษา 2569</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <div class="inline-flex items-center gap-gutter-xs p-1 rounded-full bg-light-surface-container border border-light-outline-variant">
+            <button type="button" onclick="stepPastYear(-1)" aria-label="ดูปีก่อนหน้า" class="w-9 h-9 rounded-full bg-light-surface text-light-on-surface hover:bg-light-surface-variant flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+            </button>
+            <label for="past-year-select" class="sr-only">เลือกปีการศึกษา</label>
+            <select id="past-year-select" onchange="switchPastYear(this.value)" class="bg-transparent border-0 py-1.5 pl-2 pr-8 font-mono text-mono-md text-light-primary font-semibold focus:ring-0">
+              <option value="2569" selected>ปีการศึกษา 2569 (ปัจจุบัน)</option>
+              <option value="2568">ปีการศึกษา 2568</option>
+              <option value="2567">ปีการศึกษา 2567</option>
+              <option value="2566">ปีการศึกษา 2566</option>
+              <option value="2565">ปีการศึกษา 2565</option>
+              <option value="2564">ปีการศึกษา 2564</option>
+              <option value="2563">ปีการศึกษา 2563</option>
+              <option value="2562">ปีการศึกษา 2562</option>
+              <option value="2561">ปีการศึกษา 2561</option>
+              <option value="2560">ปีการศึกษา 2560</option>
+              <option value="2559">ปีการศึกษา 2559</option>
+              <option value="2558">ปีการศึกษา 2558</option>
+              <option value="2557">ปีการศึกษา 2557</option>
+              <option value="2556">ปีการศึกษา 2556</option>
+            </select>
+            <button type="button" onclick="stepPastYear(1)" aria-label="ดูปีถัดไป" class="w-9 h-9 rounded-full bg-light-surface text-light-on-surface hover:bg-light-surface-variant flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+          <button type="button" onclick="togglePastArchive()" class="inline-flex items-center gap-gutter-xs px-4 py-2.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-lg text-light-secondary hover:bg-light-surface-variant transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+            <span>เลือกจากทุกปี (14 ปี)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Expandable Multi-Year Archive Grid -->
+      <section id="past-archive-drawer" class="hidden rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-lg text-light-on-surface">เลือกดูประวัติกิจกรรมตามปีการศึกษา (2556 – 2569)</h2>
+          <button type="button" onclick="togglePastArchive()" aria-label="ปิดรายการปีการศึกษา" class="w-9 h-9 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div id="past-archive-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-gutter-sm"></div>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+        <article data-component-id="card-past" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col justify-between">
+          <div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB3UIBrCQqfTRVXdG-jbtXtzq1lXh3PKLiCv4Bz0fVSSryr3FVqEuugpTrbIUTGmk7Jk_9GGbJt6k4ktXLqWKFiFqepl34S0eSffIikE7zZiE3A_mZU3DlfgOYSslD5NTHJfUbV9-TjhuUXQgcc_B9Xcm1yqhq0AjJ6kwaJ1Mq2eG8vLljKqnargxwlqBRLrTKhSNNjMKESftL5viQG61Umn9zpSJ4uCMHg1airv5nWGbQoERXYHkf2Qw" alt="กีฬาสีสัมพันธ์ ย.ร.ป. เกมส์" class="w-full h-48 object-cover">
+            <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">เสร็จสิ้นแล้ว</span>
+                <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">12 พ.ย. 2569</span>
+              </div>
+              <h2 class="font-title text-title-lg text-light-on-surface">วันปฐมนิเทศและต้อนรับน้องใหม่</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">กิจกรรมแนะนำโรงเรียนและฐานละลายพฤติกรรมสำหรับนักเรียนชั้น ม.1 และ ม.4 กว่า 650 คน</p>
+            </div>
+          </div>
+          <div class="px-gutter-lg pb-gutter-lg">
+            <a href="#gallery" class="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-gutter-xs">
+              <span>ชมภาพกิจกรรม</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+
+        <article data-component-id="card-past" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col justify-between">
+          <div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCVX80q-GhnfbH8e4seI-hzXduFEiqTLg7l-ujGARrMZ0_hNFIUPP4buvs3hnvrnS7QMOun_NB2QS8IG3AAuHBZKx8KahalslQNix5Y7RPWG9xkoip9E1R61UF6RHA55Cp3izljuS0eYRJFB4rc4o7658CiJT46dnQ9T2XUG1SnSwVa74QGcV4_TiWGeCEnCfis7I0qr58cFaQy4djLYQFgZWxwo73NZiyNiK_GEAbr5wrVFGakEuZ4" alt="วันไหว้ครู" class="w-full h-48 object-cover">
+            <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">เสร็จสิ้นแล้ว</span>
+                <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">18 มิ.ย. 2569</span>
+              </div>
+              <h2 class="font-title text-title-lg text-light-on-surface">พิธีไหว้ครูประจำปีการศึกษา 2569</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">สภานักเรียนร่วมจัดเตรียมสถานที่ พานไหว้ครูรักษ์โลก และมอบเกียรติบัตรเรียนดี</p>
+            </div>
+          </div>
+          <div class="px-gutter-lg pb-gutter-lg">
+            <a href="#gallery" class="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-gutter-xs">
+              <span>ชมภาพกิจกรรม</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+
+        <article data-component-id="card-past" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col justify-between">
+          <div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCb7q4g4fHBJZlTBNibwo3oCxY8dLROwF80RfPgCSoMGxiOo96I60W90GmwMCEkSB27d6NPXRZllJEGIqflgFyftzwmTkYxpfpN1usI0p7JIX-oDjmDynYlOZOH7lxQyODDhUwF8tO2DeDG0V_Yk6K7BkQzoEPF1ZaX2qYQ2AC9lvicvsAVMBYH0g5i0Zf_dfcLJcsPYiy6hAEEUk9h6T-2w0xe3hx9_Hm7k0RUFWS7Wpk--XOvWmxbg9r-dgBU" alt="จิตอาสาพัฒนาโรงเรียน" class="w-full h-48 object-cover">
+            <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">เสร็จสิ้นแล้ว</span>
+                <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">28 ก.ค. 2569</span>
+              </div>
+              <h2 class="font-title text-title-lg text-light-on-surface">จิตอาสาพัฒนาโรงเรียนและชุมชน</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">รวมพลังนักเรียนจิตอาสาทำความสะอาดอาคารเรียนและปลูกต้นไม้รอบรั้วโรงเรียน</p>
+            </div>
+          </div>
+          <div class="px-gutter-lg pb-gutter-lg">
+            <a href="#gallery" class="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-gutter-xs">
+              <span>ชมภาพกิจกรรม</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Shared Shell Footer -->
+    <footer class="bg-light-surface-container-low border-t border-light-outline-variant py-section-sm">
+      <div class="max-w-[1200px] mx-auto px-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDFA0etwqbHlKjoa_lIcEjXbmd3EemWlSNyTC99wvSZqEQ23PIPMzzfXEf1xNSN_hnUi-Q4M-OH-5qgSSOs4J-zlMjzlZ0-QHJK7VcoE3CD8VT_kDIlnDIgw5cOcN3SogJ1vck0E9TpMlrUD-5M9fFMkPg5F6jUBGWbq7npv6F3YvZTLdW8J8M8LSqXGm4U5ZSk34VK42DvcrVrObg-b-vnwQrExsT3qTgDPbZcyUdEJP4R6eImQMefy3pl" alt="ตราสภานักเรียน" class="w-12 h-12 object-contain">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-title text-title-md text-light-secondary">Y.P. Student Council</span>
+            <span class="font-body text-body-md text-light-on-surface-variant">คณะกรรมการสภานักเรียน โรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="#contact" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">ติดต่อสภาฯ</a>
+          <a href="#faq" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">คำถามที่พบบ่อย</a>
+          <a href="#admin" class="font-label text-label-lg text-light-secondary hover:underline">สำหรับผู้ดูแลระบบ</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const pastYears = ['2569','2568','2567','2566','2565','2564','2563','2562','2561','2560','2559','2558','2557','2556'];
+    function renderPastGrid(active) {
+      const grid = document.getElementById('past-archive-grid');
+      if (!grid) return;
+      grid.innerHTML = pastYears.map(y => {
+        const isActive = y === active;
+        return `<button type="button" onclick="switchPastYear('${y}'); togglePastArchive();" class="px-3 py-2.5 rounded-lg border font-mono text-mono-md transition-colors ${isActive ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface text-light-on-surface border-light-outline-variant hover:border-light-primary'}">${y}${y === '2569' ? ' ★' : ''}</button>`;
+      }).join('');
+    }
+    function switchPastYear(year) {
+      document.getElementById('past-title').textContent = `กิจกรรมที่ผ่านมา ปีการศึกษา ${year}`;
+      document.getElementById('past-year-select').value = year;
+      renderPastGrid(year);
+    }
+    function stepPastYear(delta) {
+      const cur = document.getElementById('past-year-select').value;
+      const idx = pastYears.indexOf(cur);
+      const next = Math.min(Math.max(idx - delta, 0), pastYears.length - 1);
+      switchPastYear(pastYears[next]);
+    }
+    function togglePastArchive() {
+      const d = document.getElementById('past-archive-drawer');
+      d.classList.toggle('hidden');
+      d.classList.toggle('flex');
+    }
+    renderPastGrid('2569');
+  </script>
+
+
+</body></html>

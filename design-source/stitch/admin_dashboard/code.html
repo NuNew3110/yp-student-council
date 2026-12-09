@@ -1,0 +1,475 @@
+<!DOCTYPE html><html lang="th"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบหลังบ้าน (Admin Dashboard) — Y.P. Student Council</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-magenta': '#D936D9',
+        'brand-navy': '#13087D',
+        'brand-pink-soft': '#FCE4FF',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#94007D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B81D9C',
+        'light-on-primary-container': '#FFDDF0',
+        'light-secondary': '#211C8A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2DFFF',
+        'light-on-secondary-container': '#0B006B',
+        'light-tertiary': '#6E3C73',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFD6FD',
+        'light-on-tertiary-container': '#34043B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#1C1B22',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E6E0EB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF7FC',
+        'light-surface-container': '#F4EFF8',
+        'light-surface-container-high': '#ECE6F2',
+        'light-surface-container-highest': '#E6E0EB',
+        'light-on-surface': '#1C1B22',
+        'light-surface-variant': '#FFECF5',
+        'light-on-surface-variant': '#55414D',
+        'light-outline': '#88717E',
+        'light-outline-variant': '#E6DCE4',
+        'light-inverse-surface': '#1C1B22',
+        'light-inverse-on-surface': '#F4EFF9',
+        'light-inverse-primary': '#FFADE3',
+        'dark-primary': '#FFADE3',
+        'dark-on-primary': '#5F004F',
+        'dark-primary-container': '#B81D9C',
+        'dark-on-primary-container': '#FFDDF0',
+        'dark-secondary': '#C1C1FF',
+        'dark-on-secondary': '#0B006B',
+        'dark-secondary-container': '#3938A1',
+        'dark-on-secondary-container': '#E2DFFF',
+        'dark-tertiary': '#F0B2F1',
+        'dark-on-tertiary': '#4C1D52',
+        'dark-tertiary-container': '#65346A',
+        'dark-on-tertiary-container': '#FFD6FD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#14121A',
+        'dark-on-background': '#E6E0EB',
+        'dark-surface': '#14121A',
+        'dark-surface-dim': '#14121A',
+        'dark-surface-bright': '#3A3840',
+        'dark-surface-container-lowest': '#0F0D14',
+        'dark-surface-container-low': '#1C1B22',
+        'dark-surface-container': '#201F26',
+        'dark-surface-container-high': '#2B2931',
+        'dark-surface-container-highest': '#36343C',
+        'dark-on-surface': '#E6E0EB',
+        'dark-surface-variant': '#3D2B36',
+        'dark-on-surface-variant': '#DABFCE',
+        'dark-outline': '#A28A98',
+        'dark-outline-variant': '#55414D',
+        'dark-inverse-surface': '#E6E0EB',
+        'dark-inverse-on-surface': '#312F37',
+        'dark-inverse-primary': '#AD0C93',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans Thai"', 'sans-serif'],
+        'headline': ['"Noto Sans Thai"', 'sans-serif'],
+        'title': ['"Noto Sans Thai"', 'sans-serif'],
+        'body': ['"Noto Sans Thai"', 'sans-serif'],
+        'label': ['"Noto Sans Thai"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '320ms',
+        'slide-transition': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'slide-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'slide-transition': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Admin Sidebar -->
+    <aside class="lg:w-72 shrink-0 bg-light-surface border-b lg:border-b-0 lg:border-r border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj" alt="ตราสภานักเรียน" class="w-10 h-10 object-contain">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-light-secondary leading-tight">Y.P. Admin</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">ระบบจัดการข้อมูลสภานักเรียน</span>
+          </div>
+        </div>
+
+        <nav aria-label="เมนูผู้ดูแลระบบ" class="flex flex-col gap-gutter-xs">
+          <button type="button" onclick="switchAdminTab(&#39;overview&#39;)" data-admin-tab="overview" class="admin-nav-btn flex items-center gap-gutter-sm px-3 py-2.5 rounded-lg bg-light-surface-variant text-light-primary font-label text-label-lg text-left">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span>ภาพรวมระบบ</span>
+          </button>
+          <button type="button" onclick="switchAdminTab(&#39;news&#39;)" data-admin-tab="news" class="admin-nav-btn flex items-center gap-gutter-sm px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg text-left">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">newspaper</span>
+            <span>ข่าวสารและกิจกรรม</span>
+          </button>
+          <button type="button" onclick="switchAdminTab(&#39;projects&#39;)" data-admin-tab="projects" class="admin-nav-btn flex items-center gap-gutter-sm px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg text-left">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">track_changes</span>
+            <span>โครงการและความคืบหน้า</span>
+          </button>
+          <button type="button" onclick="switchAdminTab(&#39;voting&#39;)" data-admin-tab="voting" class="admin-nav-btn flex items-center gap-gutter-sm px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg text-left">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">how_to_vote</span>
+            <span>จัดการระบบโหวต</span>
+          </button>
+          <button type="button" onclick="switchAdminTab(&#39;org&#39;)" data-admin-tab="org" class="admin-nav-btn flex items-center gap-gutter-sm px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg text-left">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span>
+            <span>โครงสร้างและสมาชิก</span>
+          </button>
+          <button type="button" onclick="switchAdminTab(&#39;pages&#39;)" data-admin-tab="pages" class="admin-nav-btn flex items-center gap-gutter-sm px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg text-left">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_note</span>
+            <span>นโยบาย คลังภาพ ปฏิทิน FAQ</span>
+          </button>
+          <button type="button" onclick="switchAdminTab(&#39;feedback&#39;)" data-admin-tab="feedback" class="admin-nav-btn flex items-center justify-between px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg text-left">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+              <span>ข้อเสนอแนะนักเรียน</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-md tabular-nums">12</span>
+          </button>
+          <button type="button" onclick="switchAdminTab(&#39;archive&#39;)" data-admin-tab="archive" class="admin-nav-btn flex items-center gap-gutter-sm px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg text-left">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history_edu</span>
+            <span>ปีการศึกษาและสำรองข้อมูล</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col">
+          <span class="font-label text-label-lg text-light-on-surface">ประธานสภานักเรียน</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">สิทธิ์: Super Admin (1/5)</span>
+        </div>
+        <button type="button" aria-label="ออกจากระบบ" class="p-2 rounded-full hover:bg-light-surface-container text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-1 p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-xl max-w-[1100px]">
+      <!-- Top Bar -->
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 id="admin-page-title" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">ภาพรวมการจัดการข้อมูล</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">กำลังจัดการข้อมูลประจำ <strong id="admin-active-year-label" class="text-light-secondary">ปีการศึกษา 2569</strong> (รุ่นปัจจุบัน)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <select id="admin-year-select" onchange="changeAdminYear(this.value)" aria-label="เลือกปีการศึกษาที่ต้องการจัดการ" class="rounded-full bg-light-surface border border-light-outline-variant px-4 py-2 font-mono text-mono-md text-light-secondary">
+            <option value="2569" selected>ปีการศึกษา 2569 (Active)</option>
+            <option value="2568">ปีการศึกษา 2568 (Archive)</option>
+            <option value="2567">ปีการศึกษา 2567 (Archive)</option>
+          </select>
+          <button type="button" onclick="openEditorModal(-1)" class="inline-flex items-center gap-gutter-xs px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span>เพิ่มรายการใหม่</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Summary Metrics (4 Cards) -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <div class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant">ผู้ลงคะแนนโหวตปัจจุบัน</span>
+          <span class="font-headline text-headline-lg text-light-primary tabular-nums">842</span>
+          <span class="font-label text-label-sm text-success">เปิดอยู่ 1 หัวข้อ</span>
+        </div>
+        <div class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant">โครงการปี 2569</span>
+          <span class="font-headline text-headline-lg text-light-secondary tabular-nums">12</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">เสร็จแล้ว 5 • กำลังทำ 4</span>
+        </div>
+        <div class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant">ข้อเสนอแนะรอพิจารณา</span>
+          <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">12</span>
+          <span class="font-label text-label-sm text-warning">ใหม่วันนี้ 3 เรื่อง</span>
+        </div>
+        <div class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant">ผู้ดูแลระบบ (Admins)</span>
+          <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">5 / 5</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">สำรองข้อมูลอัตโนมัติแล้ว</span>
+        </div>
+      </section>
+
+      <!-- Editable Category Filter Strip -->
+      <section class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 id="cms-section-title" class="font-title text-title-lg text-light-on-surface">จัดการข้อมูลในแต่ละหมวดหมู่</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">เลือกหมวดหมู่เพื่อแก้ไขข้อมูล โปสเตอร์ ลิงก์ Google Drive หรือส่งแจ้งเตือน LINE OA</p>
+          </div>
+          <button type="button" onclick="sendLineAlert()" class="inline-flex items-center gap-gutter-xs px-4 py-2 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-lg hover:opacity-90">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+            <span>ส่งแจ้งเตือน LINE ที่เลือก</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-xs">
+          <button type="button" onclick="switchAdminTab(&#39;overview&#39;)" class="cat-pill px-3 py-1.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">ทั้งหมด</button>
+          <button type="button" onclick="switchAdminTab(&#39;news&#39;)" class="cat-pill px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">ข่าวสาร &amp; กิจกรรม</button>
+          <button type="button" onclick="switchAdminTab(&#39;projects&#39;)" class="cat-pill px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">ติดตามโครงการ</button>
+          <button type="button" onclick="switchAdminTab(&#39;voting&#39;)" class="cat-pill px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">โหวตออนไลน์</button>
+          <button type="button" onclick="switchAdminTab(&#39;org&#39;)" class="cat-pill px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">โครงสร้างสภาฯ</button>
+          <button type="button" onclick="switchAdminTab(&#39;pages&#39;)" class="cat-pill px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">นโยบาย / ผลงาน / คลังภาพ / ปฏิทิน / FAQ</button>
+          <button type="button" onclick="switchAdminTab(&#39;feedback&#39;)" class="cat-pill px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">ข้อเสนอแนะ</button>
+        </div>
+
+        <!-- Inline Editor Panel (Hidden until "แก้ไข" or "เพิ่มรายการใหม่" is clicked) -->
+        <div id="editor-panel" class="hidden rounded-xl bg-light-surface-variant border border-light-outline-variant p-gutter-lg flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h3 id="editor-heading" class="font-title text-title-md text-light-secondary">แก้ไขรายการ</h3>
+            <button type="button" onclick="closeEditorModal()" aria-label="ปิดหน้าต่างแก้ไข" class="w-8 h-8 rounded-full bg-light-surface flex items-center justify-center text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <div class="md:col-span-2 flex flex-col gap-gutter-xs">
+              <label for="edit-title" class="font-label text-label-sm text-light-on-surface">ชื่อหัวข้อ / รายการ</label>
+              <input id="edit-title" type="text" class="rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="edit-status" class="font-label text-label-sm text-light-on-surface">สถานะ</label>
+              <select id="edit-status" class="rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md">
+                <option value="กำลังเปิดโหวต">กำลังเปิดโหวต</option>
+                <option value="กำลังดำเนินกิจกรรม">กำลังดำเนินกิจกรรม</option>
+                <option value="เร็ว ๆ นี้">เร็ว ๆ นี้</option>
+                <option value="ดำเนินกิจกรรมแล้ว">ดำเนินกิจกรรมแล้ว</option>
+                <option value="เผยแพร่แล้ว">เผยแพร่แล้ว</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="edit-category" class="font-label text-label-sm text-light-on-surface">หมวดหมู่เว็บไซต์</label>
+              <select id="edit-category" class="rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md">
+                <option value="news">ข่าวสารและกิจกรรม</option>
+                <option value="projects">ติดตามโครงการ</option>
+                <option value="voting">โหวตออนไลน์</option>
+                <option value="org">โครงสร้างและสมาชิก</option>
+                <option value="pages">นโยบาย / ผลงาน / คลังภาพ / ปฏิทิน / FAQ</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="edit-link" class="font-label text-label-sm text-light-on-surface">ลิงก์ภายนอก / Google Drive / Forms (ถ้ามี)</label>
+              <input id="edit-link" type="text" placeholder="https://drive.google.com/..." class="rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 font-mono text-mono-md">
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-gutter-sm">
+            <button type="button" onclick="closeEditorModal()" class="px-4 py-2 rounded-full bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface">ยกเลิก</button>
+            <button type="button" onclick="saveEditorItem()" class="px-5 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">บันทึกการแก้ไข</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">
+                <th class="py-3 pr-4">เลือกส่ง LINE</th>
+                <th class="py-3 pr-4">หัวข้อ / หมวดหมู่</th>
+                <th class="py-3 pr-4">สถานะ</th>
+                <th class="py-3 pr-4">วันที่อัปเดต</th>
+                <th class="py-3 text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="cms-table-body" class="divide-y divide-light-outline-variant font-body text-body-md">
+            </tbody>
+          </table>
+        </div>
+        <p id="line-toast" class="hidden font-label text-label-lg text-success">ส่งข้อความแจ้งเตือนไปยัง LINE Official Account เรียบร้อยแล้ว</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const cmsItems = [
+      { id: 0, cat: 'voting', title: 'โหวตธีมงานกีฬาสีสัมพันธ์ 2569 (ระบบโหวต)', status: 'กำลังเปิดโหวต', date: '09/12/2569', link: '/voting', line: true },
+      { id: 1, cat: 'projects', title: 'Y.P. Co-Learning Space มุมพักผ่อน (75%)', status: 'กำลังดำเนินกิจกรรม', date: '08/12/2569', link: '/projects', line: false },
+      { id: 2, cat: 'news', title: 'Y.P. Eco School คัดแยกขยะแลกแต้มความดี', status: 'เร็ว ๆ นี้', date: '05/12/2569', link: 'https://forms.gle/yp-eco', line: false },
+      { id: 3, cat: 'org', title: 'ทำเนียบคณะกรรมการสภานักเรียน ปีการศึกษา 2569 (18 ตำแหน่ง)', status: 'เผยแพร่แล้ว', date: '01/12/2569', link: '/organization', line: false },
+      { id: 4, cat: 'pages', title: 'คลังภาพกีฬาสีสัมพันธ์ (Google Drive 248 ภาพ)', status: 'เผยแพร่แล้ว', date: '28/11/2569', link: 'https://drive.google.com/yp', line: false },
+      { id: 5, cat: 'pages', title: 'นโยบายหลัก 5 ด้าน และคำถามที่พบบ่อย (FAQ)', status: 'เผยแพร่แล้ว', date: '20/11/2569', link: '/policies', line: false },
+      { id: 6, cat: 'feedback', title: 'ข้อเสนอแนะ: เพิ่มจุดเติมน้ำดื่มอาคาร 3 (นักเรียน ม.4)', status: 'เร็ว ๆ นี้', date: '09/12/2569', link: '', line: false }
+    ];
+
+    let activeTab = 'overview';
+    let editingIndex = -1;
+
+    function renderCmsTable() {
+      const tbody = document.getElementById('cms-table-body');
+      const filtered = activeTab === 'overview' || activeTab === 'archive' ? cmsItems : cmsItems.filter(i => i.cat === activeTab);
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td class="py-3.5 pr-4"><input type="checkbox" ${item.line ? 'checked' : ''} aria-label="เลือกส่ง LINE ${item.title}" class="rounded text-light-primary focus:ring-light-primary"></td>
+          <td class="py-3.5 pr-4 font-medium text-light-on-surface">${item.title}</td>
+          <td class="py-3.5 pr-4"><span class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">${item.status}</span></td>
+          <td class="py-3.5 pr-4 font-mono text-mono-md text-light-on-surface-variant tabular-nums">${item.date}</td>
+          <td class="py-3.5 text-right flex items-center justify-end gap-gutter-sm">
+            <button type="button" onclick="openEditorModal(${item.id})" class="font-label text-label-lg text-light-primary hover:underline">แก้ไข</button>
+            <button type="button" onclick="deleteCmsItem(${item.id})" class="font-label text-label-lg text-light-error hover:underline">ลบ</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function switchAdminTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.adminTab === tab;
+        btn.classList.toggle('bg-light-surface-variant', isActive);
+        btn.classList.toggle('text-light-primary', isActive);
+        btn.classList.toggle('text-light-on-surface-variant', !isActive);
+      });
+      const titles = {
+        overview: 'ภาพรวมการจัดการข้อมูล',
+        news: 'จัดการข่าวสารและกิจกรรม',
+        projects: 'จัดการโครงการและความคืบหน้า',
+        voting: 'จัดการระบบโหวตออนไลน์',
+        org: 'จัดการโครงสร้างและสมาชิกสภาฯ',
+        pages: 'จัดการนโยบาย ผลงาน คลังภาพ ปฏิทิน และ FAQ',
+        feedback: 'ข้อเสนอแนะจากนักเรียน',
+        archive: 'จัดการปีการศึกษาและสำรองข้อมูล'
+      };
+      document.getElementById('admin-page-title').textContent = titles[tab] || titles.overview;
+      renderCmsTable();
+    }
+
+    function openEditorModal(id) {
+      editingIndex = cmsItems.findIndex(i => i.id === id);
+      const panel = document.getElementById('editor-panel');
+      panel.classList.remove('hidden');
+      panel.classList.add('flex');
+      if (editingIndex >= 0) {
+        const item = cmsItems[editingIndex];
+        document.getElementById('editor-heading').textContent = 'แก้ไขข้อมูลหมวดหมู่';
+        document.getElementById('edit-title').value = item.title;
+        document.getElementById('edit-status').value = item.status;
+        document.getElementById('edit-category').value = item.cat;
+        document.getElementById('edit-link').value = item.link || '';
+      } else {
+        document.getElementById('editor-heading').textContent = 'เพิ่มรายการใหม่';
+        document.getElementById('edit-title').value = '';
+        document.getElementById('edit-status').value = 'เร็ว ๆ นี้';
+        document.getElementById('edit-category').value = activeTab === 'overview' ? 'news' : activeTab;
+        document.getElementById('edit-link').value = '';
+      }
+    }
+
+    function closeEditorModal() {
+      const panel = document.getElementById('editor-panel');
+      panel.classList.add('hidden');
+      panel.classList.remove('flex');
+    }
+
+    function saveEditorItem() {
+      const title = document.getElementById('edit-title').value.trim();
+      if (!title) return;
+      const status = document.getElementById('edit-status').value;
+      const cat = document.getElementById('edit-category').value;
+      const link = document.getElementById('edit-link').value.trim();
+      if (editingIndex >= 0) {
+        cmsItems[editingIndex].title = title;
+        cmsItems[editingIndex].status = status;
+        cmsItems[editingIndex].cat = cat;
+        cmsItems[editingIndex].link = link;
+      } else {
+        cmsItems.unshift({ id: Date.now(), cat, title, status, date: '09/12/2569', link, line: false });
+      }
+      closeEditorModal();
+      renderCmsTable();
+    }
+
+    function deleteCmsItem(id) {
+      const idx = cmsItems.findIndex(i => i.id === id);
+      if (idx >= 0) {
+        cmsItems.splice(idx, 1);
+        renderCmsTable();
+      }
+    }
+
+    function changeAdminYear(year) {
+      document.getElementById('admin-active-year-label').textContent = `ปีการศึกษา ${year}`;
+    }
+
+    function sendLineAlert() {
+      document.getElementById('line-toast').classList.remove('hidden');
+    }
+
+    renderCmsTable();
+  </script>
+
+
+</body></html>

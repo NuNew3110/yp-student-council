@@ -1,0 +1,724 @@
+<!DOCTYPE html><html lang="th"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>หน้าแรก — Y.P. Student Council</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-magenta': '#D936D9',
+        'brand-navy': '#13087D',
+        'brand-pink-soft': '#FCE4FF',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#94007D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B81D9C',
+        'light-on-primary-container': '#FFDDF0',
+        'light-secondary': '#211C8A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2DFFF',
+        'light-on-secondary-container': '#0B006B',
+        'light-tertiary': '#6E3C73',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFD6FD',
+        'light-on-tertiary-container': '#34043B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#1C1B22',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E6E0EB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF7FC',
+        'light-surface-container': '#F4EFF8',
+        'light-surface-container-high': '#ECE6F2',
+        'light-surface-container-highest': '#E6E0EB',
+        'light-on-surface': '#1C1B22',
+        'light-surface-variant': '#FFECF5',
+        'light-on-surface-variant': '#55414D',
+        'light-outline': '#88717E',
+        'light-outline-variant': '#E6DCE4',
+        'light-inverse-surface': '#1C1B22',
+        'light-inverse-on-surface': '#F4EFF9',
+        'light-inverse-primary': '#FFADE3',
+        'dark-primary': '#FFADE3',
+        'dark-on-primary': '#5F004F',
+        'dark-primary-container': '#B81D9C',
+        'dark-on-primary-container': '#FFDDF0',
+        'dark-secondary': '#C1C1FF',
+        'dark-on-secondary': '#0B006B',
+        'dark-secondary-container': '#3938A1',
+        'dark-on-secondary-container': '#E2DFFF',
+        'dark-tertiary': '#F0B2F1',
+        'dark-on-tertiary': '#4C1D52',
+        'dark-tertiary-container': '#65346A',
+        'dark-on-tertiary-container': '#FFD6FD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#14121A',
+        'dark-on-background': '#E6E0EB',
+        'dark-surface': '#14121A',
+        'dark-surface-dim': '#14121A',
+        'dark-surface-bright': '#3A3840',
+        'dark-surface-container-lowest': '#0F0D14',
+        'dark-surface-container-low': '#1C1B22',
+        'dark-surface-container': '#201F26',
+        'dark-surface-container-high': '#2B2931',
+        'dark-surface-container-highest': '#36343C',
+        'dark-on-surface': '#E6E0EB',
+        'dark-surface-variant': '#3D2B36',
+        'dark-on-surface-variant': '#DABFCE',
+        'dark-outline': '#A28A98',
+        'dark-outline-variant': '#55414D',
+        'dark-inverse-surface': '#E6E0EB',
+        'dark-inverse-on-surface': '#312F37',
+        'dark-inverse-primary': '#AD0C93',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans Thai"', 'sans-serif'],
+        'headline': ['"Noto Sans Thai"', 'sans-serif'],
+        'title': ['"Noto Sans Thai"', 'sans-serif'],
+        'body': ['"Noto Sans Thai"', 'sans-serif'],
+        'label': ['"Noto Sans Thai"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '320ms',
+        'slide-transition': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'slide-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'slide-transition': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes marqueeLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes marqueeRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+    .marquee-track-left {
+      display: flex;
+      width: max-content;
+      animation: marqueeLeft 38s linear infinite;
+    }
+    .marquee-track-right {
+      display: flex;
+      width: max-content;
+      animation: marqueeRight 42s linear infinite;
+    }
+    .marquee-row:hover .marquee-track-left,
+    .marquee-row:hover .marquee-track-right,
+    .marquee-row:focus-within .marquee-track-left,
+    .marquee-row:focus-within .marquee-track-right {
+      animation-play-state: paused;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      .marquee-track-left, .marquee-track-right { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-surface-variant selection:text-light-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Shared Shell) -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#top" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj" alt="ตราสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์" class="w-10 h-10 object-contain rounded-sm">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-light-secondary leading-tight" data-design-text-token="title-md">Y.P. Student Council</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">สภานักเรียน ร.ร.ย่านตาขาวรัฐชนูปถัมภ์</span>
+          </div>
+        </a>
+
+        <nav aria-label="เมนูหลัก" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="#top" class="font-label text-label-lg text-light-primary" data-design-text-token="label-lg">หน้าหลัก</a>
+          <a href="#activities" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors" data-design-text-token="label-lg">กิจกรรม</a>
+          <a href="#projects" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors" data-design-text-token="label-lg">ติดตามโครงการ</a>
+          <a href="#voting" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors" data-design-text-token="label-lg">โหวตออนไลน์</a>
+          <a href="#categories" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors" data-design-text-token="label-lg">หมวดหมู่ทั้งหมด</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <label for="year-select" class="sr-only">เลือกปีการศึกษา</label>
+          <select id="year-select" class="rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-mono text-mono-md text-light-secondary focus:ring-light-primary focus:border-light-primary">
+            <option value="2569" selected>ปีการศึกษา 2569</option>
+            <option value="2568">ปีการศึกษา 2568</option>
+            <option value="2567">ปีการศึกษา 2567</option>
+          </select>
+
+          <a href="#contact" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-transform duration-state-change ease-state-change active:scale-95">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">contact_support</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">ช่องทางติดต่อ</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+      <!-- 1. Hero Slider Section (Apple Store Editorial Style) -->
+      <section class="max-w-[1200px] mx-auto px-gutter-lg pt-gutter-xl pb-section-sm">
+        <div class="relative rounded-xl overflow-hidden bg-light-surface-container-low border border-light-outline-variant">
+          <div id="hero-slides" class="relative min-h-[480px] grid grid-cols-1 lg:grid-cols-12 items-center">
+            <!-- Slide 1 -->
+            <div class="hero-slide lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 items-center transition-opacity duration-slide-transition ease-slide-transition">
+              <div class="lg:col-span-6 p-gutter-xl lg:p-section-sm flex flex-col gap-gutter-md">
+                <span class="inline-flex w-fit items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm" data-design-text-token="label-sm">
+                  <span class="inline-block w-2 h-2 rounded-full bg-light-primary"></span>
+                  ปีการศึกษา 2569 • เปิดใช้งานแล้ว
+                </span>
+                <h1 class="font-display text-display-lg text-light-on-surface text-balance" data-design-text-token="display-lg">
+                  เสียงของคุณ คือพลังของพวกเรา
+                </h1>
+                <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+                  พื้นที่กลางของนักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์ ติดตามความคืบหน้าโครงการ ร่วมโหวตออนไลน์อย่างโปร่งใส และเสนอไอเดียสร้างสรรค์ได้ตลอดทั้งปี
+                </p>
+                <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+                  <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-transform duration-state-change ease-state-change active:scale-95">
+                    <span class="font-label text-label-lg" data-design-text-token="label-lg">เข้าสู่ระบบโหวตออนไลน์</span>
+                  </button>
+                  <button type="button" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-full bg-light-surface text-light-secondary border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+                    <span class="font-label text-label-lg" data-design-text-token="label-lg">ติดตามโครงการทั้งหมด</span>
+                  </button>
+                </div>
+              </div>
+              <div class="lg:col-span-6 h-full min-h-[340px] lg:min-h-[480px]">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDfCaAgz-Id8j9ZRheB4cWmPt6yuj0RNmBgRwta9yUO2Q7fK1T3opuAQJNw74o7Rp0DI27q2rHiwmMtB3N-UhyeSDdaHlSfkyyX1L_tQu2yFEH1XuyWHkU5yxr3m8bHDQ7BePrSnAt91lzh50PkGIZxmg1BySQliB08CV-GdNJVCX1_zzcbD-1-8tdNA0Lv__Sl1uQZYxN2r87u5SYZwMnWmNFEazPmt44hVB-saG24pa4B4-GhsPcw" alt="คณะกรรมการสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์ร่วมวางแผนงาน" class="w-full h-full object-cover">
+              </div>
+            </div>
+
+            <!-- Slide 2 (Hidden by default) -->
+            <div class="hero-slide hidden lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 items-center transition-opacity duration-slide-transition ease-slide-transition">
+              <div class="lg:col-span-6 p-gutter-xl lg:p-section-sm flex flex-col gap-gutter-md">
+                <span class="inline-flex w-fit items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">
+                  กิจกรรมเด่น • มกราคม 2570
+                </span>
+                <h2 class="font-display text-display-lg text-light-on-surface text-balance" data-design-text-token="display-lg">
+                  กีฬาสีสัมพันธ์ ย.ร.ป. เกมส์ 2569
+                </h2>
+                <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+                  เปิดรับสมัครตัวแทนนักกีฬา กองเชียร์ และร่วมโหวตธีมขบวนพาเหรดประจำปี ตรวจสอบกำหนดการและลงทะเบียนผ่าน Google Forms ได้ทันที
+                </p>
+                <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+                  <button type="button" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-transform duration-state-change ease-state-change active:scale-95">
+                    <span class="font-label text-label-lg" data-design-text-token="label-lg">สมัครเข้าร่วมกิจกรรม</span>
+                  </button>
+                </div>
+              </div>
+              <div class="lg:col-span-6 h-full min-h-[340px] lg:min-h-[480px]">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDoCIz5r-G8JIeLNwKvKwepdDR2sbYqnbOayQtuWPOPfPQMIYAZ9NCKlOgOpQjEh2g8XH-ZI73zzaIPXWpkGdg8ekSyqMyGqTaS-btKSdkcbsUNO7fRd5Ycp2G2Poijash_SKYCuCo8Ec9R6bT2pKUcn69eHxQXFVYom4P307ld_KT9rTxZYGwJ6BuUOJTS0rmPRX8Vde0AyvoRE7D3YQ-H0nsB0-YQl7zNWhhXgRkNibZG2_S64bD5Rw" alt="บรรยากาศงานกีฬาสีสัมพันธ์โรงเรียนย่านตาขาวรัฐชนูปถัมภ์" class="w-full h-full object-cover">
+              </div>
+            </div>
+          </div>
+
+          <!-- Slider Controls -->
+          <div class="absolute bottom-4 left-6 flex items-center gap-gutter-sm">
+            <button type="button" onclick="showSlide(0)" aria-label="สไลด์ที่ 1" class="slide-dot w-8 h-2 rounded-full bg-light-primary transition-all"></button>
+            <button type="button" onclick="showSlide(1)" aria-label="สไลด์ที่ 2" class="slide-dot w-2.5 h-2 rounded-full bg-light-outline-variant hover:bg-light-outline transition-all"></button>
+          </div>
+          <div class="absolute bottom-4 right-6 flex items-center gap-gutter-xs">
+            <button type="button" onclick="prevSlide()" aria-label="สไลด์ก่อนหน้า" class="w-9 h-9 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center text-light-on-surface hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+            </button>
+            <button type="button" onclick="nextSlide()" aria-label="สไลด์ถัดไป" class="w-9 h-9 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center text-light-on-surface hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Intro & Core Categories (Curated Gateway Cards) -->
+      <section id="categories" class="max-w-[1200px] mx-auto px-gutter-lg py-section-sm">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">สำรวจบริการของสภานักเรียน</span>
+            <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">เข้าถึงทุกเรื่องในโรงเรียนได้ง่ายขึ้น</h2>
+          </div>
+          <button type="button" onclick="toggleAllCategories()" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
+            <span data-design-text-token="label-lg">ดูครบทั้ง 13 หมวดหมู่</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">apps</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-lg overflow-hidden">
+          <!-- Row 1: Infinite Scroll Left (Core Services & Activities) -->
+          <div class="marquee-row overflow-hidden">
+            <div class="marquee-track-left gap-gutter-lg pr-gutter-lg">
+              <a href="#voting" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">how_to_vote</span></span>
+                  <span class="material-symbols-outlined text-light-primary group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">โหวตออนไลน์</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ลงคะแนนด้วยอีเมลโรงเรียน ปลอดภัย โปร่งใส 1 สิทธิ์ต่อ 1 บัญชี</p>
+                </div>
+              </a>
+
+              <a href="#projects" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-secondary text-light-on-secondary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">track_changes</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant group-hover:text-light-primary group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">ติดตามโครงการ</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">เช็กสถานะและความคืบหน้าโครงการตามนโยบายแบบเรียลไทม์</p>
+                </div>
+              </a>
+
+              <a href="#feedback" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-surface border border-light-outline-variant text-light-primary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">campaign</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant group-hover:text-light-primary group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">เสนอความคิดเห็น</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ส่งไอเดียกิจกรรมหรือแจ้งปัญหาเพื่อให้สภาช่วยประสานงาน</p>
+                </div>
+              </a>
+
+              <a href="#activities" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">celebration</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant group-hover:text-light-primary group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">กิจกรรมโรงเรียน</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">รวมโปสเตอร์กิจกรรมและลิงก์สมัครเข้าร่วม Google Forms</p>
+                </div>
+              </a>
+
+              <a href="#calendar" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-secondary text-light-on-secondary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant group-hover:text-light-primary group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">ปฏิทินกิจกรรม</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">เช็กกำหนดการวันสำคัญและตารางกิจกรรมตลอดปีการศึกษา</p>
+                </div>
+              </a>
+
+              <a href="#past-activities" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-surface border border-light-outline-variant text-light-secondary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">history</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant group-hover:text-light-primary group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">กิจกรรมที่ผ่านมา</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">สรุปภาพรวมกิจกรรมที่ดำเนินการเสร็จสิ้นแล้วในแต่ละเทอม</p>
+                </div>
+              </a>
+
+              <!-- Duplicate Set for Seamless Loop -->
+              <a href="#voting" aria-hidden="true" tabindex="-1" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">how_to_vote</span></span>
+                  <span class="material-symbols-outlined text-light-primary" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface">โหวตออนไลน์</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">ลงคะแนนด้วยอีเมลโรงเรียน ปลอดภัย โปร่งใส 1 สิทธิ์ต่อ 1 บัญชี</p>
+                </div>
+              </a>
+
+              <a href="#projects" aria-hidden="true" tabindex="-1" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-secondary text-light-on-secondary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">track_changes</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface">ติดตามโครงการ</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">เช็กสถานะและความคืบหน้าโครงการตามนโยบายแบบเรียลไทม์</p>
+                </div>
+              </a>
+
+              <a href="#feedback" aria-hidden="true" tabindex="-1" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-surface border border-light-outline-variant text-light-primary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">campaign</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface">เสนอความคิดเห็น</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">ส่งไอเดียกิจกรรมหรือแจ้งปัญหาเพื่อให้สภาช่วยประสานงาน</p>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Row 2: Infinite Scroll Right (Organization, Policies & Archive) -->
+          <div class="marquee-row overflow-hidden">
+            <div class="marquee-track-right gap-gutter-lg pr-gutter-lg">
+              <a href="#organization" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-surface border border-light-outline-variant text-light-secondary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">groups</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant group-hover:text-light-primary group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">โครงสร้างสภานักเรียน</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">แผนผังคณะกรรมการ รายชื่อ รูปภาพ และตำแหน่งรายปี</p>
+                </div>
+              </a>
+
+              <a href="#policies" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">assignment</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant group-hover:text-light-primary group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">นโยบายและแผนงาน</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ดูแผนยุทธศาสตร์และพันธกิจของสภาฯ ประจำปีการศึกษา</p>
+                </div>
+              </a>
+
+              <a href="#achievements" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-secondary text-light-on-secondary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">emoji_events</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant group-hover:text-light-primary group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">ผลงานสภานักเรียน</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">รวบรวมความสำเร็จ รางวัล และโครงการที่ทำสำเร็จแล้ว</p>
+                </div>
+              </a>
+
+              <a href="#gallery" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-surface border border-light-outline-variant text-light-primary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">photo_library</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant group-hover:text-light-primary group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">คลังภาพ (Drive)</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ชมภาพบรรยากาศกิจกรรมพร้อมลิงก์ดาวน์โหลด Google Drive</p>
+                </div>
+              </a>
+
+              <a href="#faq" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-surface border border-light-outline-variant text-light-secondary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">help</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant group-hover:text-light-primary group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">คำถามที่พบบ่อย</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">รวมข้อสงสัยเรื่องการโหวต การยืมอุปกรณ์ และการติดต่อสภาฯ</p>
+                </div>
+              </a>
+
+              <a href="#contact" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">contact_support</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant group-hover:text-light-primary group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">ติดต่อเรา</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ช่องทางโซเชียลมีเดีย LINE OA และห้องสภานักเรียน</p>
+                </div>
+              </a>
+
+              <!-- Duplicate Set for Seamless Loop -->
+              <a href="#organization" aria-hidden="true" tabindex="-1" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-surface border border-light-outline-variant text-light-secondary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">groups</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface">โครงสร้างสภานักเรียน</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">แผนผังคณะกรรมการ รายชื่อ รูปภาพ และตำแหน่งรายปี</p>
+                </div>
+              </a>
+
+              <a href="#policies" aria-hidden="true" tabindex="-1" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">assignment</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface">นโยบายและแผนงาน</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">ดูแผนยุทธศาสตร์และพันธกิจของสภาฯ ประจำปีการศึกษา</p>
+                </div>
+              </a>
+
+              <a href="#achievements" aria-hidden="true" tabindex="-1" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-lg bg-light-secondary text-light-on-secondary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">emoji_events</span></span>
+                  <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-lg text-light-on-surface">ผลงานสภานักเรียน</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">รวบรวมความสำเร็จ รางวัล และโครงการที่ทำสำเร็จแล้ว</p>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expandable 13 Categories Directory Drawer -->
+        <div id="all-categories-panel" class="hidden mt-gutter-lg rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg">
+          <div class="flex items-center justify-between mb-gutter-md">
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">หมวดหมู่ทั้งหมด 13 หมวด</h3>
+            <button type="button" onclick="toggleAllCategories()" class="text-light-on-surface-variant hover:text-light-on-surface" aria-label="ปิดรายการหมวดหมู่">
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-sm">
+            <a href="#top" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">1. หน้าหลัก</a>
+            <a href="#activities" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">2. กิจกรรม</a>
+            <a href="#organization" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">3. โครงสร้างสภาฯ</a>
+            <a href="#contact" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">4. ติดต่อเรา</a>
+            <a href="#calendar" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">5. ปฏิทินกิจกรรม</a>
+            <a href="#past-activities" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">6. กิจกรรมที่ผ่านมา</a>
+            <a href="#gallery" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">7. คลังภาพ (Drive)</a>
+            <a href="#policies" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">8. นโยบายและแผนงาน</a>
+            <a href="#achievements" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">9. ผลงานสภาฯ</a>
+            <a href="#feedback" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">10. เสนอความคิดเห็น</a>
+            <a href="#voting" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">11. โหวตออนไลน์</a>
+            <a href="#faq" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">12. คำถามที่พบบ่อย</a>
+            <a href="#projects" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">13. ติดตามโครงการ</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Upcoming Activities & News -->
+      <section id="activities" class="bg-light-surface-container-low py-section-sm border-y border-light-outline-variant">
+        <div class="max-w-[1200px] mx-auto px-gutter-lg">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-xl">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-secondary uppercase tracking-wider" data-design-text-token="label-sm">ข่าวสารและกิจกรรม</span>
+              <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">กำลังจะเกิดขึ้นเร็ว ๆ นี้</h2>
+            </div>
+            <a href="#calendar" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
+              <span data-design-text-token="label-lg">เปิดปฏิทินกิจกรรม</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-light-surface border border-light-outline-variant overflow-hidden flex flex-col justify-between">
+              <div>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDGwQNeOPsVSJEEdUUuyEYQOWslsvhMNcD0VP8arcu1ppAdQY1mK4F-_5rV78KRb7pHRsoGi8DMchaca25L8UARKWHQgWX9sKh0PJSorM3lAtiE_ig00lBCxlKPmxBaFi5WxUEU3D7yEKyUhVXtoWQwAkdgbgEQjx4BfQ8jV8KOwrySRd4-bW1pnnUmS1vGKxYIMipspZ5p7I6pDTD_rf4yhCzBDw2cup_RbUfoqGwoeMb0cVwpOgqwWWjskPjc" alt="กิจกรรมโรงเรียนสีเขียว Y.P. Eco School" class="w-full h-56 object-cover">
+                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">เปิดรับสมัครอาสา</span>
+                    <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">18 ธ.ค. 2569</span>
+                  </div>
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Y.P. Eco School คัดแยกขยะแลกแต้มความดี</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">เชิญชวนนักเรียนทุกระดับชั้นร่วมโครงการรักษ์โลก สะสมคะแนนจิตอาสาผ่านแบบฟอร์มลงทะเบียน</p>
+                </div>
+              </div>
+              <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">ลิงก์ภายนอก: Google Forms</span>
+                <button type="button" class="inline-flex items-center gap-gutter-xs px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors" data-design-text-token="label-lg">
+                  <span>ลงทะเบียน</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+                </button>
+              </footer>
+            </article>
+
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-light-surface border border-light-outline-variant overflow-hidden flex flex-col justify-between">
+              <div>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAy0slMaF8wwBdrLVXJhAxwbHsE4b8eutTrlBvn61GB0ZeGTQCKEut-izvXWKqJeMno8_Pv-JqoMz4qjdFsilUqYs_V3r9_ULH5BcCzxpx9iMuCr3Mzo_p4bvQwqtZgdDIowv3BxIqPo0y9ittMhvTIbR1kfCuK9g3wR7Q9Kq3kl4D596raZfK8bQ3UFJG6V0T1PJZclU_wwNhydQVnuqT0FxkPsnmJM0_VUyVLTDtFQqGaO-9S6w46qOGxqmY" alt="เวทีดนตรีเปิดหมวก Y.P. Acoustic Fest" class="w-full h-56 object-cover">
+                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm" data-design-text-token="label-sm">รับสมัครวงดนตรี</span>
+                    <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">25 ธ.ค. 2569</span>
+                  </div>
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Y.P. Acoustic Winter Fest 2026</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">เปิดพื้นที่ให้นักเรียนแสดงความสามารถทางดนตรี ณ ลานอเนกประสงค์ ช่วงพักกลางวัน</p>
+                </div>
+              </div>
+              <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">ดูโปสเตอร์และกติกา</span>
+                <button type="button" class="inline-flex items-center gap-gutter-xs px-4 py-2 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-lg hover:opacity-90 transition-opacity" data-design-text-token="label-lg">
+                  <span>สมัครแสดงดนตรี</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+                </button>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Featured Projects Preview -->
+      <section id="projects" class="max-w-[1200px] mx-auto px-gutter-lg py-section-sm">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">ความโปร่งใสในการทำงาน</span>
+            <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">โครงการเด่นและผลงานปี 2569</h2>
+          </div>
+          <a href="#projects" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
+            <span data-design-text-token="label-lg">ติดตามทั้งหมด</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAvpSHOXaMJxa5rMhkwBP0Yd4lAvsRhfh6gdMrhZ5Zw79dG12FWQ1EbrFQq-lndYbkYNxA-lZ0Zv4SmoKJPy-sNhXVi0bnradFSA8FcRBFZzAZWXutHT4X3xolcLGxF7qC3_gVgKskzx4fmhi57a_Ub1tx8_k69-DOaKW8w9M5t6bD1dYxPRI_yTiBunH6E9T4980Vpnzq_I2sAiJGwEmzWK9I6Rw2sHI_VV1ftwYke2vBNjnY6ELV5ijo" alt="โครงการห้องน้ำสะอาดน่าใช้" class="w-24 h-24 rounded-lg object-cover shrink-0">
+              <div class="flex flex-col gap-gutter-xs flex-1">
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex w-fit px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">ดำเนินกิจกรรมแล้ว</span>
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">โครงการห้องน้ำสะอาดน่าใช้ 100%</h3>
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">ผู้รับผิดชอบ: ฝ่ายอาคารสถานที่และสิ่งแวดล้อม</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-mono text-mono-md text-light-on-surface tabular-nums">
+                <span>ความคืบหน้า</span>
+                <span>100%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden">
+                <div class="h-full bg-success rounded-full w-full"></div>
+              </div>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBgWSeX6EYDdHp12hGpQQxRjkVwEP4z0tvig2aj9sK2mxlD-FgSzlfziAvv-yN6hI-qJDLIYRa9i2RVMrP7pDHBWIouRAABW4OL3SU_yy-Quceel4wOQ5hQKKm-QhuB-4uEfCrZR96t0LWh04gWqT6IiUEvKgrTNdhRQgVJ0JgOWfeX7Ja57Zlpihn0zht4GCgI9H2Dqs5QjXGR-tOXepNd5h3qX9fmI3WBDMm1Boi46aqAQdGZdoF1XUkT3z-Hlw" alt="โครงการปรับปรุงมุมอ่านหนังสือ" class="w-24 h-24 rounded-lg object-cover shrink-0">
+              <div class="flex flex-col gap-gutter-xs flex-1">
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex w-fit px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm" data-design-text-token="label-sm">กำลังดำเนินกิจกรรม</span>
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Y.P. Co-Learning Space มุมพักผ่อน</h3>
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">ผู้รับผิดชอบ: ฝ่ายวิชาการและเทคโนโลยี</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-mono text-mono-md text-light-on-surface tabular-nums">
+                <span>ความคืบหน้า</span>
+                <span>75%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden">
+                <div class="h-full bg-light-primary rounded-full w-3/4"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. LINE OA Connect Banner -->
+      <section id="line-oa" class="max-w-[1200px] mx-auto px-gutter-lg pb-section-lg">
+        <div class="rounded-xl bg-light-surface-variant border border-light-outline-variant p-gutter-xl flex flex-col md:flex-row items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs max-w-prose">
+            <h2 class="font-headline text-headline-md text-light-secondary" data-design-text-token="headline-md">ไม่พลาดทุกประกาศสำคัญผ่าน LINE Official Account</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">รับแจ้งเตือนเมื่อเปิดโหวตออนไลน์ กิจกรรมใหม่ และอัปเดตความคืบหน้าโครงการส่งตรงถึงมือคุณ</p>
+          </div>
+          <a href="#line-add" class="shrink-0 inline-flex items-center gap-gutter-sm px-6 py-3 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-lg hover:opacity-90 transition-opacity" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span>
+            <span>เพิ่มเพื่อน @ypstudentcouncil</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="bg-light-surface-container-low border-t border-light-outline-variant py-section-sm">
+      <div class="max-w-[1200px] mx-auto px-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj" alt="ตราสภานักเรียน" class="w-12 h-12 object-contain">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-title text-title-md text-light-secondary" data-design-text-token="title-md">Y.P. Student Council</span>
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">คณะกรรมการสภานักเรียน โรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="#contact" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary" data-design-text-token="label-lg">ติดต่อสภาฯ</a>
+          <a href="#faq" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary" data-design-text-token="label-lg">คำถามที่พบบ่อย</a>
+          <a href="#gallery" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary" data-design-text-token="label-lg">คลังภาพ Google Drive</a>
+          <a href="#admin" class="font-label text-label-lg text-light-secondary hover:underline" data-design-text-token="label-lg">สำหรับผู้ดูแลระบบ</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.hero-slide');
+    const dots = document.querySelectorAll('.slide-dot');
+
+    function showSlide(index) {
+      currentSlide = (index + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        s.classList.toggle('hidden', i !== currentSlide);
+      });
+      dots.forEach((d, i) => {
+        d.classList.toggle('w-8', i === currentSlide);
+        d.classList.toggle('bg-light-primary', i === currentSlide);
+        d.classList.toggle('w-2.5', i !== currentSlide);
+        d.classList.toggle('bg-light-outline-variant', i !== currentSlide);
+      });
+    }
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+    function toggleAllCategories() {
+      document.getElementById('all-categories-panel').classList.toggle('hidden');
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang="th"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ข้อเสนอแนะนักเรียน (Mobile) — Y.P. Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-magenta': '#D936D9',
+        'brand-navy': '#13087D',
+        'brand-pink-soft': '#FCE4FF',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#94007D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B81D9C',
+        'light-on-primary-container': '#FFDDF0',
+        'light-secondary': '#211C8A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2DFFF',
+        'light-on-secondary-container': '#0B006B',
+        'light-tertiary': '#6E3C73',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFD6FD',
+        'light-on-tertiary-container': '#34043B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#1C1B22',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E6E0EB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF7FC',
+        'light-surface-container': '#F4EFF8',
+        'light-surface-container-high': '#ECE6F2',
+        'light-surface-container-highest': '#E6E0EB',
+        'light-on-surface': '#1C1B22',
+        'light-surface-variant': '#FFECF5',
+        'light-on-surface-variant': '#55414D',
+        'light-outline': '#88717E',
+        'light-outline-variant': '#E6DCE4',
+        'light-inverse-surface': '#1C1B22',
+        'light-inverse-on-surface': '#F4EFF9',
+        'light-inverse-primary': '#FFADE3',
+        'dark-primary': '#FFADE3',
+        'dark-on-primary': '#5F004F',
+        'dark-primary-container': '#B81D9C',
+        'dark-on-primary-container': '#FFDDF0',
+        'dark-secondary': '#C1C1FF',
+        'dark-on-secondary': '#0B006B',
+        'dark-secondary-container': '#3938A1',
+        'dark-on-secondary-container': '#E2DFFF',
+        'dark-tertiary': '#F0B2F1',
+        'dark-on-tertiary': '#4C1D52',
+        'dark-tertiary-container': '#65346A',
+        'dark-on-tertiary-container': '#FFD6FD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#14121A',
+        'dark-on-background': '#E6E0EB',
+        'dark-surface': '#14121A',
+        'dark-surface-dim': '#14121A',
+        'dark-surface-bright': '#3A3840',
+        'dark-surface-container-lowest': '#0F0D14',
+        'dark-surface-container-low': '#1C1B22',
+        'dark-surface-container': '#201F26',
+        'dark-surface-container-high': '#2B2931',
+        'dark-surface-container-highest': '#36343C',
+        'dark-on-surface': '#E6E0EB',
+        'dark-surface-variant': '#3D2B36',
+        'dark-on-surface-variant': '#DABFCE',
+        'dark-outline': '#A28A98',
+        'dark-outline-variant': '#55414D',
+        'dark-inverse-surface': '#E6E0EB',
+        'dark-inverse-on-surface': '#312F37',
+        'dark-inverse-primary': '#AD0C93',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans Thai"', 'sans-serif'],
+        'headline': ['"Noto Sans Thai"', 'sans-serif'],
+        'title': ['"Noto Sans Thai"', 'sans-serif'],
+        'body': ['"Noto Sans Thai"', 'sans-serif'],
+        'label': ['"Noto Sans Thai"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '320ms',
+        'slide-transition': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'slide-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'slide-transition': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-[430px] mx-auto bg-light-surface-container-low" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Admin Sticky Header -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant px-page-margin h-14 flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDFA0etwqbHlKjoa_lIcEjXbmd3EemWlSNyTC99wvSZqEQ23PIPMzzfXEf1xNSN_hnUi-Q4M-OH-5qgSSOs4J-zlMjzlZ0-QHJK7VcoE3CD8VT_kDIlnDIgw5cOcN3SogJ1vck0E9TpMlrUD-5M9fFMkPg5F6jUBGWbq7npv6F3YvZTLdW8J8M8LSqXGm4U5ZSk34VK42DvcrVrObg-b-vnwQrExsT3qTgDPbZcyUdEJP4R6eImQMefy3pl" alt="ตราสภานักเรียน" class="w-8 h-8 object-contain">
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-secondary leading-none" data-design-text-token="title-md">Y.P. Admin</span>
+          <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">Super Admin</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <span class="px-2.5 py-1 rounded-full bg-light-surface-variant text-light-primary font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">2569</span>
+        <button type="button" onclick="toggleAdminMobileMenu()" aria-label="เปิดเมนูหลังบ้าน" class="w-9 h-9 rounded-full bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Slide-down Admin Navigation -->
+    <nav id="admin-mobile-menu" aria-label="เมนูผู้ดูแลระบบมือถือ" class="hidden bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex-col gap-gutter-xs">
+      <a href="/admin/dashboard" class="px-3 py-2 rounded-lg text-light-on-surface font-label text-label-lg" data-design-text-token="label-lg">ภาพรวมระบบ</a>
+      <a href="/admin/news" class="px-3 py-2 rounded-lg text-light-on-surface font-label text-label-lg" data-design-text-token="label-lg">ข่าวสารและกิจกรรม</a>
+      <a href="/admin/projects" class="px-3 py-2 rounded-lg text-light-on-surface font-label text-label-lg" data-design-text-token="label-lg">โครงการและความคืบหน้า</a>
+      <a href="/admin/voting" class="px-3 py-2 rounded-lg text-light-on-surface font-label text-label-lg" data-design-text-token="label-lg">จัดการระบบโหวต</a>
+      <a href="/admin/organization" class="px-3 py-2 rounded-lg text-light-on-surface font-label text-label-lg" data-design-text-token="label-lg">โครงสร้างและสมาชิก</a>
+      <a href="/admin/pages" class="px-3 py-2 rounded-lg text-light-on-surface font-label text-label-lg" data-design-text-token="label-lg">นโยบาย คลังภาพ ปฏิทิน FAQ</a>
+      <a href="/admin/feedback" aria-current="page" class="px-3 py-2 rounded-lg bg-light-surface-variant text-light-primary font-label text-label-lg flex items-center justify-between" data-design-text-token="label-lg">
+        <span>ข้อเสนอแนะนักเรียน</span>
+        <span class="px-2 py-0.5 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-md tabular-nums">12</span>
+      </a>
+      <a href="/admin/archive" class="px-3 py-2 rounded-lg text-light-on-surface font-label text-label-lg" data-design-text-token="label-lg">ปีการศึกษาและสำรองข้อมูล</a>
+    </nav>
+
+    <!-- Main Mobile Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg pb-24">
+      <section class="flex flex-col gap-gutter-sm">
+        <h1 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">ข้อเสนอแนะนักเรียน</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ตรวจสอบความคิดเห็นและรับเรื่องเข้าสู่แผนโครงการ</p>
+      </section>
+
+      <section class="flex flex-col gap-gutter-md">
+        <article class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">ใหม่วันนี้</span>
+            <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">นักเรียน ม.4</span>
+          </div>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ขอเพิ่มจุดเติมน้ำดื่มเย็นหน้าอาคาร 3</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ช่วงพักกลางวันนักเรียนต้องเดินไปกดน้ำไกลถึงโรงอาหาร อยากให้ติดตั้งเพิ่ม 1 จุด</p>
+          <div class="flex items-center gap-gutter-sm pt-2 border-t border-light-outline-variant">
+            <button type="button" class="flex-1 py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">ตอบกลับ</button>
+            <button type="button" class="flex-1 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg" data-design-text-token="label-lg">รับเป็นโครงการ</button>
+          </div>
+        </article>
+
+        <article class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm" data-design-text-token="label-sm">กำลังตรวจสอบ</span>
+            <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">ไม่ระบุตัวตน</span>
+          </div>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">เสนอจัดเวที Open Mic พักเที่ยงวันศุกร์</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">อยากให้เปิดลำโพงและไมค์ให้เพื่อนๆ ร้องเพลงอะคูสติกผ่อนคลายสัปดาห์ละ 1 วัน</p>
+          <div class="flex items-center gap-gutter-sm pt-2 border-t border-light-outline-variant">
+            <button type="button" class="flex-1 py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">มอบหมายฝ่าย</button>
+            <button type="button" class="flex-1 py-2 rounded-full bg-success-container text-on-success-container font-label text-label-lg" data-design-text-token="label-lg">ปิดเรื่องแล้ว</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Bottom Mobile Admin Bar -->
+    <nav aria-label="แถบเมนูด่วน" class="fixed bottom-0 inset-x-0 max-w-[430px] mx-auto bg-light-surface border-t border-light-outline-variant px-2 py-2 grid grid-cols-4 gap-1 z-40">
+      <a href="/admin/dashboard" class="flex flex-col items-center py-1 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">ภาพรวม</span>
+      </a>
+      <a href="/admin/news" class="flex flex-col items-center py-1 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">newspaper</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">กิจกรรม</span>
+      </a>
+      <a href="/admin/voting" class="flex flex-col items-center py-1 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">how_to_vote</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">โหวต</span>
+      </a>
+      <a href="/admin/feedback" class="flex flex-col items-center py-1 text-light-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">เสนอแนะ</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    function toggleAdminMobileMenu() {
+      const m = document.getElementById('admin-mobile-menu');
+      m.classList.toggle('hidden');
+      m.classList.toggle('flex');
+    }
+  </script>
+
+
+</body></html>

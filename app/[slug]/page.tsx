@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import StitchFrame from "@/components/StitchFrame";
 import PublicFeedbackForm from "@/components/PublicFeedbackForm";
+import PublicNewsList from "@/components/PublicNewsList";
 
 const stitchPages: Record<string, { title: string; folder: string }> = {
   "online-voting": { title: "ระบบโหวตออนไลน์", folder: "online-voting" },
@@ -56,10 +57,7 @@ function MissingScreen({ type }: { type: "activities" | "feedback" }) {
                 </Link>
               ))}
             </div>
-            <div className="mt-8 rounded-3xl bg-[#fcf9fc] px-6 py-12 text-center">
-              <p className="font-bold text-[#13087d]">ยังไม่มีข่าวสารหรือกิจกรรมที่เผยแพร่</p>
-              <p className="mt-2 text-sm text-[#716b7c]">เมื่อมีข้อมูลที่ผ่านการตรวจสอบแล้ว จะนำมาแสดงในหน้านี้</p>
-            </div>
+            <PublicNewsList />
           </>
         ) : (
           <>

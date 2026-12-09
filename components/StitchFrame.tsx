@@ -252,7 +252,6 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
   if (!section) return;
   const grid = section.querySelector<HTMLElement>(".grid");
   if (!grid) return;
-  const mobile = doc.documentElement.clientWidth <= 600 || !!doc.querySelector("meta[name='viewport']")?.getAttribute("content")?.includes("width=device-width");
   const template = grid.querySelector<HTMLElement>("article") || section.querySelector<HTMLElement>("article");
   if (!template) return;
   grid.querySelectorAll("[data-yp-dynamic-news]").forEach((node) => node.remove());

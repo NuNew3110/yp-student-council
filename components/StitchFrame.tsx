@@ -1,10 +1,10 @@
 "use client";
 
 const routeByAnchor: Record<string, string> = {
-  home: "/",
   activities: "/activities",
-  voting: "/online-voting",
+  all: "/activities",
   projects: "/project-tracking",
+  voting: "/online-voting",
   organization: "/organization",
   contact: "/contact",
   calendar: "/calendar",
@@ -21,16 +21,27 @@ function connectNavigation(frame: HTMLIFrameElement) {
   const doc = frame.contentDocument;
   if (!doc) return;
 
-  doc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
+  doc.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((anchor) => {
     if (anchor.dataset.ypNavigationBound === "true") return;
+
+    const href = anchor.getAttribute("href") || "";
+    const isHashLink = href.startsWith("#");
+    const isInternalRoute = href.startsWith("/") && !href.startsWith("//");
+    if (!isHashLink && !isInternalRoute) return;
+
     anchor.dataset.ypNavigationBound = "true";
     anchor.addEventListener("click", (event) => {
-      const key = anchor.getAttribute("href")?.slice(1);
-      if (!key) return;
-      const destination = routeByAnchor[key];
-      if (!destination || doc.getElementById(key)) return;
+      if (isHashLink) {
+        const key = href.slice(1);
+        const destination = routeByAnchor[key];
+        if (!destination) return;
+        event.preventDefault();
+        window.location.assign(destination);
+        return;
+      }
+
       event.preventDefault();
-      window.location.assign(destination);
+      window.location.assign(href);
     });
   });
 }

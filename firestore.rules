@@ -33,7 +33,8 @@ service cloud.firestore {
     }
 
     match /uiTextOverrides/{overrideId} {
-      allow read: if isAdmin() || resource.data.get("visible", false) == true;
+      // Text override records contain only public-facing website copy.
+      allow read: if true;
       allow create, update, delete: if isAdmin();
     }
 

@@ -179,8 +179,28 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
     if (!card) return;
     const handleNode = card.querySelector<HTMLElement>(".font-mono");
     if (handle && handleNode) handleNode.textContent = handle;
-    const link = card.querySelector<HTMLAnchorElement>("a[href]");
-    if (url && link) link.href = url;
+
+    // Make the whole visual card an unobtrusive link. The URL stays hidden;
+    // tapping anywhere on the card opens the platform's app when supported.
+    let cardLink = card.querySelector<HTMLAnchorElement>("a[data-yp-contact-link]");
+    if (url && /^https:\/\//i.test(url.trim())) {
+      if (!cardLink) {
+        cardLink = doc.createElement("a");
+        cardLink.dataset.ypContactLink = "true";
+        card.appendChild(cardLink);
+      }
+      card.style.position = "relative";
+      cardLink.href = url.trim();
+      cardLink.setAttribute("aria-label", "เปิด " + name);
+      cardLink.setAttribute("title", "เปิด " + name);
+      cardLink.style.cssText = "position:absolute;inset:0;z-index:5;display:block;border-radius:inherit;background:transparent;cursor:pointer";
+    } else if (cardLink) {
+      cardLink.remove();
+    }
+
+    const buttonLink = Array.from(card.querySelectorAll<HTMLAnchorElement>("a[href]"))
+      .find((anchor) => anchor !== cardLink && !anchor.hasAttribute("data-yp-contact-link"));
+    if (url && buttonLink) buttonLink.href = url;
   };
   updateSocial("Instagram", contact.instagramUrl, contact.instagramHandle);
   updateSocial("Facebook", contact.facebookUrl, contact.facebookName);

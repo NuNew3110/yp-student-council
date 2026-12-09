@@ -8,6 +8,7 @@ import {
   doc,
   onSnapshot,
   serverTimestamp,
+  Timestamp,
   updateDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -140,9 +141,28 @@ export default function AdminNewsManager() {
     setError("");
     setNotice("");
     try {
+      let publishAtTimestamp: Timestamp | null = null;
+      if (form.status === "scheduled") {
+        if (!form.publishAt) {
+          setError("กรุณากำหนดวันและเวลาเผยแพร่ก่อนตั้งเวลา");
+          setSaving(false);
+          return;
+        }
+        // datetime-local has no timezone; interpret the selected time as Thailand time (UTC+7).
+        const scheduledDate = new Date(`${form.publishAt}:00+07:00`);
+        if (Number.isNaN(scheduledDate.getTime()) || scheduledDate.getTime() <= Date.now()) {
+          setError("เวลาเผยแพร่ต้องเป็นเวลาในอนาคต");
+          setSaving(false);
+          return;
+        }
+        publishAtTimestamp = Timestamp.fromDate(scheduledDate);
+      }
       const payload = {
         ...form,
         title: form.title.trim(),
+        publishAtTimestamp,
+        visible: form.status === "published",
+        publishedAt: form.status === "published" ? serverTimestamp() : null,
         updatedAt: serverTimestamp(),
       };
       if (editingId) {
@@ -185,6 +205,8 @@ export default function AdminNewsManager() {
       await updateDoc(doc(db, "news", item.id), {
         status,
         visible: status === "published",
+        publishAtTimestamp: null,
+        publishedAt: status === "published" ? serverTimestamp() : null,
         updatedAt: serverTimestamp(),
       });
       setNotice(status === "published" ? "เผยแพร่ข่าวแล้ว" : "เปลี่ยนเป็นฉบับร่างแล้ว");
@@ -283,7 +305,7 @@ export default function AdminNewsManager() {
               <label className={labelClass}>วันที่จัดกิจกรรม
                 <input type="date" value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} className={inputClass} />
               </label>
-              <label className={labelClass}>กำหนดเวลาเผยแพร่
+              <label className={labelClass}>กำหนดเวลาเผยแพร่ (เวลาไทย)
                 <input type="datetime-local" value={form.publishAt} onChange={(e) => setForm({ ...form, publishAt: e.target.value })} className={inputClass} />
               </label>
               <label className={`${labelClass} sm:col-span-2`}>คำโปรย
@@ -300,7 +322,7 @@ export default function AdminNewsManager() {
               </label>
               <label className={`${labelClass} sm:col-span-2`}>สถานะ
                 <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as typeof form.status })} className={inputClass}>
-                  <option value="draft">ฉบับร่าง</option><option value="published">เผยแพร่แล้ว</option><option value="scheduled">ตั้งเวลาเผยแพร่</option>
+                  <option value="draft">ฉบับร่าง</option><option value="published">เผยแพร่แล้ว</option><option value="scheduled">ตั้งเวลาเผยแพร่ (ต้องกำหนดวันและเวลาก่อน)</option>
                 </select>
               </label>
             </div>

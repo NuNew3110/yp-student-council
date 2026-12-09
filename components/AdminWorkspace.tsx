@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { doc, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import AdminDashboardManager from "@/components/AdminDashboardManager";
 import AdminNewsManager from "@/components/AdminNewsManager";
 import AdminProjectsManager from "@/components/AdminProjectsManager";
@@ -39,10 +41,10 @@ export default function AdminWorkspace({ section }: { section: Section }) {
           </div>
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
-          <span className="hidden rounded-full bg-[#FFECF5] px-3 py-2 text-xs font-semibold text-[#7d247a] sm:inline-flex">ปีการศึกษา 2569</span>
+          <span className="hidden rounded-full bg-[#FFECF5] px-3 py-2 text-xs font-semibold text-[#7d247a] sm:inline-flex">ปีการศึกษา {academicYear}</span>
           <div className="text-right">
             <div className="text-sm font-semibold">ผู้ดูแลระบบ</div>
-            <div className="text-xs text-emerald-700">{connected ? "เชื่อมต่อ Firestore" : "กำลังตรวจสอบการเชื่อมต่อ"}</div>
+            <div className="text-xs text-[#827785]">พื้นที่ผู้ดูแลระบบ</div>
           </div>
         </div>
       </header>

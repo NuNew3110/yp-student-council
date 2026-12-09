@@ -27,8 +27,15 @@ const sections: { id: Section; label: string; short: string; description: string
 
 export default function AdminWorkspace({ section }: { section: Section }) {
   const [active, setActive] = useState<Section>(section);
+  const [academicYear, setAcademicYear] = useState("2569");
+  useEffect(() => {
+    if (!db) return;
+    return onSnapshot(doc(db, "settings", "global"), (snapshot) => {
+      const year = snapshot.data()?.activeAcademicYear;
+      if (year) setAcademicYear(String(year));
+    });
+  }, []);
   const current = sections.find((item) => item.id === active) ?? sections[0];
-  const connected = true;
 
   return (
     <div className="min-h-screen bg-[#faf8fb] text-[#241b2b]">

@@ -1,3 +1,5 @@
+> **ข้อกำหนดฉบับปรับปรุง:** เอกสารนี้เป็นแผน workflow รุ่นแรก หากมีข้อขัดแย้งให้ยึด [CMS and editable website requirements](./cms-content-management-requirements.md) เป็นหลัก โดยเฉพาะเรื่องการแก้ข้อความ UI จาก Admin, การจัดการปีการศึกษาแบบ dynamic, จำนวนตัวเลือกโหวต และผังโครงสร้างองค์กรแบบเพิ่มรายการได้เอง
+
 # Admin workflow redesign — Y.P. Student Council
 
 สถานะ: Implementation plan based on the supplied Stitch source screens and the project architecture notes.

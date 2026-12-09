@@ -13,6 +13,7 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import AdminLivePreview from "@/components/AdminLivePreview";
+import ImageUploadField from "@/components/ImageUploadField";
 
 type NewsItem = {
   id: string;
@@ -319,7 +320,7 @@ export default function AdminNewsManager() {
               {form.type === "ประกาศ" && (
                 <label className="sm:col-span-2 flex items-start gap-3 rounded-xl border border-[#ead6e8] bg-[#fff8fc] p-3.5 text-sm text-[#34283a]">
                   <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="mt-0.5 size-4 accent-[#94007D]" />
-                  <span><strong className="block">แสดงเป็นประกาศเด่นบนหน้าแรก</strong><span className="mt-0.5 block text-xs text-[#817584]">นำประกาศนี้ไปแสดงในช่องสี่เหลี่ยมใหญ่เดิมบนหน้าแรก แทนข้อความแนะนำเว็บไซต์</span></span>
+                  <span><strong className="block">เพิ่มภาพนี้ลงสไลด์ประกาศหน้าแรก</strong><span className="mt-0.5 block text-xs text-[#817584]">ภาพประกาศนี้จะเลื่อนแสดงอัตโนมัติในช่องสี่เหลี่ยมเดิมบนหน้าแรก สามารถกดลูกศรหรือจุดเพื่อเลื่อนเองได้</span></span>
                 </label>
               )}
               <label className={labelClass}>กำหนดเวลาเผยแพร่ (เวลาไทย)
@@ -331,9 +332,9 @@ export default function AdminNewsManager() {
               <label className={`${labelClass} sm:col-span-2`}>รายละเอียด
                 <textarea rows={5} value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} className="w-full rounded-xl border border-[#e7dce8] px-3.5 py-3 text-sm outline-none focus:border-[#94007D]" placeholder="เขียนรายละเอียดประกาศหรือกิจกรรม..." />
               </label>
-              <label className={labelClass}>ลิงก์ภาพปก
-                <input value={form.coverImage} onChange={(e) => setForm({ ...form, coverImage: e.target.value })} className={inputClass} placeholder="https://..." />
-              </label>
+              <div className="sm:col-span-2">
+                <ImageUploadField label="ภาพประกาศ / ภาพกิจกรรม" value={form.coverImage} onChange={(url) => setForm({ ...form, coverImage: url })} folder="announcements" hint="ประกาศที่เลือกเป็นประกาศเด่นหน้าแรกควรมีภาพ เพื่อให้ปรากฏในสไลด์ภาพ" />
+              </div>
               <label className={labelClass}>ลิงก์ที่เกี่ยวข้อง
                 <input value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} className={inputClass} placeholder="https://..." />
               </label>

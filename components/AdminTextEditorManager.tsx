@@ -24,8 +24,6 @@ const pages = [
   ["policies", "นโยบายและแผนงาน"],
   ["achievements", "ผลงานสภานักเรียน"],
   ["faq", "คำถามที่พบบ่อย"],
-  ["activities", "กิจกรรม"],
-  ["feedback", "เสนอความคิดเห็น"],
 ] as const;
 
 const inputClass = "min-h-11 w-full rounded-xl border border-[#e7dce8] bg-white px-3.5 text-sm outline-none focus:border-[#94007D]";

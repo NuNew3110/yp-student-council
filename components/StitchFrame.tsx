@@ -355,6 +355,43 @@ function renderHomeProjects(doc: Document, items: HomeProject[]) {
   });
 }
 
+
+function renderActivePoll(doc:Document,poll:PublicRow|undefined){
+ const heading=doc.querySelector<HTMLElement>("#vote-form")?.parentElement?.querySelector("h2");
+ const form=doc.getElementById("vote-form") as HTMLFormElement|null;
+ const button=doc.getElementById("submit-vote-btn") as HTMLButtonElement|null;
+ const message=doc.getElementById("vote-status-msg");
+ if(!poll){
+  if(heading)heading.textContent="ขณะนี้ยังไม่มีหัวข้อที่เปิดรับโหวต";
+  if(form)form.querySelectorAll("label.vote-option").forEach(x=>x.remove());
+  if(button){button.disabled=true;button.textContent="ยังไม่เปิดรับโหวต";}
+  if(message)message.textContent="โปรดติดตามประกาศจากสภานักเรียน";
+  return;
+ }
+ if(heading)heading.textContent=poll.title||"หัวข้อโหวต";
+ const desc=heading?.parentElement?.querySelector("p");if(desc)desc.textContent=poll.description||"";
+ const options=poll.options||[];
+ if(form){
+  form.querySelectorAll("label.vote-option").forEach(x=>x.remove());
+  const submitRow=form.querySelector("div.pt-gutter-sm");
+  options.forEach((option,index)=>{
+   const label=doc.createElement("label");label.className="vote-option rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex items-center gap-gutter-md";
+   const radio=doc.createElement("input");radio.type="radio";radio.name="poll_theme";radio.value=String(index);radio.disabled=true;
+   const span=doc.createElement("span");span.className="font-title text-title-md";span.textContent=(index+1)+". "+option;
+   label.append(radio,span);form.insertBefore(label,submitRow);
+  });
+ }
+ const counts=poll.counts||{};
+ const total=options.reduce((sum,option,index)=>sum+Number(counts[String(index)]??counts[option]??0),0);
+ const totalNode=doc.getElementById("total-votes");if(totalNode)totalNode.textContent=total.toLocaleString("th-TH")+" คะแนน";
+ options.forEach((option,index)=>{
+  const count=Number(counts[String(index)]??counts[option]??0),pct=total?Math.round(count/total*100):0;
+  const pctNode=doc.getElementById("pct-"+index);if(pctNode)pctNode.textContent=pct+"% ("+count+")";
+  const bar=doc.getElementById("bar-"+index) as HTMLElement|null;if(bar)bar.style.width=pct+"%";
+ });
+ if(button){button.disabled=true;button.textContent="ระบบลงคะแนนอยู่ระหว่างพัฒนา";}
+ if(message)message.textContent="แสดงผลคะแนนรวมเท่านั้น ยังไม่เปิดรับการลงคะแนนจริง";
+}
 function bindHomeYearSelector(doc: Document, render: () => void) {
   const selector = doc.querySelector<HTMLSelectElement>("#year-select");
   if (selector && selector.dataset.ypYearBound !== "true") {
@@ -478,13 +515,17 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
         renderOrganization(frameDoc,rows);
       }) : () => {};
+      const stopPoll = pageKey==="online-voting" ? onSnapshot(query(collection(db,"polls"),where("status","==","open")),snapshot=>{
+        const poll=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow))[0];
+        renderActivePoll(frameDoc,poll);
+      }) : () => {};
       const stopText = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>
           typeof item.originalText === "string" && typeof item.replacementText === "string"
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      cleanups.push(stopBranding, stopText, stopContact, stopHomeNews, stopHomeProjects, stopPublicCollection, stopOrganization);
+      cleanups.push(stopBranding, stopText, stopContact, stopHomeNews, stopHomeProjects, stopPublicCollection, stopOrganization, stopPoll);
     };
 
     const listeners = frames.map((frame) => {

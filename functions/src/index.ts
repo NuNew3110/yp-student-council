@@ -7,7 +7,7 @@ if (getApps().length === 0) initializeApp();
 
 const db = getFirestore();
 
-function readPublishTime(data: FirebaseFirestore.DocumentData): Timestamp | null {
+function readPublishTime(data: Record<string, unknown>): Timestamp | null {
   if (data.publishAtTimestamp instanceof Timestamp) return data.publishAtTimestamp;
   if (typeof data.publishAt !== "string" || !data.publishAt.trim()) return null;
 

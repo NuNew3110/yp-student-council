@@ -10,6 +10,7 @@ const adminSections = [
   "organization",
   "pages",
   "text-editor",
+  "branding",
   "feedback",
   "archive",
 ] as const;

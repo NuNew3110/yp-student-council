@@ -93,7 +93,7 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
 
         {isFirebaseConfigured && state !== "loading" && state !== "checking" && state !== "allowed" && (
           <button onClick={handleSignIn} className="mt-6 flex min-h-12 w-full items-center justify-center rounded-xl bg-[#94007D] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#7b0068]">
-            <GoogleAuthProvider ? "เข้าสู่ระบบด้วย Google" : "เข้าสู่ระบบ"}
+            เข้าสู่ระบบด้วย Google
           </button>
         )}
         {user && (

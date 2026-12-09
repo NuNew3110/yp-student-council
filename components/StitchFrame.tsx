@@ -121,7 +121,7 @@ function applyBranding(doc: Document, raw: Branding | undefined) {
     "#241b2b": branding.textColor,
   };
   const normalize = (value: string) => {
-    const rgb = value.match(/^rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/i);
+    const rgb = value.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
     if (rgb) return "#" + rgb.slice(1, 4).map((part) => Number(part).toString(16).padStart(2, "0")).join("");
     return value.trim().toLowerCase();
   };

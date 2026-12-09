@@ -12,7 +12,8 @@
 1. Authentication > Sign-in method > เปิด Google
 2. Authentication > Settings > Authorized domains เพิ่มโดเมนที่ใช้ทดสอบและโดเมนเว็บไซต์จริง
 3. Firestore Database > Create database
-4. เลือก region ที่เหมาะกับผู้ใช้หลักและนโยบายของโรงเรียน
+4. Storage > Get started เพื่อสร้าง Cloud Storage bucket และตรวจสอบว่า `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` ใน `.env.local` ตรงกับ bucket จริง
+5. เลือก region ที่เหมาะกับผู้ใช้หลักและนโยบายของโรงเรียน
 
 ## 3. ตั้งค่าตัวแปรใน Codespaces
 1. คัดลอกไฟล์ .env.example เป็น .env.local
@@ -20,8 +21,11 @@
 3. ห้ามนำ Service Account JSON หรือ private key มาใส่ใน NEXT_PUBLIC variables
 4. รีสตาร์ต dev server หลังบันทึก .env.local
 
-## 4. เผยแพร่ Firestore Rules
-นำเนื้อหาไฟล์ firestore.rules ไปวางใน Firebase Console > Firestore Database > Rules แล้วกด Publish
+## 4. เผยแพร่กฎความปลอดภัย
+1. นำเนื้อหาไฟล์ `firestore.rules` ไปวางใน Firebase Console > Firestore Database > Rules แล้วกด Publish
+2. เผยแพร่กฎ Storage ด้วยคำสั่ง `firebase deploy --only storage --project yp-students-council` หรือวางเนื้อหา `storage.rules` ใน Firebase Console > Storage > Rules แล้วกด Publish
+3. กฎ Storage อนุญาตให้ผู้เยี่ยมชมอ่านภาพบนเว็บไซต์ได้ แต่จำกัดการอัปโหลด/แก้ไข/ลบไว้เฉพาะบัญชีที่มีเอกสาร `adminMembers/{UID}` และ `active: true` พร้อมจำกัดไฟล์ภาพไม่เกิน 10 MB
+4. เมื่อบันทึกกฎ Storage ที่ตรวจสอบสิทธิ์จาก Firestore ครั้งแรก Firebase อาจแจ้งให้เปิดสิทธิ์เชื่อมต่อ Storage Rules กับ Firestore ให้ตรวจสอบและอนุญาตตามขั้นตอนของ Firebase
 
 ## 5. เพิ่มผู้ดูแลคนแรก
 1. เปิดเว็บไซต์และเลือกเข้าสู่ระบบด้วย Google
@@ -39,4 +43,4 @@
 ## ข้อควรทราบ
 - Firebase Web config ใช้ระบุตัวโปรเจกต์ ไม่ใช่ Service Account secret แต่ Firestore Rules ยังจำเป็นต่อการป้องกันข้อมูล
 - การเปิดสิทธิ์ Admin ไม่ได้ทำให้ระบบโหวตพร้อมใช้งาน ต้องพัฒนา trusted backend transaction และทดสอบการป้องกันการโหวตซ้ำก่อน
-- อย่าใส่ข้อมูลส่วนบุคคลจริงของนักเรียนจนกว่าจะกำหนดสิทธิ์และทดสอบ rules เสร็จ
+- หากอัปโหลดภาพไม่ได้ ให้ตรวจสอบก่อนว่าได้สร้าง Storage bucket แล้ว และได้เผยแพร่ `storage.rules` แล้ว\n- อย่าใส่ข้อมูลส่วนบุคคลจริงของนักเรียนจนกว่าจะกำหนดสิทธิ์และทดสอบ rules เสร็จ

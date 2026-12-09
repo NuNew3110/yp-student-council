@@ -22,6 +22,11 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /settings/{settingId} {
+      allow read: if settingId == "global" || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
     match /academicYears/{yearId} {
       allow read: if isAdmin() || resource.data.get("isActive", false) == true;
       allow create, update, delete: if isAdmin();

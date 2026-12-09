@@ -31,7 +31,7 @@ type NewsItem = {
 
 const emptyForm = {
   title: "",
-  type: "ข่าวสาร",
+  type: "ประกาศ",
   summary: "",
   content: "",
   coverImage: "",
@@ -56,6 +56,7 @@ export default function AdminNewsManager() {
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ทั้งหมด");
+  const [typeFilter, setTypeFilter] = useState("ทั้งหมด");
   const [yearFilter, setYearFilter] = useState("2569");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -97,15 +98,17 @@ export default function AdminNewsManager() {
     () =>
       items.filter((item) => {
         const matchesYear = (item.academicYear || "2569") === yearFilter;
+        const normalizedType = item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ";
+        const matchesType = typeFilter === "ทั้งหมด" || normalizedType === typeFilter;
         const matchesStatus =
           statusFilter === "ทั้งหมด" ||
           statusLabels[item.status || "draft"] === statusFilter;
         const matchesQuery = (item.title || "")
           .toLocaleLowerCase("th")
           .includes(query.toLocaleLowerCase("th"));
-        return matchesYear && matchesStatus && matchesQuery;
+        return matchesYear && matchesType && matchesStatus && matchesQuery;
       }),
-    [items, query, statusFilter, yearFilter],
+    [items, query, statusFilter, typeFilter, yearFilter],
   );
 
   function openCreate() {
@@ -120,7 +123,7 @@ export default function AdminNewsManager() {
     setEditingId(item.id);
     setForm({
       title: item.title || "",
-      type: item.type || "ข่าวสาร",
+      type: item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ",
       summary: item.summary || "",
       content: item.content || "",
       coverImage: item.coverImage || "",
@@ -225,13 +228,14 @@ export default function AdminNewsManager() {
       <section className="rounded-2xl border border-[#eee6ef] bg-white p-5">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-bold text-[#211C8A]">จัดการข่าวสารและกิจกรรม</h2>
+            <h2 className="font-bold text-[#211C8A]">จัดการประกาศและกิจกรรม</h2>
             <p className="mt-1 text-xs text-[#817584]">ข้อมูลในส่วนนี้เชื่อมต่อ Firestore และอัปเดตแบบเรียลไทม์</p>
           </div>
-          <button onClick={openCreate} className="min-h-10 rounded-xl bg-[#94007D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7b0068]">+ สร้างข่าวหรือกิจกรรม</button>
+          <button onClick={openCreate} className="min-h-10 rounded-xl bg-[#94007D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7b0068]">+ สร้างประกาศหรือกิจกรรม</button>
         </div>
-        <div className="grid gap-3 md:grid-cols-[1fr_180px_180px]">
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหาชื่อข่าวหรือกิจกรรม..." className={inputClass} />
+        <div className="grid gap-3 md:grid-cols-[1fr_160px_180px_180px]">
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหาชื่อประกาศหรือกิจกรรม..." className={inputClass} />
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className={inputClass}><option>ทั้งหมด</option><option>ประกาศ</option><option>กิจกรรม</option></select>
           <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)} className={inputClass}>
             {["2569", "2568", "2567", "2566", "2565"].map((year) => <option key={year} value={year}>ปีการศึกษา {year}</option>)}
           </select>
@@ -246,15 +250,15 @@ export default function AdminNewsManager() {
 
       <section className="rounded-2xl border border-[#eee6ef] bg-white p-5">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-bold text-[#211C8A]">รายการข่าวสารและกิจกรรม</h2>
+          <h2 className="font-bold text-[#211C8A]">รายการประกาศและกิจกรรม</h2>
           <span className="text-xs text-[#817584]">{visibleItems.length} รายการ</span>
         </div>
         {loading ? (
           <p className="rounded-xl bg-[#faf6fb] p-6 text-center text-sm text-[#817584]">กำลังโหลดข้อมูลจาก Firestore...</p>
         ) : visibleItems.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#dfd0e1] bg-[#fdfafd] p-8 text-center">
-            <p className="font-semibold text-[#55465b]">ยังไม่มีข่าวสารในปีการศึกษานี้</p>
-            <p className="mt-1 text-sm text-[#8c7f90]">กด “สร้างข่าวหรือกิจกรรม” เพื่อเพิ่มรายการแรก</p>
+            <p className="font-semibold text-[#55465b]">ยังไม่มีรายการในหมวดนี้ของปีการศึกษานี้</p>
+            <p className="mt-1 text-sm text-[#8c7f90]">กด “สร้างประกาศหรือกิจกรรม” เพื่อเพิ่มรายการแรก</p>
           </div>
         ) : (
           <div className="grid gap-3">
@@ -263,7 +267,7 @@ export default function AdminNewsManager() {
                 <div className="min-w-0">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${item.status === "published" ? "bg-emerald-50 text-emerald-700" : item.status === "scheduled" ? "bg-blue-50 text-blue-700" : "bg-amber-50 text-amber-700"}`}>{statusLabels[item.status || "draft"]}</span>
-                    <span className="text-xs text-[#817584]">{item.type || "ข่าวสาร"} · ปีการศึกษา {item.academicYear || "2569"}</span>
+                    <span className="text-xs text-[#817584]">{item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ"} · ปีการศึกษา {item.academicYear || "2569"}</span>
                   </div>
                   <h3 className="font-semibold text-[#2e2532]">{item.title}</h3>
                   {item.summary && <p className="mt-1 line-clamp-2 text-sm text-[#817584]">{item.summary}</p>}
@@ -289,17 +293,17 @@ export default function AdminNewsManager() {
           <form onSubmit={saveNews} className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-7">
             <div className="mb-5 flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-[#94007D]">Y.P. ADMIN / NEWS</p>
-                <h2 className="mt-1 text-xl font-bold text-[#211C8A]">{editingId ? "แก้ไขข่าวสารหรือกิจกรรม" : "สร้างข่าวสารหรือกิจกรรม"}</h2>
+                <p className="text-xs font-semibold text-[#94007D]">Y.P. ADMIN / CONTENT</p>
+                <h2 className="mt-1 text-xl font-bold text-[#211C8A]">{editingId ? "แก้ไขประกาศหรือกิจกรรม" : "สร้างประกาศหรือกิจกรรม"}</h2>
               </div>
               <button type="button" onClick={() => setEditorOpen(false)} aria-label="ปิด" className="grid size-9 place-items-center rounded-full bg-[#f6f0f7] text-lg">×</button>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className={`${labelClass} sm:col-span-2`}>หัวข้อข่าว / กิจกรรม *
-                <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputClass} placeholder="ระบุชื่อข่าวหรือกิจกรรม" />
+              <label className={`${labelClass} sm:col-span-2`}>หัวข้อประกาศ / กิจกรรม *
+                <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputClass} placeholder="ระบุชื่อประกาศหรือกิจกรรม" />
               </label>
               <label className={labelClass}>ประเภท
-                <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className={inputClass}><option>ข่าวสาร</option><option>กิจกรรม</option><option>ประกาศ</option></select>
+                <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className={inputClass}><option>ประกาศ</option><option>กิจกรรม</option></select>
               </label>
               <label className={labelClass}>ปีการศึกษา
                 <select value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })} className={inputClass}>{["2569", "2568", "2567", "2566", "2565"].map((year) => <option key={year}>{year}</option>)}</select>
@@ -311,10 +315,10 @@ export default function AdminNewsManager() {
                 <input type="datetime-local" value={form.publishAt} onChange={(e) => setForm({ ...form, publishAt: e.target.value })} className={inputClass} />
               </label>
               <label className={`${labelClass} sm:col-span-2`}>คำโปรย
-                <input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} className={inputClass} placeholder="สรุปสั้น ๆ สำหรับแสดงในการ์ดข่าว" />
+                <input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} className={inputClass} placeholder="สรุปสั้น ๆ สำหรับแสดงในการ์ด" />
               </label>
               <label className={`${labelClass} sm:col-span-2`}>รายละเอียด
-                <textarea rows={5} value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} className="w-full rounded-xl border border-[#e7dce8] px-3.5 py-3 text-sm outline-none focus:border-[#94007D]" placeholder="เขียนรายละเอียดข่าวหรือกิจกรรม..." />
+                <textarea rows={5} value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} className="w-full rounded-xl border border-[#e7dce8] px-3.5 py-3 text-sm outline-none focus:border-[#94007D]" placeholder="เขียนรายละเอียดประกาศหรือกิจกรรม..." />
               </label>
               <label className={labelClass}>ลิงก์ภาพปก
                 <input value={form.coverImage} onChange={(e) => setForm({ ...form, coverImage: e.target.value })} className={inputClass} placeholder="https://..." />

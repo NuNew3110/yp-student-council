@@ -108,6 +108,7 @@ export default async function SectionPage({ params }: { params: Promise<{ slug: 
   return (
     <StitchFrame
       title={page.title}
+      pageKey={slug === "voting" ? "online-voting" : slug === "projects" ? "project-tracking" : slug}
       desktopSrc={`/stitch/${page.folder}/desktop.html`}
       mobileSrc={`/stitch/${page.folder}/mobile.html`}
     />

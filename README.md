@@ -3,16 +3,18 @@
 เว็บไซต์สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์
 
 ## Current status
-- [x] Create private GitHub repository
-- [x] Add project documentation and design direction
-- [x] Add initial Next.js App Router foundation
-- [ ] Import and preserve the complete Stitch source package
-- [ ] Convert remaining Stitch screens into reusable React pages
-- [ ] Connect Firebase Authentication and Firestore
+- [x] Private GitHub repository connected to Vercel
+- [x] Initial Next.js public homepage deployed
+- [x] Public navigation directory for all 13 sitemap categories (home + 12 sections)
+- [x] Static section pages for activities, organization, contact, calendar, past activities, gallery, policies, achievements, feedback, voting, FAQ, and project tracking
+- [ ] Import and preserve all Stitch source screens and approved visual assets
+- [ ] Convert each Stitch screen into its final responsive React implementation
+- [ ] Connect Firebase Authentication and Cloud Firestore
 - [ ] Build and security-test the admin dashboard and voting workflow
-- [ ] Deploy after school review
+- [ ] Connect LINE Official Account notifications after quota and privacy review
+- [ ] Run production build, accessibility, responsive, and security tests before launch approval
 
-The current home page is an initial responsive implementation. It is not yet connected to a database, authentication, live content, or voting.
+The public section pages currently provide navigation and content structure. They intentionally show setup notices where live data or secure functionality is not connected. Feedback submission, online voting, admin access, project updates, and calendar data are **not active** yet.
 
 ## Run locally
 Requires Node.js 20.9 or newer.
@@ -20,26 +22,39 @@ Requires Node.js 20.9 or newer.
 ```bash
 npm install
 npm run dev
-```
+``
 
 Open http://localhost:3000.
 
 ## Design direction
-- Minimal editorial layout with generous whitespace
-- Brand colors inspired by the official council crest: Magenta Pink, Deep Navy Purple, Soft Pink, and White
+- Editorial minimalism with generous whitespace
+- Official council palette: Magenta Pink (#94007D), Deep Navy Purple (#211C8A / #13087D), Soft Pink (#FFECF5 / #FCE4FF), and White
 - Responsive desktop and mobile layouts
 - Subtle motion and reduced-motion support
 
-## Planned public sections
-Home, Activities, Organization, Contact, Calendar, Past Activities, Gallery, Policies & Plans, Achievements, Feedback, Online Voting, FAQ, and Project Tracking.
+## Public sitemap
+1. Home — /
+2. Activities — /activities
+3. Organization — /organization
+4. Contact — /contact
+5. Calendar — /calendar
+6. Past Activities — /past-activities
+7. Gallery — /gallery
+8. Policies & Plans — /policies
+9. Achievements — /achievements
+10. Feedback — /feedback
+11. Online Voting — /voting
+12. FAQ — /faq
+13. Project Tracking — /projects
 
 ## Planned stack
-Next.js App Router, Tailwind CSS, Firebase Authentication, Cloud Firestore, and hosting selected after checking current pricing and requirements.
+Next.js App Router, Tailwind CSS, Firebase Authentication, Cloud Firestore, and Vercel hosting.
 
 ## Security and privacy
 - Never commit API keys, access tokens, passwords, or private student information.
 - Keep this repository private while it contains internal school materials.
 - Enforce authorization on the server and in database security rules.
 - Never allow clients to directly edit vote totals.
-- Review privacy, access control, backups, and voting integrity before launch.
-- Free-tier quotas and provider pricing may change; verify current terms before production use.
+- For anonymous ballots, store eligibility/participation separately from the selected option; use a trusted server-side transaction to update aggregate counts.
+- Review privacy, access control, backups, and provider quotas before production use.
+- Do not collect unnecessary personal data from students.

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import AdminWorkspace from "@/components/AdminWorkspace";
+import AdminGate from "@/components/AdminGate";
 
 const adminSections = [
   "dashboard",
@@ -26,5 +27,9 @@ export default async function AdminSectionPage({
   const { section } = await params;
   if (!adminSections.includes(section as AdminSection)) notFound();
 
-  return <AdminWorkspace section={section as AdminSection} />;
+  return (
+    <AdminGate>
+      <AdminWorkspace section={section as AdminSection} />
+    </AdminGate>
+  );
 }

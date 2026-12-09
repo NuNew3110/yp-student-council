@@ -142,6 +142,21 @@ export default async function SectionPage({ params }: { params: Promise<{ slug: 
               </div>
             ))}
           </div>
+          {slug === "faq" && (
+            <div className="mt-8 space-y-3">
+              {[
+                ["สภานักเรียนทำหน้าที่อะไร?", "เป็นตัวแทนเสียงของนักเรียน ประสานงาน รับฟังความคิดเห็น และร่วมดำเนินกิจกรรมเพื่อพัฒนาสภาพแวดล้อมในโรงเรียน"],
+                ["สามารถเสนอความคิดเห็นได้ทางไหน?", "สามารถติดตามช่องทางรับความคิดเห็นที่สภานักเรียนประกาศอย่างเป็นทางการ โดยแบบฟอร์มบนเว็บไซต์จะเปิดเมื่อระบบจัดเก็บข้อมูลพร้อมใช้งาน"],
+                ["ติดตามข่าวสารและกิจกรรมได้จากที่ใด?", "ติดตามได้จากเว็บไซต์นี้ รวมถึง Facebook SCYP.TRANG และ Instagram s.c.y.p_official"],
+                ["หากต้องการประสานงานควรติดต่อใคร?", "ติดต่อผ่านช่องทางประชาสัมพันธ์ของสภานักเรียน หรือประสานงานที่ห้องสภานักเรียน อาคาร 4 ชั้น 1"]
+              ].map(([question, answer]) => (
+                <details key={question} className="group rounded-2xl border border-[#f0eaf2] bg-white p-5">
+                  <summary className="cursor-pointer list-none font-bold text-[var(--navy-deep)] marker:hidden">{question}<span className="float-right ml-3 text-[var(--magenta)] transition-transform group-open:rotate-45">＋</span></summary>
+                  <p className="mt-4 text-sm leading-7 text-[var(--muted)]">{answer}</p>
+                </details>
+              ))}
+            </div>
+          )}
         </div>
         <aside className="h-fit rounded-[28px] bg-[#fcf9fc] p-7 md:p-9">
           <div className="flex items-center gap-3 text-[var(--navy-deep)]"><ShieldCheck size={21} className="text-[var(--magenta)]" /><h2 className="font-extrabold">ข้อมูลจากสภานักเรียน</h2></div>

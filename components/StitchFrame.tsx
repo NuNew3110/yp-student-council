@@ -1,24 +1,32 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { collection, doc, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
 const routeByAnchor: Record<string, string> = {
-  activities: "/activities",
-  all: "/activities",
-  projects: "/project-tracking",
-  voting: "/online-voting",
-  organization: "/organization",
-  contact: "/contact",
-  calendar: "/calendar",
-  "past-activities": "/past-activities",
-  gallery: "/gallery",
-  policies: "/policies",
-  achievements: "/achievements",
-  faq: "/faq",
-  feedback: "/feedback",
-  admin: "/admin/dashboard"
+  activities: "/activities", all: "/activities", projects: "/project-tracking",
+  voting: "/online-voting", organization: "/organization", contact: "/contact",
+  calendar: "/calendar", "past-activities": "/past-activities", gallery: "/gallery",
+  policies: "/policies", achievements: "/achievements", faq: "/faq",
+  feedback: "/feedback", admin: "/admin/dashboard"
+};
+
+type Branding = {
+  logoUrl?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
+  backgroundColor?: string;
+  textColor?: string;
+  accentColor?: string;
+};
+
+const defaultBranding = {
+  primaryColor: "#94007D",
+  secondaryColor: "#211C8A",
+  backgroundColor: "#FFECF5",
+  textColor: "#241B2B",
+  accentColor: "#FFFFFF",
 };
 
 function connectHomeNavigation(doc: Document) {
@@ -30,9 +38,7 @@ function connectHomeNavigation(doc: Document) {
     target.setAttribute("title", "กลับสู่หน้าแรก");
     (target as HTMLElement).style.cursor = "pointer";
     target.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      window.location.assign("/");
+      event.preventDefault(); event.stopPropagation(); window.location.assign("/");
     }, true);
   });
 }
@@ -44,13 +50,7 @@ function addHomeButton(doc: Document) {
   button.type = "button";
   button.textContent = "⌂  กลับหน้าแรก";
   button.setAttribute("aria-label", "กลับสู่หน้าแรก Y.P. Student Council");
-  button.style.cssText = [
-    "position:fixed", "right:18px", "bottom:18px", "z-index:2147483000",
-    "border:1px solid #e8c9e3", "border-radius:999px", "background:#ffffff",
-    "color:#4b155b", "padding:10px 16px",
-    "font:600 13px/1.2 'Noto Sans Thai',sans-serif",
-    "box-shadow:0 4px 18px rgba(35,15,55,.14)", "cursor:pointer"
-  ].join(";");
+  button.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:2147483000;border:1px solid #e8c9e3;border-radius:999px;background:#ffffff;color:#4b155b;padding:10px 16px;font:600 13px/1.2 'Noto Sans Thai',sans-serif;box-shadow:0 4px 18px rgba(35,15,55,.14);cursor:pointer";
   button.addEventListener("click", () => window.location.assign("/"));
   doc.body.appendChild(button);
 }
@@ -71,20 +71,13 @@ function connectNavigation(frame: HTMLIFrameElement) {
         if (isHashLink) {
           const destination = routeByAnchor[href.slice(1)];
           if (!destination) return;
-          event.preventDefault();
-          window.location.assign(destination);
-          return;
+          event.preventDefault(); window.location.assign(destination); return;
         }
-        event.preventDefault();
-        window.location.assign(href);
+        event.preventDefault(); window.location.assign(href);
       });
     });
   };
-  const connectAll = () => {
-    connectHomeNavigation(doc);
-    bindLinks();
-    addHomeButton(doc);
-  };
+  const connectAll = () => { connectHomeNavigation(doc); bindLinks(); addHomeButton(doc); };
   connectAll();
   if (doc.body && !doc.body.dataset.ypObserverBound) {
     doc.body.dataset.ypObserverBound = "true";
@@ -98,30 +91,72 @@ type TextOverride = { originalText: string; replacementText: string };
 function applyTextOverrides(doc: Document, overrides: TextOverride[]) {
   if (!doc.body || overrides.length === 0) return;
   const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
-  const textNodes: Text[] = [];
+  const nodes: Text[] = [];
   while (walker.nextNode()) {
     const node = walker.currentNode as Text;
     const parent = node.parentElement;
-    if (!parent || parent.closest("script,style,noscript,textarea, input, select, option")) continue;
-    textNodes.push(node);
+    if (!parent || parent.closest("script,style,noscript,textarea,input,select,option")) continue;
+    nodes.push(node);
   }
-  for (const node of textNodes) {
+  for (const node of nodes) {
     let value = node.nodeValue || "";
     for (const item of overrides) {
-      if (item.originalText && value.includes(item.originalText)) {
-        value = value.split(item.originalText).join(item.replacementText);
-      }
+      if (item.originalText && value.includes(item.originalText)) value = value.split(item.originalText).join(item.replacementText);
     }
     if (value !== node.nodeValue) node.nodeValue = value;
   }
 }
 
-type Props = {
-  desktopSrc: string;
-  mobileSrc: string;
-  title: string;
-  pageKey: string;
-};
+function applyBranding(doc: Document, raw: Branding | undefined) {
+  if (!doc.body) return;
+  const branding = { ...defaultBranding, ...(raw || {}) };
+  const colorMap: Record<string, string> = {
+    "#94007d": branding.primaryColor,
+    "#211c8a": branding.secondaryColor,
+    "#13087d": branding.secondaryColor,
+    "#ffecf5": branding.backgroundColor,
+    "#fff7fb": branding.backgroundColor,
+    "#f7f4ff": branding.backgroundColor,
+    "#fcf9fc": branding.backgroundColor,
+    "#241b2b": branding.textColor,
+  };
+  const normalize = (value: string) => value.trim().toLowerCase();
+  doc.documentElement.style.setProperty("--yp-primary", branding.primaryColor);
+  doc.documentElement.style.setProperty("--yp-secondary", branding.secondaryColor);
+  doc.documentElement.style.setProperty("--yp-soft-background", branding.backgroundColor);
+  doc.documentElement.style.setProperty("--yp-text", branding.textColor);
+  doc.documentElement.style.setProperty("--yp-accent", branding.accentColor);
+
+  // Recolor elements by their current rendered color, preserving layout and typography.
+  doc.querySelectorAll<HTMLElement>("body *").forEach((element) => {
+    if (element.id === "yp-return-home") return;
+    try {
+      const style = doc.defaultView?.getComputedStyle(element);
+      if (!style) return;
+      const color = colorMap[normalize(style.color)];
+      const background = colorMap[normalize(style.backgroundColor)];
+      const border = colorMap[normalize(style.borderTopColor)];
+      if (color) element.style.setProperty("color", color, "important");
+      if (background) element.style.setProperty("background-color", background, "important");
+      if (border) element.style.setProperty("border-color", border, "important");
+    } catch { /* Skip elements whose computed style is unavailable. */ }
+  });
+
+  if (branding.logoUrl) {
+    doc.querySelectorAll<HTMLImageElement>('img[alt*="ตราสภานักเรียน"]').forEach((image) => {
+      if (image.src !== branding.logoUrl) image.src = branding.logoUrl!;
+    });
+  }
+  let themeMeta = doc.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!themeMeta) {
+    themeMeta = doc.createElement("meta");
+    themeMeta.name = "theme-color";
+    doc.head.appendChild(themeMeta);
+  }
+  themeMeta.content = branding.primaryColor;
+}
+
+type Props = { desktopSrc: string; mobileSrc: string; title: string; pageKey: string };
 
 export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: Props) {
   const desktopRef = useRef<HTMLIFrameElement>(null);
@@ -132,30 +167,29 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
     const frames = [desktopRef.current, mobileRef.current].filter(Boolean) as HTMLIFrameElement[];
     const cleanups: (() => void)[] = [];
 
-    const bindFrame = (frame: HTMLIFrameElement) => {
-      connectNavigation(frame);
+    const attach = (frame: HTMLIFrameElement) => {
       const frameDoc = frame.contentDocument;
       if (!frameDoc) return;
-      const overridesQuery = query(
-        collection(db, "uiTextOverrides"),
-        where("pageKey", "==", pageKey)
-      );
-      const unsubscribe = onSnapshot(overridesQuery, (snapshot) => {
+      connectNavigation(frame);
+      const stopBranding = onSnapshot(doc(db, "settings", "global"), (snapshot) => {
+        applyBranding(frameDoc, snapshot.data()?.branding as Branding | undefined);
+      });
+      const overridesQuery = query(collection(db, "uiTextOverrides"), where("pageKey", "==", pageKey));
+      const stopText = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>
           typeof item.originalText === "string" && typeof item.replacementText === "string"
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      cleanups.push(unsubscribe);
+      cleanups.push(stopBranding, stopText);
     };
 
     const listeners = frames.map((frame) => {
-      const handler = () => bindFrame(frame);
+      const handler = () => attach(frame);
       frame.addEventListener("load", handler);
       if (frame.contentDocument?.readyState === "complete") handler();
       return () => frame.removeEventListener("load", handler);
     });
-
     return () => {
       listeners.forEach((cleanup) => cleanup());
       cleanups.forEach((cleanup) => cleanup());

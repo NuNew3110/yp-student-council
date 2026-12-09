@@ -308,7 +308,7 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
 function createAnnouncementSlider(doc: Document, items: HomeNews[], heightClass: string) {
   const slider = doc.createElement("div");
   slider.dataset.ypAnnouncementSlider = "true";
-  slider.className = \`relative w-full \${heightClass} overflow-hidden bg-[#211C8A]\`;
+  slider.className = `relative w-full ${heightClass} overflow-hidden bg-[#211C8A]`;
   const image = doc.createElement("img");
   image.className = "absolute inset-0 h-full w-full object-cover transition-opacity duration-500";
   image.alt = "";
@@ -335,7 +335,7 @@ function createAnnouncementSlider(doc: Document, items: HomeNews[], heightClass:
     const makeArrow = (direction: "previous" | "next") => {
       const button = doc.createElement("button");
       button.type = "button";
-      button.className = \`absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-black/30 text-2xl leading-none text-white shadow-sm backdrop-blur-sm transition hover:bg-black/55 focus:outline-none focus:ring-2 focus:ring-white \${direction === "previous" ? "left-3" : "right-3"}\`;
+      button.className = `absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-black/30 text-2xl leading-none text-white shadow-sm backdrop-blur-sm transition hover:bg-black/55 focus:outline-none focus:ring-2 focus:ring-white ${direction === "previous" ? "left-3" : "right-3"}`;
       button.setAttribute("aria-label", direction === "previous" ? "ประกาศก่อนหน้า" : "ประกาศถัดไป");
       button.textContent = direction === "previous" ? "‹" : "›";
       button.addEventListener("click", () => show(activeIndex + (direction === "previous" ? -1 : 1)));
@@ -352,7 +352,7 @@ function createAnnouncementSlider(doc: Document, items: HomeNews[], heightClass:
       dot.className = "h-2 rounded-full transition-all";
       dot.style.width = "8px";
       dot.style.backgroundColor = "rgba(255,255,255,.55)";
-      dot.setAttribute("aria-label", \`ดูประกาศภาพที่ \${index + 1}\`);
+      dot.setAttribute("aria-label", `ดูประกาศภาพที่ ${index + 1}`);
       dot.addEventListener("click", () => show(index));
       dots.push(dot);
       dotsWrap.appendChild(dot);

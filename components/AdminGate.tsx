@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
   signOut,

@@ -1,46 +1,58 @@
-# ตั้งค่า Firebase สำหรับ Y.P. Student Council
+# ตั้งค่า Firebase และ Google Drive สำหรับ Y.P. Student Council
 
-เอกสารนี้เป็นขั้นตอนเชื่อมฐานข้อมูลและระบบเข้าสู่ระบบจริง โดยยังไม่ใส่ค่าความลับหรือข้อมูลโปรเจกต์แทนเจ้าของระบบ
+เว็บไซต์ใช้ Firebase Authentication และ Firestore สำหรับบัญชีผู้ดูแลและฐานข้อมูล ส่วนรูปภาพจัดเก็บใน Google Drive ของสภานักเรียน โดยไม่ใช้ Firebase Storage
 
-## 1. สร้าง Firebase project
-1. เปิด https://console.firebase.google.com/
-2. สร้างโปรเจกต์สำหรับ Y.P. Student Council
-3. เพิ่ม Web App ใน Project settings
-4. คัดลอกค่าการตั้งค่า Web App (Firebase config)
+## 1. ตั้งค่า Firebase
+1. เปิด https://console.firebase.google.com/ และเลือกโปรเจกต์ของเว็บไซต์
+2. เพิ่ม Web App และตั้งค่า Firebase Authentication > Sign-in method > Google
+3. เปิด Firestore Database
+4. เพิ่มโดเมนทดสอบและโดเมนจริงใน Authentication > Settings > Authorized domains
+5. เผยแพร่กฎ Firestore จากไฟล์ `firestore.rules`
+6. เพิ่มผู้ดูแลใน collection `adminMembers` โดยใช้ UID เป็น Document ID และกำหนด `active: true`
 
-## 2. เปิดบริการที่จำเป็น
-1. Authentication > Sign-in method > เปิด Google
-2. Authentication > Settings > Authorized domains เพิ่มโดเมนที่ใช้ทดสอบและโดเมนเว็บไซต์จริง
-3. Firestore Database > Create database
-4. Storage > Get started เพื่อสร้าง Cloud Storage bucket และตรวจสอบว่า `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` ใน `.env.local` ตรงกับ bucket จริง
-5. เลือก region ที่เหมาะกับผู้ใช้หลักและนโยบายของโรงเรียน
+## 2. เตรียม Google Drive ของสภานักเรียน
+1. ให้ผู้รับผิดชอบบัญชีกลางของสภาสร้างโฟลเดอร์หลักชื่อ `Y.P. Student Council` ใน Google Drive
+2. เปิดโฟลเดอร์หลักและคัดลอก Folder ID จาก URL (ข้อความหลัง `/folders/`)
+3. ไม่จำเป็นต้องแชร์โฟลเดอร์เป็นสาธารณะ ภาพจะถูกส่งผ่าน API ของเว็บไซต์
+4. เปิด https://console.cloud.google.com/ ด้วยบัญชีผู้รับผิดชอบ และเลือกหรือสร้าง Google Cloud Project
+5. ไปที่ APIs & Services > Library แล้วเปิดใช้ Google Drive API
+6. ตั้งค่า OAuth consent screen ให้เหมาะกับประเภทบัญชีและผู้ใช้ของโรงเรียน
+7. สร้าง OAuth Client ID ประเภท Web application และกำหนด Authorized redirect URI ตามขั้นตอนใน Google OAuth Playground หากใช้ Playground เพื่อออก Refresh Token
+8. ใช้ OAuth Playground ที่ https://developers.google.com/oauthplayground โดยเปิดการตั้งค่า Use your own OAuth credentials แล้วใส่ Client ID และ Client Secret ของโปรเจกต์นี้
+9. ขอ scope `https://www.googleapis.com/auth/drive.file` และอนุญาตด้วยบัญชี Google กลางของสภา
+10. แลก Authorization Code เป็น Tokens และเก็บ Refresh Token เป็นความลับ
 
-## 3. ตั้งค่าตัวแปรใน Codespaces
-1. คัดลอกไฟล์ .env.example เป็น .env.local
-2. กรอกค่าจาก Firebase Web App ให้ครบทุกช่อง
-3. ห้ามนำ Service Account JSON หรือ private key มาใส่ใน NEXT_PUBLIC variables
-4. รีสตาร์ต dev server หลังบันทึก .env.local
+หมายเหตุ: การตั้งค่า OAuth consent screen อาจต้องกำหนด Test users หรือดำเนินการยืนยันแอปตามประเภทบัญชีและนโยบาย Google Workspace ของโรงเรียน อย่าเผยแพร่ Client Secret หรือ Refresh Token ในแชทหรือ GitHub
 
-## 4. เผยแพร่กฎความปลอดภัย
-1. นำเนื้อหาไฟล์ `firestore.rules` ไปวางใน Firebase Console > Firestore Database > Rules แล้วกด Publish
-2. เผยแพร่กฎ Storage ด้วยคำสั่ง `firebase deploy --only storage --project yp-students-council` หรือวางเนื้อหา `storage.rules` ใน Firebase Console > Storage > Rules แล้วกด Publish
-3. กฎ Storage อนุญาตให้ผู้เยี่ยมชมอ่านภาพบนเว็บไซต์ได้ แต่จำกัดการอัปโหลด/แก้ไข/ลบไว้เฉพาะบัญชีที่มีเอกสาร `adminMembers/{UID}` และ `active: true` พร้อมจำกัดไฟล์ภาพไม่เกิน 10 MB
-4. เมื่อบันทึกกฎ Storage ที่ตรวจสอบสิทธิ์จาก Firestore ครั้งแรก Firebase อาจแจ้งให้เปิดสิทธิ์เชื่อมต่อ Storage Rules กับ Firestore ให้ตรวจสอบและอนุญาตตามขั้นตอนของ Firebase
+## 3. ตั้งค่าตัวแปรแวดล้อมฝั่งเซิร์ฟเวอร์
+กำหนดค่าต่อไปนี้ใน Environment Variables ของระบบที่โฮสต์เว็บไซต์ และใน `.env.local` สำหรับการทดสอบใน Codespaces:
+- `NEXT_PUBLIC_FIREBASE_API_KEY`
+- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
+- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
+- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
+- `NEXT_PUBLIC_FIREBASE_APP_ID`
+- `GOOGLE_DRIVE_CLIENT_ID`
+- `GOOGLE_DRIVE_CLIENT_SECRET`
+- `GOOGLE_DRIVE_REFRESH_TOKEN`
+- `GOOGLE_DRIVE_ROOT_FOLDER_ID`
 
-## 5. เพิ่มผู้ดูแลคนแรก
-1. เปิดเว็บไซต์และเลือกเข้าสู่ระบบด้วย Google
-2. เมื่อระบบแจ้งว่าไม่มีสิทธิ์ ให้คัดลอก UID ที่แสดง
-3. ใน Firestore สร้าง collection ชื่อ adminMembers
-4. สร้าง document โดยใช้ UID เป็น Document ID
-5. เพิ่ม fields:
-   - active: boolean = true
-   - role: string = superadmin
-   - email: string = อีเมลบัญชีที่อนุมัติ
-6. กลับไปหน้า Admin แล้วเข้าสู่ระบบใหม่
+ค่าที่ขึ้นต้นด้วย `GOOGLE_DRIVE_` เป็นความลับฝั่งเซิร์ฟเวอร์ ห้ามเติม prefix `NEXT_PUBLIC_` ห้าม commit ไฟล์ `.env.local` และห้ามส่งค่าเหล่านี้ให้บุคคลอื่น
 
-การเพิ่มสิทธิ์ผู้ดูแลคนอื่นต้องทำโดยผู้ดูแลที่ได้รับอนุญาตเท่านั้น ห้ามเปิดสิทธิ์ให้ทุกบัญชีในโดเมนโรงเรียนโดยอัตโนมัติ
+## 4. วิธีทำงานของระบบภาพ
+- หลังบ้านตรวจสอบ Firebase ID token และตรวจสอบเอกสาร `adminMembers/{UID}` ก่อนรับไฟล์
+- API ฝั่งเซิร์ฟเวอร์อัปโหลดภาพไปยังโฟลเดอร์ย่อยที่กำหนดใน Google Drive
+- Firestore เก็บ URL ของ API ภาพในรูปแบบ `/api/media/{fileId}`
+- ผู้เข้าชมเรียกภาพผ่าน API ของเว็บไซต์ โดยไม่ต้องเปิดโฟลเดอร์ Drive เป็นสาธารณะ
+- รองรับ JPG, PNG, WebP และ GIF ขนาดไม่เกิน 10 MB
+
+## 5. ความปลอดภัยและการดูแล
+- จำกัดการอัปโหลดให้บัญชีที่มี `adminMembers/{UID}` และ `active: true` เท่านั้น
+- จำกัดประเภทและขนาดไฟล์ทั้งฝั่งหน้าเว็บและ API
+- เก็บ Client Secret และ Refresh Token เฉพาะใน Environment Variables ของเซิร์ฟเวอร์
+- ห้ามลบภาพเก่าโดยอัตโนมัติเมื่อเปลี่ยนภาพ เพราะอาจถูกอ้างอิงในหน้าอื่น
+- ตรวจสอบพื้นที่ Google Drive และโควตา API เป็นระยะ
 
 ## ข้อควรทราบ
-- Firebase Web config ใช้ระบุตัวโปรเจกต์ ไม่ใช่ Service Account secret แต่ Firestore Rules ยังจำเป็นต่อการป้องกันข้อมูล
-- การเปิดสิทธิ์ Admin ไม่ได้ทำให้ระบบโหวตพร้อมใช้งาน ต้องพัฒนา trusted backend transaction และทดสอบการป้องกันการโหวตซ้ำก่อน
-- หากอัปโหลดภาพไม่ได้ ให้ตรวจสอบก่อนว่าได้สร้าง Storage bucket แล้ว และได้เผยแพร่ `storage.rules` แล้ว\n- อย่าใส่ข้อมูลส่วนบุคคลจริงของนักเรียนจนกว่าจะกำหนดสิทธิ์และทดสอบ rules เสร็จ
+- ระบบนี้ไม่ต้องสร้าง Storage bucket และไม่ต้อง deploy Storage Rules
+- หากเคยมีภาพเก็บใน Firebase Storage อยู่ก่อน URL เดิมจะไม่ถูกย้ายไป Drive โดยอัตโนมัติ ต้องดาวน์โหลดและอัปโหลดใหม่ก่อนถอดบริการเดิมอย่างสมบูรณ์
+- อย่าใส่ข้อมูลส่วนบุคคลจริงของนักเรียนจนกว่าจะกำหนดสิทธิ์และทดสอบ rules เสร็จ

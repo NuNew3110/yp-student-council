@@ -1,8 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
-import { auth, storage } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 
 type ImageUploadFieldProps = {
   label: string;
@@ -36,8 +35,9 @@ export default function ImageUploadField({ label, value, onChange, folder, hint 
       setError("ไฟล์ภาพต้องมีขนาดไม่เกิน 10 MB");
       return;
     }
-    if (!storage || !auth?.currentUser) {
-      setError("กรุณาเข้าสู่ระบบผู้ดูแล และตรวจสอบการเปิดใช้ Firebase Storage");
+    const user = auth?.currentUser;
+    if (!user) {
+      setError("กรุณาเข้าสู่ระบบผู้ดูแลก่อนอัปโหลดภาพ");
       return;
     }
 
@@ -45,22 +45,30 @@ export default function ImageUploadField({ label, value, onChange, folder, hint 
     setProgress(0);
     setError("");
     try {
-      const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
-      const safeFolder = folder.replace(/[^a-z0-9_-]/gi, "-");
-      const fileName = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
-      const fileRef = ref(storage, `public/${auth.currentUser.uid}/${safeFolder}/${fileName}`);
-      const task = uploadBytesResumable(fileRef, file, { contentType: file.type });
-      const url = await new Promise<string>((resolve, reject) => {
-        task.on("state_changed",
-          (snapshot) => setProgress(Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100)),
-          reject,
-          async () => {
-            try { resolve(await getDownloadURL(task.snapshot.ref)); }
-            catch (reason) { reject(reason); }
-          },
-        );
+      const idToken = await user.getIdToken();
+      await new Promise<void>((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        request.open("POST", "/api/drive/upload");
+        request.setRequestHeader("Authorization", `Bearer ${idToken}`);
+        request.upload.onprogress = (event) => {
+          if (event.lengthComputable) setProgress(Math.round((event.loaded / event.total) * 100));
+        };
+        request.onerror = () => reject(new Error("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ"));
+        request.onload = () => {
+          let result: { url?: string; error?: string } = {};
+          try { result = JSON.parse(request.responseText); } catch { /* invalid response */ }
+          if (request.status >= 200 && request.status < 300 && result.url) {
+            onChange(result.url);
+            resolve();
+          } else {
+            reject(new Error(result.error || "อัปโหลดภาพไม่สำเร็จ"));
+          }
+        };
+        const data = new FormData();
+        data.append("file", file);
+        data.append("folder", folder);
+        request.send(data);
       });
-      onChange(url);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "อัปโหลดภาพไม่สำเร็จ");
     } finally {
@@ -77,7 +85,7 @@ export default function ImageUploadField({ label, value, onChange, folder, hint 
           <img src={value} alt="ตัวอย่างภาพที่เลือก" className="size-20 shrink-0 rounded-lg border border-[#eee6ef] bg-white object-cover" />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-[#211C8A]">มีภาพพร้อมใช้งานแล้ว</p>
-            <p className="mt-1 text-xs leading-5 text-[#817584]">ภาพนี้จะถูกบันทึกไปพร้อมกับข้อมูล</p>
+            <p className="mt-1 text-xs leading-5 text-[#817584]">ภาพนี้จัดเก็บใน Google Drive ของสภานักเรียน</p>
             <div className="mt-2 flex flex-wrap gap-2">
               <button type="button" onClick={chooseFile} disabled={uploading} className="rounded-lg border border-[#e7dce8] px-3 py-1.5 text-xs font-semibold text-[#211C8A]">เปลี่ยนภาพ</button>
               <button type="button" onClick={() => onChange("")} disabled={uploading} className="rounded-lg px-3 py-1.5 text-xs font-semibold text-red-700">นำภาพออก</button>

@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { doc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import ImageUploadField from "@/components/ImageUploadField";
 
 type Branding = {
   logoUrl?: string;
@@ -60,10 +61,6 @@ export default function AdminBrandingManager() {
         return;
       }
     }
-    if (branding.logoUrl && !/^https:\/\//i.test(branding.logoUrl)) {
-      setError("ลิงก์ตราต้องเป็น URL ที่ขึ้นต้นด้วย https://");
-      return;
-    }
     setSaving(true); setError(""); setNotice("");
     try {
       await setDoc(doc(db, "settings", "global"), {
@@ -84,11 +81,7 @@ export default function AdminBrandingManager() {
         <p className="mt-2 text-sm leading-6 text-[#817584]">เปลี่ยนตราและชุดสีหลักได้จากหลังบ้าน โดยไม่ต้องแก้ไฟล์โค้ด ค่าที่บันทึกจะถูกใช้กับหน้า Stitch ที่เชื่อมระบบอัตลักษณ์ไว้</p>
         {loading ? <p className="py-8 text-sm text-[#817584]">กำลังโหลดค่าปัจจุบัน...</p> : (
           <form onSubmit={save} className="mt-5 grid gap-5">
-            <label className="grid gap-2 text-sm font-semibold text-[#34283a]">
-              URL รูปตราสภานักเรียน
-              <input value={branding.logoUrl} onChange={(event) => update("logoUrl", event.target.value)} placeholder="https://.../yp-council-logo.png" className="min-h-11 rounded-xl border border-[#e7dce8] px-3.5 font-normal outline-none focus:border-[#94007D]" />
-              <span className="text-xs font-normal leading-5 text-[#817584]">รุ่นนี้ใช้ลิงก์รูปภาพ HTTPS ก่อน แนะนำไฟล์ PNG หรือ SVG ที่พื้นหลังโปร่งใส ควรใช้ URL ของไฟล์รูปโดยตรง</span>
-            </label>
+            <ImageUploadField label="ตราสภานักเรียน" value={branding.logoUrl} onChange={(url) => update("logoUrl", url)} folder="branding" hint="แนะนำภาพ PNG พื้นหลังโปร่งใส เพื่อให้ตราแสดงผลสวยงามบนทุกพื้นหลัง" />
             {branding.logoUrl && (
               <div className="flex items-center gap-4 rounded-xl border border-dashed border-[#dfd0e1] p-4">
                 <div className="grid size-20 place-items-center rounded-xl bg-[#faf8fb] p-2">

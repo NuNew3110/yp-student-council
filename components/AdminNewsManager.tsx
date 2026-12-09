@@ -213,7 +213,7 @@ export default function AdminNewsManager() {
         publishedAt: status === "published" ? serverTimestamp() : null,
         updatedAt: serverTimestamp(),
       });
-      setNotice(status === "published" ? "เผยแพร่ข่าวแล้ว" : "เปลี่ยนเป็นฉบับร่างแล้ว");
+      setNotice(status === "published" ? "เผยแพร่รายการแล้ว" : "เปลี่ยนเป็นฉบับร่างแล้ว");
     } catch (err) {
       setError(err instanceof Error ? err.message : "เปลี่ยนสถานะไม่สำเร็จ");
     }

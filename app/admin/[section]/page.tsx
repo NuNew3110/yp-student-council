@@ -11,6 +11,7 @@ const adminSections = [
   "pages",
   "text-editor",
   "branding",
+  "contact",
   "feedback",
   "archive",
 ] as const;

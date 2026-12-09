@@ -1,0 +1,29 @@
+name: Validate application and Firebase Functions
+
+on:
+  push:
+    branches:
+      - feature/admin-workflow-redesign
+  pull_request:
+    branches:
+      - feature/admin-workflow-redesign
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install web dependencies
+        run: npm ci
+      - name: Build web application
+        run: npm run build
+      - name: Install Functions dependencies
+        run: npm install --prefix functions
+      - name: Build Firebase Functions
+        run: npm run build --prefix functions

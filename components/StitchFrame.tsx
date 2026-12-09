@@ -284,7 +284,7 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
     const spans = Array.from(card.querySelectorAll<HTMLElement>("span"));
     const badge = spans.find((node) => /เปิดรับ|ดำเนิน|กิจกรรม|ประกาศ|ข่าว/.test(node.textContent || ""));
     if (badge) badge.textContent = item.type || "ข่าวสาร";
-    const dateNode = spans.find((node) => /\\d{1,2}\\s*(ธ\\.ค\\.|ม\\.ค\\.|ก\\.พ\\.|มี\\.ค\\.|เม\\.ย\\.|พ\\.ค\\.|มิ\\.ย\\.|ก\\.ค\\.|ส\\.ค\\.|ก\\.ย\\.|ต\\.ค\\.|พ\\.ย\\.)/.test(node.textContent || ""));
+    const dateNode = spans.find((node) => /\d{1,2}\s*(ธ\.ค\.|ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.)/.test(node.textContent || ""));
     if (dateNode) dateNode.textContent = formatThaiDate(item.eventDate);
     const heading = card.querySelector<HTMLElement>("h3");
     if (heading) heading.textContent = item.title || "ข่าวสารและกิจกรรม";
@@ -343,7 +343,7 @@ function renderHomeProjects(doc: Document, items: HomeProject[]) {
     const paragraph = card.querySelector<HTMLElement>("p");
     if (paragraph) paragraph.textContent = "ผู้รับผิดชอบ: " + (item.owner || item.department || "สภานักเรียน");
     const progressLabels = Array.from(card.querySelectorAll<HTMLElement>("span"));
-    const percent = progressLabels.find((node) => /\\d+%/.test(node.textContent || ""));
+    const percent = progressLabels.find((node) => /\d+%/.test(node.textContent || ""));
     if (percent) percent.textContent = Math.max(0, Math.min(100, item.progress || 0)) + "%";
     const bar = card.querySelector<HTMLElement>(".h-full");
     if (bar) {

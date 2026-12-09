@@ -92,10 +92,26 @@ async function findOrCreateFolder(name: string, parentId: string) {
   return folder.id;
 }
 
+async function findOrCreateRootFolder() {
+  const rootName = "Y.P. Student Council";
+  const query = `name = '${rootName}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+  const search = await driveRequest(`files?q=${encodeURIComponent(query)}&pageSize=10&fields=files(id,name)`);
+  const found = (await search.json()) as { files?: Array<{ id: string }> };
+  if (found.files?.[0]?.id) return found.files[0].id;
+
+  const created = await driveRequest("files?fields=id", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: rootName, mimeType: "application/vnd.google-apps.folder" }),
+  });
+  const folder = await created.json() as { id: string };
+  return folder.id;
+}
+
 export async function uploadImage(file: File, folderKey: string) {
   const folderName = allowedFolders[folderKey];
   if (!folderName) throw new Error("ไม่พบหมวดจัดเก็บภาพที่กำหนด");
-  const rootFolderId = requiredEnv("GOOGLE_DRIVE_ROOT_FOLDER_ID");
+  const rootFolderId = await findOrCreateRootFolder();
   const folderId = await findOrCreateFolder(folderName, rootFolderId);
   const boundary = `ypcouncil_${crypto.randomUUID().replace(/-/g, "")}`;
   const metadata = { name: `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`, mimeType: file.type, parents: [folderId] };

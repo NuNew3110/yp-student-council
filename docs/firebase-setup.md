@@ -11,16 +11,14 @@
 6. เพิ่มผู้ดูแลใน collection `adminMembers` โดยใช้ UID เป็น Document ID และกำหนด `active: true`
 
 ## 2. เตรียม Google Drive ของสภานักเรียน
-1. ให้ผู้รับผิดชอบบัญชีกลางของสภาสร้างโฟลเดอร์หลักชื่อ `Y.P. Student Council` ใน Google Drive
-2. เปิดโฟลเดอร์หลักและคัดลอก Folder ID จาก URL (ข้อความหลัง `/folders/`)
-3. ไม่จำเป็นต้องแชร์โฟลเดอร์เป็นสาธารณะ ภาพจะถูกส่งผ่าน API ของเว็บไซต์
-4. เปิด https://console.cloud.google.com/ ด้วยบัญชีผู้รับผิดชอบ และเลือกหรือสร้าง Google Cloud Project
-5. ไปที่ APIs & Services > Library แล้วเปิดใช้ Google Drive API
-6. ตั้งค่า OAuth consent screen ให้เหมาะกับประเภทบัญชีและผู้ใช้ของโรงเรียน
-7. สร้าง OAuth Client ID ประเภท Web application และกำหนด Authorized redirect URI ตามขั้นตอนใน Google OAuth Playground หากใช้ Playground เพื่อออก Refresh Token
-8. ใช้ OAuth Playground ที่ https://developers.google.com/oauthplayground โดยเปิดการตั้งค่า Use your own OAuth credentials แล้วใส่ Client ID และ Client Secret ของโปรเจกต์นี้
-9. ขอ scope `https://www.googleapis.com/auth/drive.file` และอนุญาตด้วยบัญชี Google กลางของสภา
-10. แลก Authorization Code เป็น Tokens และเก็บ Refresh Token เป็นความลับ
+1. เปิด https://console.cloud.google.com/ ด้วยบัญชีผู้รับผิดชอบ และเลือกหรือสร้าง Google Cloud Project
+2. ไปที่ APIs & Services > Library แล้วเปิดใช้ Google Drive API
+3. ตั้งค่า OAuth consent screen ให้เหมาะกับประเภทบัญชีและผู้ใช้ของโรงเรียน
+4. สร้าง OAuth Client ID ประเภท Web application และเพิ่ม Authorized redirect URI `https://developers.google.com/oauthplayground`
+5. ใช้ OAuth Playground ที่ https://developers.google.com/oauthplayground โดยเปิดการตั้งค่า Use your own OAuth credentials แล้วใส่ Client ID และ Client Secret ของโปรเจกต์นี้
+6. ขอ scope `https://www.googleapis.com/auth/drive.file` และอนุญาตด้วยบัญชี Google กลางของสภา
+7. แลก Authorization Code เป็น Tokens และเก็บ Refresh Token เป็นความลับ
+8. ระบบจะสร้างโฟลเดอร์ `Y.P. Student Council` และโฟลเดอร์ย่อยให้อัตโนมัติเมื่ออัปโหลดภาพครั้งแรก จึงไม่ต้องสร้างหรือแชร์โฟลเดอร์ด้วยตนเอง
 
 หมายเหตุ: การตั้งค่า OAuth consent screen อาจต้องกำหนด Test users หรือดำเนินการยืนยันแอปตามประเภทบัญชีและนโยบาย Google Workspace ของโรงเรียน อย่าเผยแพร่ Client Secret หรือ Refresh Token ในแชทหรือ GitHub
 
@@ -34,7 +32,6 @@
 - `GOOGLE_DRIVE_CLIENT_ID`
 - `GOOGLE_DRIVE_CLIENT_SECRET`
 - `GOOGLE_DRIVE_REFRESH_TOKEN`
-- `GOOGLE_DRIVE_ROOT_FOLDER_ID`
 
 ค่าที่ขึ้นต้นด้วย `GOOGLE_DRIVE_` เป็นความลับฝั่งเซิร์ฟเวอร์ ห้ามเติม prefix `NEXT_PUBLIC_` ห้าม commit ไฟล์ `.env.local` และห้ามส่งค่าเหล่านี้ให้บุคคลอื่น
 

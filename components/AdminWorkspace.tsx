@@ -12,10 +12,11 @@ import AdminOrganizationManager from "@/components/AdminOrganizationManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
 import AdminTextEditorManager from "@/components/AdminTextEditorManager";
 import AdminBrandingManager from "@/components/AdminBrandingManager";
+import AdminContactManager from "@/components/AdminContactManager";
 import AdminFeedbackManager from "@/components/AdminFeedbackManager";
 import AdminArchiveManager from "@/components/AdminArchiveManager";
 
-type Section = "dashboard" | "news" | "projects" | "voting" | "organization" | "pages" | "text-editor" | "branding" | "feedback" | "archive";
+type Section = "dashboard" | "news" | "projects" | "voting" | "organization" | "pages" | "text-editor" | "branding" | "contact" | "feedback" | "archive";
 
 const sections: { id: Section; label: string; short: string; description: string }[] = [
   { id: "dashboard", label: "ภาพรวมระบบ", short: "ภาพรวม", description: "ติดตามสถานะข้อมูลและงานที่ต้องดำเนินการจากฐานข้อมูลจริง" },
@@ -26,6 +27,7 @@ const sections: { id: Section; label: string; short: string; description: string
   { id: "pages", label: "นโยบาย คลังภาพ ปฏิทิน FAQ", short: "เนื้อหา", description: "จัดการอัลบั้ม ปฏิทิน นโยบาย ผลงาน และคำถามที่พบบ่อย" },
   { id: "text-editor", label: "แก้ไขข้อความหน้าเว็บไซต์", short: "ข้อความ", description: "แก้ไขข้อความที่แสดงบนหน้าเว็บไซต์ โดยไม่ต้องแก้ไขโค้ดหรือเปลี่ยนรูปแบบหน้าเว็บ" },
   { id: "branding", label: "ตราและโทนสีเว็บไซต์", short: "ธีมเว็บ", description: "จัดการตราสัญลักษณ์และชุดสีประจำเว็บไซต์" },
+  { id: "contact", label: "ช่องทางติดต่อ", short: "ติดต่อ", description: "จัดการลิงก์โซเชียล อีเมล สถานที่ และเวลาทำการ" },
   { id: "feedback", label: "ข้อเสนอแนะนักเรียน", short: "ข้อเสนอแนะ", description: "ตรวจสอบ รับเรื่อง มอบหมาย และติดตามการตอบกลับ" },
   { id: "archive", label: "ปีการศึกษาและสำรองข้อมูล", short: "คลังข้อมูล", description: "ตั้งค่าปีการศึกษา จัดการผู้ดูแล และสำรองข้อมูล" },
 ];
@@ -98,6 +100,7 @@ export default function AdminWorkspace({ section }: { section: Section }) {
           {active === "pages" && <AdminPagesManager />}
           {active === "text-editor" && <AdminTextEditorManager />}
           {active === "branding" && <AdminBrandingManager />}
+          {active === "contact" && <AdminContactManager />}
           {active === "feedback" && <AdminFeedbackManager />}
           {active === "archive" && <AdminArchiveManager />}
         </main>

@@ -7,6 +7,7 @@ import AdminVotingManager from "@/components/AdminVotingManager";
 import AdminOrganizationManager from "@/components/AdminOrganizationManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
 import AdminFeedbackManager from "@/components/AdminFeedbackManager";
+import AdminArchiveManager from "@/components/AdminArchiveManager";
 
 type Section = "dashboard" | "news" | "projects" | "voting" | "organization" | "pages" | "feedback" | "archive";
 
@@ -100,7 +101,7 @@ export default function AdminWorkspace({ section }: { section: Section }) {
       </div>
       <div className="flex items-center gap-2 sm:gap-4">
         <span className="hidden rounded-full bg-[#FFECF5] px-3 py-2 text-xs font-semibold text-[#7d247a] sm:inline-flex">ปีการศึกษา 2569</span>
-        <div className="text-right"><div className="text-sm font-semibold">ผู้ดูแลระบบ</div><div className="text-xs text-[#827785]">{["news","projects","voting","organization","pages","feedback"].includes(active) ? "เชื่อมต่อ Firestore แล้ว" : "ระบบจัดการหลังบ้าน"}</div></div>
+        <div className="text-right"><div className="text-sm font-semibold">ผู้ดูแลระบบ</div><div className="text-xs text-[#827785]">{["news","projects","voting","organization","pages","feedback","archive"].includes(active) ? "เชื่อมต่อ Firestore แล้ว" : "ระบบจัดการหลังบ้าน"}</div></div>
       </div>
     </header>
 
@@ -140,7 +141,7 @@ export default function AdminWorkspace({ section }: { section: Section }) {
 
         {active === "feedback" && <AdminFeedbackManager />}
 
-        {active === "archive" && <div className="grid gap-4"><Panel><h2 className="font-bold text-[#211C8A]">ปีการศึกษาที่เปิดใช้งานบนเว็บไซต์</h2><div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#faf6fb] p-4"><div><div className="text-xs text-[#817584]">ปีการศึกษาปัจจุบัน</div><div className="mt-1 text-2xl font-bold">2569</div></div><Button kind="secondary" onClick={()=>setNotice("การเปลี่ยนปีการศึกษาต้องตรวจสอบข้อมูลและยืนยันผ่าน backend ก่อนใช้งานจริง")}>เปลี่ยนปีการศึกษา</Button></div></Panel><div className="grid gap-4 md:grid-cols-2"><Panel><h2 className="font-bold">คลังข้อมูลย้อนหลัง</h2><p className="mt-2 text-sm text-[#817584]">เรียกดูข้อมูลของปีการศึกษาก่อนหน้าในโหมดอ่านอย่างเดียว</p><div className="mt-4"><SelectField label="เลือกปีการศึกษา" options={["2568","2567","2566","2565"]}/></div><Button kind="secondary" onClick={()=>setNotice("ยังไม่มีคลังข้อมูลย้อนหลังที่เชื่อมต่อฐานข้อมูล")}>ดูข้อมูลย้อนหลัง</Button></Panel><Panel><h2 className="font-bold">สำรองและกู้คืนข้อมูล</h2><p className="mt-2 text-sm text-[#817584]">การสำรองข้อมูลจะเปิดใช้งานเมื่อเชื่อมต่อฐานข้อมูลและระบบจัดเก็บไฟล์แล้ว</p><div className="mt-4 rounded-xl bg-[#faf6fb] p-3 text-xs text-[#817584]">สถานะ: ยังไม่เชื่อมต่อระบบสำรองข้อมูล</div><Button kind="secondary" onClick={()=>setNotice("ยังไม่สามารถสำรองข้อมูลจริงได้ เนื่องจากยังไม่มี backend")}>ตรวจสอบระบบสำรองข้อมูล</Button></Panel></div><Panel><h2 className="font-bold">บัญชีผู้ดูแลระบบ</h2><p className="mt-2 text-sm text-[#817584]">สิทธิ์จะตรวจสอบจากรายชื่อกรรมการสภานักเรียนที่ได้รับอนุมัติ ไม่ใช้เพียงโดเมนอีเมลโรงเรียน</p><div className="mt-3 rounded-xl border border-dashed border-[#dfd0e1] p-5 text-center text-sm text-[#817584]">ยังไม่มีบัญชีผู้ดูแลที่เชื่อมต่อ Firebase Authentication</div></Panel></div>}
+        {active === "archive" && <AdminArchiveManager />}
       </main>
     </div>
 

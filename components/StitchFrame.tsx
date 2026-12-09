@@ -120,7 +120,11 @@ function applyBranding(doc: Document, raw: Branding | undefined) {
     "#fcf9fc": branding.backgroundColor,
     "#241b2b": branding.textColor,
   };
-  const normalize = (value: string) => value.trim().toLowerCase();
+  const normalize = (value: string) => {
+    const rgb = value.match(/^rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/i);
+    if (rgb) return "#" + rgb.slice(1, 4).map((part) => Number(part).toString(16).padStart(2, "0")).join("");
+    return value.trim().toLowerCase();
+  };
   doc.documentElement.style.setProperty("--yp-primary", branding.primaryColor);
   doc.documentElement.style.setProperty("--yp-secondary", branding.secondaryColor);
   doc.documentElement.style.setProperty("--yp-soft-background", branding.backgroundColor);

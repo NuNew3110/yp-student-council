@@ -19,12 +19,14 @@ const stitchPages: Record<string, { title: string; folder: string }> = {
   faq: { title: "คำถามที่พบบ่อย", folder: "faq" }
 };
 
-function MissingScreen({ type }: { type: "activities" | "feedback" }) {
+function MissingScreen({ type }: { type: "activities" | "announcements" | "feedback" }) {
   const isActivities = type === "activities";
-  const title = isActivities ? "กิจกรรม" : "เสนอความคิดเห็น";
-  const eyebrow = isActivities ? "NEWS & ACTIVITIES" : "YOUR VOICE MATTERS";
+  const isAnnouncements = type === "announcements";
+  const title = isActivities ? "กิจกรรม" : isAnnouncements ? "ประกาศ" : "เสนอความคิดเห็น";
+  const eyebrow = isActivities ? "ACTIVITIES" : isAnnouncements ? "ANNOUNCEMENTS" : "YOUR VOICE MATTERS";
   const description = isActivities
-    ? "พื้นที่รวมข่าวสาร ประกาศ และกิจกรรมของ Y.P. Student Council"
+    ? "ติดตามกิจกรรมและการดำเนินงานของสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"
+    : isAnnouncements ? "ติดตามประกาศ กำหนดการ และข้อมูลสำคัญจากสภานักเรียน"
     : "พื้นที่รับฟังข้อเสนอแนะ ไอเดีย และปัญหาที่นักเรียนต้องการสื่อสาร";
   return (
     <main className="min-h-screen bg-white text-[#211c35]">
@@ -57,8 +59,10 @@ function MissingScreen({ type }: { type: "activities" | "feedback" }) {
                 </Link>
               ))}
             </div>
-            <PublicNewsList />
+            <PublicNewsList type="กิจกรรม" />
           </>
+        ) : isAnnouncements ? (
+          <PublicNewsList type="ประกาศ" />
         ) : (
           <>
             <div className="grid gap-4 md:grid-cols-3">
@@ -91,13 +95,14 @@ export function generateStaticParams() {
   return [
     ...Object.keys(stitchPages).map((slug) => ({ slug })),
     { slug: "activities" },
+    { slug: "announcements" },
     { slug: "feedback" }
   ];
 }
 
 export default async function SectionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  if (slug === "activities" || slug === "feedback") return <MissingScreen type={slug} />;
+  if (slug === "activities" || slug === "announcements" || slug === "feedback") return <MissingScreen type={slug} />;
   const page = stitchPages[slug];
   if (!page) notFound();
   return (

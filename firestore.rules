@@ -12,8 +12,8 @@ service cloud.firestore {
     }
 
     function isPublished() {
-      return resource.data.status == "published"
-        || resource.data.visible == true;
+      return resource.data.get("status", "") == "published"
+        || resource.data.get("visible", false) == true;
     }
 
     match /adminMembers/{uid} {
@@ -23,7 +23,7 @@ service cloud.firestore {
     }
 
     match /academicYears/{yearId} {
-      allow read: if isAdmin() || resource.data.isActive == true;
+      allow read: if isAdmin() || resource.data.get("isActive", false) == true;
       allow create, update, delete: if isAdmin();
     }
 
@@ -68,7 +68,7 @@ service cloud.firestore {
     }
 
     match /organizationGroups/{groupId} {
-      allow read: if isAdmin() || resource.data.visible == true;
+      allow read: if isAdmin() || resource.data.get("visible", false) == true;
       allow create, update, delete: if isAdmin();
     }
 
@@ -78,7 +78,7 @@ service cloud.firestore {
     }
 
     match /polls/{pollId} {
-      allow read: if isAdmin() || resource.data.status == "open" || resource.data.status == "published";
+      allow read: if isAdmin() || resource.data.get("status", "") == "open" || resource.data.get("status", "") == "published";
       allow create, update, delete: if isAdmin();
     }
 

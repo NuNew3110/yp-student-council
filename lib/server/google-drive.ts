@@ -1,5 +1,3 @@
-import "server-only";
-
 type FirebaseLookup = { users?: Array<{ localId: string; email?: string }> };
 
 let cachedAccessToken = "";

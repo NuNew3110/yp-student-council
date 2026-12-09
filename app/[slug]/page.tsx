@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, CalendarDays, Camera, CheckCircle2, CircleHelp, ClipboardList, FolderKanban, Mail, Megaphone, MessageSquareText, ShieldCheck, Trophy, Users, Vote } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Camera, CircleHelp, ClipboardList, FolderKanban, Mail, Megaphone, MessageSquareText, ShieldCheck, Trophy, Users, Vote } from "lucide-react";
 
 const pages = {
   activities: {

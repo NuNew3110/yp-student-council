@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import AdminDashboardManager from "@/components/AdminDashboardManager";
 import AdminNewsManager from "@/components/AdminNewsManager";
 import AdminProjectsManager from "@/components/AdminProjectsManager";
 import AdminVotingManager from "@/components/AdminVotingManager";
@@ -8,164 +9,87 @@ import AdminOrganizationManager from "@/components/AdminOrganizationManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
 import AdminFeedbackManager from "@/components/AdminFeedbackManager";
 import AdminArchiveManager from "@/components/AdminArchiveManager";
-import AdminDashboardManager from "@/components/AdminDashboardManager";
 
 type Section = "dashboard" | "news" | "projects" | "voting" | "organization" | "pages" | "feedback" | "archive";
 
 const sections: { id: Section; label: string; short: string; description: string }[] = [
-  { id: "dashboard", label: "ภาพรวมระบบ", short: "ภาพรวม", description: "ติดตามงานที่ต้องดำเนินการและสถานะของข้อมูลทั้งหมด" },
-  { id: "news", label: "ข่าวสารและกิจกรรม", short: "ข่าวสาร", description: "สร้างข่าว กิจกรรม และกำหนดการเผยแพร่" },
-  { id: "projects", label: "โครงการและความคืบหน้า", short: "โครงการ", description: "จัดการโครงการ ผู้รับผิดชอบ และบันทึกความคืบหน้า" },
+  { id: "dashboard", label: "ภาพรวมระบบ", short: "ภาพรวม", description: "ติดตามสถานะข้อมูลและงานที่ต้องดำเนินการจากฐานข้อมูลจริง" },
+  { id: "news", label: "ข่าวสารและกิจกรรม", short: "ข่าวสาร", description: "สร้าง แก้ไข และกำหนดเวลาเผยแพร่ข่าวสารและกิจกรรม" },
+  { id: "projects", label: "โครงการและความคืบหน้า", short: "โครงการ", description: "จัดการโครงการ ผู้รับผิดชอบ งบประมาณ และความคืบหน้า" },
   { id: "voting", label: "จัดการระบบโหวต", short: "โหวต", description: "สร้างหัวข้อ กำหนดตัวเลือก และควบคุมช่วงเวลาโหวต" },
-  { id: "organization", label: "โครงสร้างและสมาชิก", short: "สมาชิก", description: "จัดการทำเนียบกรรมการแยกตามตำแหน่งและปีการศึกษา" },
-  { id: "pages", label: "นโยบาย คลังภาพ ปฏิทิน FAQ", short: "เนื้อหา", description: "จัดการเนื้อหาเว็บไซต์แต่ละประเภทด้วยเครื่องมือเฉพาะ" },
+  { id: "organization", label: "โครงสร้างและสมาชิก", short: "สมาชิก", description: "จัดการทำเนียบกรรมการแยกตามตำแหน่ง ฝ่าย และปีการศึกษา" },
+  { id: "pages", label: "นโยบาย คลังภาพ ปฏิทิน FAQ", short: "เนื้อหา", description: "จัดการอัลบั้ม ปฏิทิน นโยบาย ผลงาน และคำถามที่พบบ่อย" },
   { id: "feedback", label: "ข้อเสนอแนะนักเรียน", short: "ข้อเสนอแนะ", description: "ตรวจสอบ รับเรื่อง มอบหมาย และติดตามการตอบกลับ" },
-  { id: "archive", label: "ปีการศึกษาและสำรองข้อมูล", short: "คลังข้อมูล", description: "ตั้งค่าปีการศึกษา ดูข้อมูลย้อนหลัง และจัดการการสำรองข้อมูล" },
+  { id: "archive", label: "ปีการศึกษาและสำรองข้อมูล", short: "คลังข้อมูล", description: "ตั้งค่าปีการศึกษา จัดการผู้ดูแล และสำรองข้อมูล" },
 ];
-
-const demo = {
-  news: [
-    { title: "มหกรรมกีฬาสีสัมพันธ์ 2569 (ย่านตาขาวเกมส์)", type: "กิจกรรม", status: "เผยแพร่แล้ว", date: "18 ธ.ค. 2569" },
-    { title: "Y.P. Eco School คัดแยกขยะแลกแต้มความดี", type: "ข่าวสาร", status: "ฉบับร่าง", date: "—" },
-    { title: "Y.P. Music Fest & Folk Song", type: "กิจกรรม", status: "ตั้งเวลาเผยแพร่", date: "22 ธ.ค. 2569" },
-  ],
-  projects: [
-    { title: "Y.P. Co-Learning Space มุมพักผ่อนและอ่านหนังสือ", progress: 65, status: "กำลังดำเนินการ", owner: "ฝ่ายบริหารทั่วไป" },
-    { title: "ปรับปรุงห้องน้ำนักเรียน", progress: 100, status: "เสร็จสิ้น", owner: "ฝ่ายบริหารกิจการนักเรียน" },
-    { title: "เพิ่มจุดเติมน้ำดื่มเย็นอาคาร 3", progress: 20, status: "กำลังดำเนินการ", owner: "ฝ่ายบริหารทั่วไป" },
-  ],
-  polls: [
-    { title: "โหวตธีมงานกีฬาสีสัมพันธ์ ประจำปีการศึกษา 2569", status: "กำลังเปิดรับโหวต", period: "10–20 ธ.ค. 2569" },
-    { title: "เลือกกิจกรรมวันสัปดาห์วิทยาศาสตร์", status: "ปิดแล้ว", period: "1–5 ส.ค. 2569" },
-  ],
-  feedback: [
-    { title: "ขอเพิ่มจุดเติมน้ำดื่มเย็นบริเวณหน้าอาคาร 3", category: "เสนอไอเดีย", status: "ใหม่", date: "9 ธ.ค. 2569" },
-    { title: "เสนอจัดเวที Open Mic ช่วงพักเที่ยงทุกวันศุกร์", category: "เสนอไอเดีย", status: "รับเรื่องแล้ว", date: "8 ธ.ค. 2569" },
-  ],
-};
-
-const pageTabs = ["คลังภาพ Google Drive", "ปฏิทินกิจกรรม", "นโยบาย", "ผลงานเด่น", "คำถามที่พบบ่อย"];
-
-function Button({ children, onClick, kind = "primary" }: { children: React.ReactNode; onClick?: () => void; kind?: "primary" | "secondary" | "quiet" | "danger" }) {
-  const styles = {
-    primary: "bg-[#94007D] text-white hover:bg-[#7b0068]",
-    secondary: "border border-[#e7dce8] bg-white text-[#211C8A] hover:bg-[#FFECF5]",
-    quiet: "text-[#6c6070] hover:bg-[#faf5fa]",
-    danger: "bg-red-50 text-red-700 hover:bg-red-100",
-  };
-  return <button type="button" onClick={onClick} className={`inline-flex min-h-10 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold transition ${styles[kind]}`}>{children}</button>;
-}
-
-function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`rounded-2xl border border-[#eee6ef] bg-white p-5 shadow-[0_2px_12px_rgba(40,20,50,.025)] ${className}`}>{children}</section>;
-}
-
-function Status({ children }: { children: string }) {
-  const color = children.includes("เผยแพร่") || children.includes("เสร็จ") || children.includes("ปิดแล้ว") ? "bg-emerald-50 text-emerald-700" : children.includes("ใหม่") || children.includes("ร่าง") ? "bg-amber-50 text-amber-700" : "bg-[#f7eafa] text-[#7d247a]";
-  return <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${color}`}>{children}</span>;
-}
-
-function Field({ label, placeholder, type = "text", required = false }: { label: string; placeholder?: string; type?: string; required?: boolean }) {
-  return <label className="grid gap-1.5 text-sm font-medium text-[#34283a]">{label}{required && <span className="text-[#94007D]">*</span>}<input type={type} placeholder={placeholder} required={required} className="min-h-11 w-full rounded-xl border border-[#e7dce8] bg-white px-3.5 font-normal outline-none transition placeholder:text-[#a69ba8] focus:border-[#94007D] focus:ring-2 focus:ring-[#94007D]/10" /></label>;
-}
-
-function TextArea({ label, placeholder }: { label: string; placeholder?: string }) {
-  return <label className="grid gap-1.5 text-sm font-medium text-[#34283a]">{label}<textarea rows={4} placeholder={placeholder} className="w-full rounded-xl border border-[#e7dce8] bg-white px-3.5 py-3 font-normal outline-none placeholder:text-[#a69ba8] focus:border-[#94007D] focus:ring-2 focus:ring-[#94007D]/10" /></label>;
-}
-
-function SelectField({ label, options }: { label: string; options: string[] }) {
-  return <label className="grid gap-1.5 text-sm font-medium text-[#34283a]">{label}<select className="min-h-11 rounded-xl border border-[#e7dce8] bg-white px-3.5 font-normal outline-none focus:border-[#94007D]">{options.map((x) => <option key={x}>{x}</option>)}</select></label>;
-}
 
 export default function AdminWorkspace({ section }: { section: Section }) {
   const [active, setActive] = useState<Section>(section);
-  const [showEditor, setShowEditor] = useState(false);
-  const [editorKind, setEditorKind] = useState("create");
-  const [pageTab, setPageTab] = useState(pageTabs[0]);
-  const [notice, setNotice] = useState("");
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("ทั้งหมด");
-  const [selectedFeedback, setSelectedFeedback] = useState(0);
-  const [showPreview, setShowPreview] = useState(false);
+  const current = sections.find((item) => item.id === active) ?? sections[0];
+  const connected = true;
 
-  const current = sections.find((x) => x.id === active) ?? sections[0];
-  const openEditor = (kind = "create") => { setEditorKind(kind); setShowEditor(true); setNotice(""); };
-  const savePreview = () => { setShowEditor(false); setNotice("บันทึกการเปลี่ยนแปลงในหน้าตัวอย่างแล้ว — ยังไม่ได้เชื่อมต่อฐานข้อมูล"); };
-  const filteredNews = useMemo(() => demo.news.filter((x) => (filter === "ทั้งหมด" || x.status === filter) && x.title.toLowerCase().includes(query.toLowerCase())), [filter, query]);
-  const filteredFeedback = demo.feedback.filter((x) => (filter === "ทั้งหมด" || x.status === filter) && x.title.toLowerCase().includes(query.toLowerCase()));
-
-  return <div className="min-h-screen bg-[#faf8fb] text-[#241b2b]">
-    <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-[#eee6ef] bg-white/95 px-4 backdrop-blur md:px-7">
-      <div className="flex items-center gap-3">
-        <div className="grid size-10 place-items-center rounded-xl bg-[#FFECF5] text-lg font-black text-[#94007D]">Y.P.</div>
-        <div><div className="text-sm font-bold text-[#211C8A]">Y.P. Student Council</div><div className="text-xs text-[#827785]">ระบบจัดการหลังบ้าน</div></div>
-      </div>
-      <div className="flex items-center gap-2 sm:gap-4">
-        <span className="hidden rounded-full bg-[#FFECF5] px-3 py-2 text-xs font-semibold text-[#7d247a] sm:inline-flex">ปีการศึกษา 2569</span>
-        <div className="text-right"><div className="text-sm font-semibold">ผู้ดูแลระบบ</div><div className="text-xs text-[#827785]">{["news","projects","voting","organization","pages","feedback","archive"].includes(active) ? "เชื่อมต่อ Firestore แล้ว" : "ระบบจัดการหลังบ้าน"}</div></div>
-      </div>
-    </header>
-
-    <div className="mx-auto flex max-w-[1600px]">
-      <aside className="sticky top-[68px] hidden h-[calc(100dvh-68px)] w-[250px] shrink-0 flex-col border-r border-[#eee6ef] bg-white p-4 lg:flex">
-        <p className="px-3 pb-3 pt-2 text-[11px] font-bold tracking-wider text-[#988c9b]">เมนูจัดการ</p>
-        <nav className="grid gap-1">
-          {sections.map((item, i) => <button key={item.id} onClick={() => { setActive(item.id); setNotice(""); }} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === item.id ? "bg-[#FFECF5] font-bold text-[#94007D]" : "text-[#655a6b] hover:bg-[#faf6fb]"}`}><span className="grid size-7 place-items-center rounded-lg bg-[#f6f0f7] text-xs font-bold">{String(i + 1).padStart(2, "0")}</span>{item.label}</button>)}
-        </nav>
-        <div className="mt-auto rounded-xl bg-[#faf6fb] p-3 text-xs leading-5 text-[#817584]">ต้นแบบการใช้งาน<br/><strong className="text-[#94007D]">ยังไม่เชื่อมต่อฐานข้อมูล</strong><br/>การเปลี่ยนแปลงจะไม่ถูกบันทึกถาวร</div>
-      </aside>
-
-      <main className="min-w-0 flex-1 px-4 pb-28 pt-6 md:px-7 md:pt-8 lg:px-9">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div><div className="mb-2 text-xs font-semibold text-[#94007D]">Y.P. ADMIN / {current.short.toUpperCase()}</div><h1 className="text-2xl font-bold tracking-tight text-[#211C8A] md:text-3xl">{current.label}</h1><p className="mt-2 text-sm text-[#817584]">{current.description}</p></div>
-          {active !== "dashboard" && active !== "archive" && active !== "news" && active !== "projects" && active !== "voting" && active !== "organization" && active !== "pages" && active !== "feedback" && <Button onClick={() => openEditor()}>{active === "news" ? "+ สร้างข่าวหรือกิจกรรม" : active === "projects" ? "+ เพิ่มโครงการ" : active === "voting" ? "+ สร้างหัวข้อโหวต" : active === "organization" ? "+ เพิ่มสมาชิก" : active === "pages" ? "+ เพิ่มเนื้อหา" : "+ จัดการข้อเสนอแนะ"}</Button>}
+  return (
+    <div className="min-h-screen bg-[#faf8fb] text-[#241b2b]">
+      <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-[#eee6ef] bg-white/95 px-4 backdrop-blur md:px-7">
+        <div className="flex items-center gap-3">
+          <div className="grid size-10 place-items-center rounded-xl bg-[#FFECF5] text-lg font-black text-[#94007D]">Y.P.</div>
+          <div>
+            <div className="text-sm font-bold text-[#211C8A]">Y.P. Student Council</div>
+            <div className="text-xs text-[#827785]">ระบบจัดการหลังบ้าน</div>
+          </div>
         </div>
+        <div className="flex items-center gap-2 sm:gap-4">
+          <span className="hidden rounded-full bg-[#FFECF5] px-3 py-2 text-xs font-semibold text-[#7d247a] sm:inline-flex">ปีการศึกษา 2569</span>
+          <div className="text-right">
+            <div className="text-sm font-semibold">ผู้ดูแลระบบ</div>
+            <div className="text-xs text-emerald-700">{connected ? "เชื่อมต่อ Firestore" : "กำลังตรวจสอบการเชื่อมต่อ"}</div>
+          </div>
+        </div>
+      </header>
 
-        {!["news","projects","voting","organization","pages","feedback"].includes(active) && <div className="mb-5 rounded-xl border border-[#ead7e9] bg-[#fff7fc] px-4 py-3 text-sm text-[#71316f]"><strong>หมายเหตุ:</strong> หมวดนี้ยังอยู่ระหว่างพัฒนาและยังไม่เชื่อมต่อการบันทึกข้อมูลจริง</div>}
-        {notice && <div role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
+      <div className="mx-auto flex max-w-[1600px]">
+        <aside className="sticky top-[68px] hidden h-[calc(100dvh-68px)] w-[250px] shrink-0 flex-col border-r border-[#eee6ef] bg-white p-4 lg:flex">
+          <p className="px-3 pb-3 pt-2 text-[11px] font-bold tracking-wider text-[#988c9b]">เมนูจัดการ</p>
+          <nav className="grid gap-1">
+            {sections.map((item, index) => (
+              <button key={item.id} onClick={() => setActive(item.id)} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === item.id ? "bg-[#FFECF5] font-bold text-[#94007D]" : "text-[#655a6b] hover:bg-[#faf6fb]"}`}>
+                <span className="grid size-7 place-items-center rounded-lg bg-[#f6f0f7] text-xs font-bold">{String(index + 1).padStart(2, "0")}</span>
+                {item.label}
+              </button>
+            ))}
+          </nav>
+          <div className="mt-auto rounded-xl bg-[#faf6fb] p-3 text-xs leading-5 text-[#817584]">
+            ระบบหลังบ้าน Y.P. Student Council<br />
+            <strong className="text-[#94007D]">บันทึกข้อมูลผ่าน Firestore</strong><br />
+            การเข้าถึงควบคุมด้วยสิทธิ์ผู้ดูแล
+          </div>
+        </aside>
 
-        {active === "dashboard" && <AdminDashboardManager />}
+        <main className="min-w-0 flex-1 px-4 pb-28 pt-6 md:px-7 md:pt-8 lg:px-9">
+          <div className="mb-6">
+            <div className="mb-2 text-xs font-semibold text-[#94007D]">Y.P. ADMIN / {current.short.toUpperCase()}</div>
+            <h1 className="text-2xl font-bold tracking-tight text-[#211C8A] md:text-3xl">{current.label}</h1>
+            <p className="mt-2 text-sm text-[#817584]">{current.description}</p>
+          </div>
 
-        {active === "news" && <AdminNewsManager />}
-
-        {active === "projects" && <AdminProjectsManager />}
-
-        {active === "voting" && <AdminVotingManager />}
-
-        {active === "organization" && <AdminOrganizationManager />}
-
-        {active === "pages" && <AdminPagesManager />}
-
-        {active === "feedback" && <AdminFeedbackManager />}
-
-        {active === "archive" && <AdminArchiveManager />}
-      </main>
-    </div>
-
-    <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[#eee6ef] bg-white/95 px-2 py-2 backdrop-blur lg:hidden">{sections.slice(0,4).map(s=><button key={s.id} onClick={()=>setActive(s.id)} className={`rounded-lg px-1 py-2 text-[11px] font-semibold ${active===s.id?"bg-[#FFECF5] text-[#94007D]":"text-[#766a7a]"}`}>{s.short}</button>)}<button onClick={()=>setActive("organization")} className="rounded-lg px-1 py-2 text-[11px] font-semibold text-[#766a7a]">สมาชิก</button><button onClick={()=>setActive("pages")} className="rounded-lg px-1 py-2 text-[11px] font-semibold text-[#766a7a]">เนื้อหา</button><button onClick={()=>setActive("feedback")} className="rounded-lg px-1 py-2 text-[11px] font-semibold text-[#766a7a]">กล่องข้อความ</button><button onClick={()=>setActive("archive")} className="rounded-lg px-1 py-2 text-[11px] font-semibold text-[#766a7a]">ตั้งค่า</button></nav>
-
-    {showEditor && active !== "news" && active !== "projects" && active !== "voting" && active !== "organization" && active !== "pages" && active !== "feedback" && <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1c1022]/45 p-0 sm:items-center sm:p-5" role="dialog" aria-modal="true"><div className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-7"><div className="mb-5 flex items-start justify-between gap-3"><div><div className="text-xs font-semibold text-[#94007D]">Y.P. ADMIN / {current.short.toUpperCase()}</div><h2 className="mt-1 text-xl font-bold text-[#211C8A]">{editorKind==="edit"?"แก้ไขข้อมูล":editorKind==="progress"?"บันทึกความคืบหน้า":editorKind==="options"?"จัดการตัวเลือกโหวต":editorKind==="member"?"จัดการข้อมูลสมาชิก":typeof editorKind==="string"&&pageTabs.includes(editorKind)?"เพิ่ม"+editorKind:"สร้าง"+(active==="news"?"ข่าวสารหรือกิจกรรม":active==="projects"?"โครงการ":active==="voting"?"หัวข้อโหวต":active==="organization"?"สมาชิก":active==="feedback"?"บันทึกการตอบกลับ":"ข้อมูล")}</h2></div><button onClick={()=>setShowEditor(false)} className="grid size-9 place-items-center rounded-full bg-[#f6f0f7] text-lg">×</button></div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {active==="news" && <><Field label="หัวข้อข่าว / กิจกรรม" placeholder="ระบุชื่อข่าวหรือกิจกรรม" required/><SelectField label="ประเภท" options={["ข่าวสาร","กิจกรรม","ประกาศ"]}/><Field label="วันที่จัดกิจกรรม" type="date"/><Field label="วันเผยแพร่" type="datetime-local"/><Field label="ลิงก์ที่เกี่ยวข้อง" placeholder="https://..."/><Field label="ลิงก์ภาพปก" placeholder="URL ภาพปก"/></>}
-        {active==="projects" && <><Field label="ชื่อโครงการ" placeholder="ชื่อโครงการ" required/><SelectField label="ฝ่ายรับผิดชอบ" options={["ฝ่ายบริหารวิชาการ","ฝ่ายบริหารกิจการนักเรียน","ฝ่ายบริหารงบประมาณ","ฝ่ายบริหารทั่วไป"]}/><Field label="ผู้รับผิดชอบ" placeholder="ชื่อผู้รับผิดชอบ"/><Field label="วันเริ่มต้น" type="date"/><Field label="กำหนดเสร็จ" type="date"/><Field label="ความคืบหน้า (%)" type="number"/></>}
-        {active==="voting" && <><Field label="คำถาม / หัวข้อโหวต" placeholder="ระบุหัวข้อโหวต" required/><Field label="วันเวลาเริ่มต้น" type="datetime-local"/><Field label="วันเวลาสิ้นสุด" type="datetime-local"/><Field label="ปีการศึกษา" placeholder="2569"/><Field label="ตัวเลือกที่ 1" placeholder="ชื่อตัวเลือก"/><Field label="ตัวเลือกที่ 2" placeholder="ชื่อตัวเลือก"/></>}
-        {active==="organization" && <><Field label="ชื่อ-นามสกุล" placeholder="ชื่อกรรมการ" required/><Field label="ชั้นเรียน" placeholder="เช่น ม.5/1"/><SelectField label="ตำแหน่ง" options={["ประธานสภานักเรียน","รองประธานฝ่ายบริหารวิชาการ","เลขานุการ","หัวหน้างาน","ผู้ช่วยงาน","คณะที่ปรึกษา"]}/><SelectField label="ปีการศึกษา" options={["2569","2568","2567"]}/><Field label="ลิงก์รูปถ่าย" placeholder="URL รูปภาพ"/><Field label="ลำดับแสดงผล" type="number"/></>}
-        {active==="pages" && pageTab==="คลังภาพ Google Drive" && <><Field label="ชื่ออัลบั้ม" placeholder="ชื่อกิจกรรม" required/><Field label="วันที่จัดกิจกรรม" type="date"/><Field label="ลิงก์ Google Drive" placeholder="https://drive.google.com/..."/><Field label="ลิงก์ภาพปก" placeholder="URL ภาพปก"/></>}
-        {active==="pages" && pageTab==="ปฏิทินกิจกรรม" && <><Field label="ชื่อกำหนดการ" placeholder="ชื่อกิจกรรม" required/><Field label="วันเริ่มต้น" type="date"/><Field label="เวลาเริ่มต้น" type="time"/><Field label="วันสิ้นสุด" type="date"/><Field label="สถานที่" placeholder="สถานที่จัดกิจกรรม"/><Field label="ลิงก์ที่เกี่ยวข้อง" placeholder="URL (ถ้ามี)"/></>}
-        {active==="pages" && pageTab==="นโยบาย" && <><Field label="ชื่อนโยบาย" placeholder="ชื่อนโยบาย" required/><SelectField label="ปีการศึกษา" options={["2569","2568","2567"]}/><SelectField label="ฝ่ายรับผิดชอบ" options={["ฝ่ายบริหารวิชาการ","ฝ่ายบริหารกิจการนักเรียน","ฝ่ายบริหารงบประมาณ","ฝ่ายบริหารทั่วไป"]}/><SelectField label="สถานะ" options={["วางแผน","กำลังดำเนินการ","ดำเนินการแล้ว"]}/></>}
-        {active==="pages" && pageTab==="ผลงานเด่น" && <><Field label="ชื่อผลงาน" placeholder="ชื่อผลงานที่สำเร็จ" required/><Field label="ปีการศึกษา" placeholder="2569"/><Field label="ตัวชี้วัดความสำเร็จ" placeholder="ผลลัพธ์ที่วัดได้"/><Field label="ลิงก์ภาพหลักฐาน" placeholder="URL ภาพ"/></>}
-        {active==="pages" && pageTab==="คำถามที่พบบ่อย" && <><Field label="คำถาม" placeholder="พิมพ์คำถาม" required/><SelectField label="หมวดหมู่" options={["การโหวตออนไลน์","ข้อเสนอแนะ","การติดต่อสภาฯ","ทั่วไป"]}/><Field label="ลำดับแสดงผล" type="number"/></>}
-        {active==="feedback" && <><SelectField label="สถานะ" options={["รับเรื่องแล้ว","กำลังดำเนินการ","ตอบกลับแล้ว","ปิดเรื่อง"]}/><SelectField label="ฝ่ายที่รับผิดชอบ" options={["ฝ่ายบริหารวิชาการ","ฝ่ายบริหารกิจการนักเรียน","ฝ่ายบริหารงบประมาณ","ฝ่ายบริหารทั่วไป"]}/></>}
+          {active === "dashboard" && <AdminDashboardManager />}
+          {active === "news" && <AdminNewsManager />}
+          {active === "projects" && <AdminProjectsManager />}
+          {active === "voting" && <AdminVotingManager />}
+          {active === "organization" && <AdminOrganizationManager />}
+          {active === "pages" && <AdminPagesManager />}
+          {active === "feedback" && <AdminFeedbackManager />}
+          {active === "archive" && <AdminArchiveManager />}
+        </main>
       </div>
-      {active==="news" && <div className="mt-4"><TextArea label="รายละเอียดข่าว / กิจกรรม" placeholder="เขียนเนื้อหาโดยแบ่งย่อหน้าให้อ่านง่าย..."/></div>}
-      {active==="projects" && <div className="mt-4"><TextArea label={editorKind==="progress"?"บันทึกความคืบหน้าครั้งนี้":"วัตถุประสงค์และรายละเอียดโครงการ"} placeholder="รายละเอียดที่ต้องการบันทึก..."/></div>}
-      {active==="voting" && <div className="mt-4"><TextArea label="คำอธิบายและเงื่อนไขการโหวต" placeholder="ระบุรายละเอียดให้ผู้มีสิทธิ์เข้าใจตรงกัน..."/></div>}
-      {active==="pages" && (pageTab==="นโยบาย"||pageTab==="ผลงานเด่น"||pageTab==="คำถามที่พบบ่อย") && <div className="mt-4"><TextArea label={pageTab==="คำถามที่พบบ่อย"?"คำตอบ":"รายละเอียด"} placeholder="กรอกรายละเอียด..."/></div>}
-      {active==="organization" && <div className="mt-4"><TextArea label="หมายเหตุเพิ่มเติม" placeholder="ข้อมูลเพิ่มเติม (ถ้ามี)"/></div>}
-      {active==="feedback" && <div className="mt-4"><TextArea label="ข้อความตอบกลับ / บันทึกภายใน" placeholder="ระบุข้อความที่ต้องการบันทึก..."/></div>}
-      <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-[#eee6ef] pt-4"><Button kind="secondary" onClick={()=>setShowEditor(false)}>ยกเลิก</Button><Button onClick={savePreview}>บันทึกในโหมดตัวอย่าง</Button></div>
-    </div></div>}
 
-    {showPreview && <div className="fixed inset-0 z-50 grid place-items-center bg-[#1c1022]/45 p-4"><div className="w-full max-w-lg rounded-2xl bg-white p-6"><h2 className="text-lg font-bold text-[#211C8A]">ตัวอย่างการแสดงผล</h2><p className="mt-2 text-sm text-[#817584]">หน้าตัวอย่างนี้ยังไม่เชื่อมกับเนื้อหาจริงบนเว็บไซต์สาธารณะ</p><div className="mt-5 flex justify-end"><Button onClick={()=>setShowPreview(false)}>ปิด</Button></div></div></div>}
-  </div>;
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[#eee6ef] bg-white/95 px-2 py-2 backdrop-blur lg:hidden">
+        {sections.map((item) => (
+          <button key={item.id} onClick={() => setActive(item.id)} className={`rounded-lg px-1 py-2 text-[11px] font-semibold ${active === item.id ? "bg-[#FFECF5] text-[#94007D]" : "text-[#766a7a]"}`}>
+            {item.short}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
 }

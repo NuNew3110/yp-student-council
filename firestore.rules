@@ -77,6 +77,29 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+
+    match /feedback/{feedbackId} {
+      // Students may submit a new feedback item, but cannot read or modify submissions.
+      allow create: if request.resource.data.keys().hasOnly([
+          "category", "message", "createdAt", "isAnonymous", "contact"
+        ])
+        && request.resource.data.keys().hasAll([
+          "category", "message", "createdAt", "isAnonymous"
+        ])
+        && request.resource.data.category in [
+          "เสนอไอเดีย", "แสดงความเห็นการทำงาน", "แจ้งปัญหา"
+        ]
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 3000
+        && request.resource.data.isAnonymous is bool
+        && request.resource.data.createdAt == request.time
+        && (!("contact" in request.resource.data)
+          || (request.resource.data.contact is string
+            && request.resource.data.contact.size() <= 200));
+      allow read, update, delete: if isAdmin();
+    }
+
     match /polls/{pollId} {
       allow read: if isAdmin() || resource.data.get("status", "") == "open" || resource.data.get("status", "") == "published";
       allow create, update, delete: if isAdmin();

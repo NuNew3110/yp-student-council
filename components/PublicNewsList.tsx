@@ -15,11 +15,11 @@ export default function PublicNewsList({ type = "กิจกรรม" }: { typ
   },e=>{setError(e.message);setLoading(false);});
  },[type]);
  return <section className="mt-8">
-  {loading?<p className="rounded-3xl bg-[#fcf9fc] p-10 text-center text-sm text-[#716b7c]">กำลังโหลด{type}...</p>:error?<p role="alert" className="rounded-2xl bg-red-50 p-5 text-sm text-red-700">ไม่สามารถโหลดข่าวสารได้ในขณะนี้</p>:items.length===0?<div className="rounded-3xl bg-[#fcf9fc] px-6 py-12 text-center"><p className="font-bold text-[#13087d]">ยังไม่มี{type}ที่เผยแพร่</p><p className="mt-2 text-sm text-[#716b7c]">เมื่อมี{type}ที่ผ่านการตรวจสอบแล้ว จะนำมาแสดงในหน้านี้</p></div>:<div className="grid gap-5 md:grid-cols-2">
+  {loading?<p className="rounded-3xl bg-[#fcf9fc] p-10 text-center text-sm text-[#716b7c]">กำลังโหลด{type}...</p>:error?<p role="alert" className="rounded-2xl bg-red-50 p-5 text-sm text-red-700">ไม่สามารถโหลดข้อมูลได้ในขณะนี้</p>:items.length===0?<div className="rounded-3xl bg-[#fcf9fc] px-6 py-12 text-center"><p className="font-bold text-[#13087d]">ยังไม่มี{type}ที่เผยแพร่</p><p className="mt-2 text-sm text-[#716b7c]">เมื่อมี{type}ที่ผ่านการตรวจสอบแล้ว จะนำมาแสดงในหน้านี้</p></div>:<div className="grid gap-5 md:grid-cols-2">
    {items.map(item=><article key={item.id} className="overflow-hidden rounded-3xl border border-[#f0eaf2] bg-white">
     {item.coverImage&&/^https:\/\//i.test(item.coverImage)&&<img src={item.coverImage} alt={item.title||type} className="h-52 w-full object-cover"/>}
     <div className="p-6"><div className="flex flex-wrap gap-2 text-xs font-semibold text-[#94007d]"><span>{item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ"}</span>{item.eventDate&&<time>{item.eventDate}</time>}</div>
-     <h2 className="mt-3 text-lg font-extrabold text-[#13087d]">{item.title||"{type}"}</h2>
+     <h2 className="mt-3 text-lg font-extrabold text-[#13087d]">{item.title||type}</h2>
      <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#716b7c]">{item.summary||item.content||""}</p>
      {item.link&&/^https:\/\//i.test(item.link)&&<a href={item.link} target="_blank" rel="noreferrer" className="mt-5 inline-flex text-sm font-bold text-[#94007d]">ดูรายละเอียด →</a>}
     </div>

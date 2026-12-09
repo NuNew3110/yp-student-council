@@ -160,6 +160,58 @@ function applyBranding(doc: Document, raw: Branding | undefined) {
   themeMeta.content = branding.primaryColor;
 }
 
+
+type ContactSettings = {
+  instagramUrl?: string; instagramHandle?: string;
+  facebookUrl?: string; facebookName?: string;
+  tiktokUrl?: string; tiktokHandle?: string;
+  lineUrl?: string; lineHandle?: string;
+  email?: string; location?: string; hours?: string;
+};
+
+function applyContactSettings(doc: Document, contact: ContactSettings | undefined) {
+  if (!contact || !doc.body) return;
+  const findCard = (name: string) => Array.from(doc.querySelectorAll<HTMLElement>("article")).find((card) =>
+    Array.from(card.querySelectorAll("h2, h3, span")).some((node) => node.textContent?.trim() === name)
+  );
+  const updateSocial = (name: string, url?: string, handle?: string) => {
+    const card = findCard(name);
+    if (!card) return;
+    const handleNode = card.querySelector<HTMLElement>(".font-mono");
+    if (handle && handleNode) handleNode.textContent = handle;
+    const link = card.querySelector<HTMLAnchorElement>("a[href]");
+    if (url && link) link.href = url;
+  };
+  updateSocial("Instagram", contact.instagramUrl, contact.instagramHandle);
+  updateSocial("Facebook", contact.facebookUrl, contact.facebookName);
+  updateSocial("TikTok", contact.tiktokUrl, contact.tiktokHandle);
+  updateSocial("LINE Official Account", contact.lineUrl, contact.lineHandle);
+
+  // Desktop email/location card.
+  const emailCard = findCard("ห้องสภานักเรียนและอีเมล");
+  if (emailCard) {
+    const emailNode = Array.from(emailCard.querySelectorAll<HTMLElement>(".font-mono")).find((node) => node.textContent?.includes("@"));
+    if (contact.email && emailNode) emailNode.textContent = contact.email;
+    const mailLink = emailCard.querySelector<HTMLAnchorElement>('a[href^="mailto:"]');
+    if (mailLink && contact.email) mailLink.href = "mailto:" + contact.email;
+    const detail = emailCard.querySelector("p");
+    if (detail && (contact.location || contact.hours)) {
+      detail.textContent = [contact.location, contact.hours].filter(Boolean).join(" • ");
+    }
+  }
+
+  // Mobile contact layout has a separate room-hours card.
+  const mobileLocationCard = Array.from(doc.querySelectorAll<HTMLElement>("article")).find((card) =>
+    Array.from(card.querySelectorAll("p")).some((node) => node.textContent?.includes("เปิดทำการ"))
+  );
+  if (mobileLocationCard) {
+    const heading = mobileLocationCard.querySelector<HTMLElement>("span.font-title");
+    const hoursNode = mobileLocationCard.querySelector<HTMLElement>("span.font-body");
+    if (contact.location && heading) heading.textContent = contact.location;
+    if (contact.hours && hoursNode) hoursNode.textContent = "เปิดทำการ " + contact.hours;
+  }
+}
+
 type Props = { desktopSrc: string; mobileSrc: string; title: string; pageKey: string };
 
 export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: Props) {
@@ -178,6 +230,9 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const stopBranding = onSnapshot(doc(db, "settings", "global"), (snapshot) => {
         applyBranding(frameDoc, snapshot.data()?.branding as Branding | undefined);
       });
+      const stopContact = pageKey === "contact" ? onSnapshot(doc(db, "settings", "global"), (snapshot) => {
+        applyContactSettings(frameDoc, snapshot.data()?.contact as ContactSettings | undefined);
+      }) : () => {};
       const overridesQuery = query(collection(db, "uiTextOverrides"), where("pageKey", "==", pageKey));
       const stopText = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>
@@ -185,7 +240,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      cleanups.push(stopBranding, stopText);
+      cleanups.push(stopBranding, stopText, stopContact);
     };
 
     const listeners = frames.map((frame) => {

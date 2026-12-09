@@ -87,7 +87,7 @@ export default function AdminNewsManager() {
         setError("");
       },
       (err) => {
-        setError(err.message || "โหลดข่าวสารไม่สำเร็จ");
+        setError(err.message || "โหลดรายการไม่สำเร็จ");
         setLoading(false);
       },
     );
@@ -171,13 +171,13 @@ export default function AdminNewsManager() {
       };
       if (editingId) {
         await updateDoc(doc(db, "news", editingId), payload);
-        setNotice("แก้ไขข่าวสารเรียบร้อยแล้ว");
+        setNotice("แก้ไขรายการเรียบร้อยแล้ว");
       } else {
         await addDoc(collection(db, "news"), {
           ...payload,
           createdAt: serverTimestamp(),
         });
-        setNotice("เพิ่มข่าวสารเรียบร้อยแล้ว");
+        setNotice("เพิ่มรายการเรียบร้อยแล้ว");
       }
       setEditorOpen(false);
       setEditingId(null);
@@ -308,7 +308,7 @@ export default function AdminNewsManager() {
               <label className={labelClass}>ปีการศึกษา
                 <select value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })} className={inputClass}>{["2569", "2568", "2567", "2566", "2565"].map((year) => <option key={year}>{year}</option>)}</select>
               </label>
-              <label className={labelClass}>วันที่จัดกิจกรรม
+              <label className={labelClass}>วันที่เกี่ยวข้อง (ถ้ามี)
                 <input type="date" value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} className={inputClass} />
               </label>
               <label className={labelClass}>กำหนดเวลาเผยแพร่ (เวลาไทย)

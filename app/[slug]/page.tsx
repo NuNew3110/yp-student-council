@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import StitchFrame from "@/components/StitchFrame";
+import PublicFeedbackForm from "@/components/PublicFeedbackForm";
 
 const stitchPages: Record<string, { title: string; folder: string }> = {
   "online-voting": { title: "ระบบโหวตออนไลน์", folder: "online-voting" },
@@ -74,11 +75,7 @@ function MissingScreen({ type }: { type: "activities" | "feedback" }) {
                 </div>
               ))}
             </div>
-            <div className="mt-8 rounded-3xl border border-[#f0eaf2] bg-[#fcf9fc] p-7 md:p-10">
-              <h2 className="text-xl font-extrabold text-[#13087d]">แบบฟอร์มรับความคิดเห็น</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#716b7c]">ขณะนี้หน้านี้อยู่ในระยะทดลอง ระบบยังไม่ส่งหรือบันทึกข้อมูลใด ๆ เพื่อป้องกันการสูญหายและคุ้มครองข้อมูลของผู้ส่ง เราจะเปิดรับความคิดเห็นเมื่อเชื่อมต่อและทดสอบระบบจัดเก็บข้อมูลเรียบร้อยแล้ว</p>
-              <button disabled className="mt-6 cursor-not-allowed rounded-full bg-[#d8cbd8] px-6 py-3 text-sm font-bold text-white">ยังไม่เปิดรับความคิดเห็น</button>
-            </div>
+            <PublicFeedbackForm />
           </>
         )}
       </section>

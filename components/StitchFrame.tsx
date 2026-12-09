@@ -363,6 +363,78 @@ function bindHomeYearSelector(doc: Document, render: () => void) {
   }
 }
 
+
+type PublicRow = { id:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; eventDate?:string; startTime?:string; endTime?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; };
+const publicPageConfig: Record<string,{collection:string;selector:string}> = {
+ "project-tracking":{collection:"projects",selector:"article.project-card"},
+ "past-activities":{collection:"news",selector:'article[data-component-id="card-past"]'},
+ gallery:{collection:"albums",selector:'article[data-component-id="card-gallery"]'},
+ policies:{collection:"policies",selector:'article[data-component-id="card-policy"]'},
+ achievements:{collection:"achievements",selector:'article[data-component-id="card-achievement"]'},
+ calendar:{collection:"events",selector:"aside article"},
+ faq:{collection:"faqs",selector:"details"},
+};
+function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[]) {
+ const config=publicPageConfig[pageKey]; if(!config)return;
+ const template=doc.querySelector<HTMLElement>(config.selector); if(!template)return;
+ const yearSelect=doc.querySelector<HTMLSelectElement>("#year-select, #past-year-select");
+ const year=yearSelect?.value;
+ const visible=rows.filter(x=>!year||!x.academicYear||x.academicYear===year)
+   .sort((a,b)=>(b.eventDate||"").localeCompare(a.eventDate||"")).slice(0, pageKey==="faq"?30:12);
+ const parent=template.parentElement; if(!parent)return;
+ parent.querySelectorAll("[data-yp-public-row]").forEach(x=>x.remove());
+ const originals=Array.from(parent.querySelectorAll<HTMLElement>(config.selector));
+ originals.forEach((node,i)=>{if(i>0)node.remove();});
+ template.style.display="none";
+ if(!visible.length){
+  let empty=parent.querySelector<HTMLElement>("[data-yp-public-empty]");
+  if(!empty){empty=doc.createElement("p");empty.dataset.ypPublicEmpty="true";empty.className="rounded-xl border border-dashed p-6 text-center text-sm";parent.appendChild(empty);}
+  empty.textContent="ยังไม่มีข้อมูลที่เผยแพร่ในขณะนี้";return;
+ }
+ parent.querySelector("[data-yp-public-empty]")?.remove();
+ visible.forEach((row,index)=>{
+  const card=template.cloneNode(true) as HTMLElement;card.dataset.ypPublicRow="true";card.style.display="";
+  const title=row.title||row.question||"";
+  const heading=card.querySelector<HTMLElement>("h2,h3,h4,summary");
+  if(heading)heading.textContent=pageKey==="faq"?title:(title||heading.textContent||"");
+  const p=card.querySelector<HTMLElement>("p");
+  if(p)p.textContent=row.summary||row.description||row.answer||row.content||[row.location,row.startTime&&row.endTime?row.startTime+"–"+row.endTime:row.startTime].filter(Boolean).join(" • ")||"";
+  const img=card.querySelector<HTMLImageElement>("img");
+  const imageUrl=row.coverImage||row.imageUrl;
+  if(img){if(imageUrl&&/^https:\/\//i.test(imageUrl))img.src=imageUrl;else if(pageKey!=="project-tracking")img.remove();}
+  const anchor=card.querySelector<HTMLAnchorElement>("a[href]");
+  const url=row.driveUrl||row.link||row.evidenceUrl;
+  if(anchor&&url&&/^https:\/\//i.test(url))anchor.href=url;
+  const date=card.querySelector<HTMLElement>(".font-mono, time");
+  if(date&&row.eventDate)date.textContent=formatThaiDate(row.eventDate);
+  const badge=card.querySelector<HTMLElement>("[data-status],.badge-status");
+  if(badge&&row.status)badge.textContent=row.status==="completed"||row.status==="done"?"เสร็จสิ้น":row.status==="in-progress"||row.status==="active"?"กำลังดำเนินการ":row.status;
+  if(pageKey==="project-tracking"){
+   const progress=Math.max(0,Math.min(100,Number(row.progress)||0));
+   const bar=card.querySelector<HTMLElement>(".h-full");if(bar)bar.style.width=progress+"%";
+   const labels=Array.from(card.querySelectorAll<HTMLElement>("span")).find(x=>/\\d+%/.test(x.textContent||""));if(labels)labels.textContent=progress+"%";
+  }
+  if(pageKey==="faq"){
+   const answer=card.querySelector<HTMLElement>("p");if(answer)answer.textContent=row.answer||row.description||"";
+   const span=card.querySelector<HTMLElement>("summary span");if(span)span.textContent=(index+1)+". "+title;
+  }
+  parent.appendChild(card);
+ });
+}
+function renderOrganization(doc:Document,rows:PublicRow[]){
+ const year=doc.querySelector<HTMLSelectElement>("#archive-year-select")?.value||"2569";
+ const current=rows.filter(x=>(x.academicYear||"2569")===year&&x.visible!==false);
+ const find=(position:string)=>current.find(x=>x.position===position);
+ const president=find("ประธานสภานักเรียน");
+ const name=doc.getElementById("pres-name"),cls=doc.getElementById("pres-class"),img=doc.getElementById("pres-img");
+ if(name)name.textContent=president?.fullName||"ยังไม่ระบุผู้ดำรงตำแหน่ง";
+ if(cls)cls.textContent=president?.className||"";
+ if(img&&president?.imageUrl&&/^https:\/\//i.test(president.imageUrl))(img as HTMLImageElement).src=president.imageUrl;
+ const ids:Record<string,string>={"รองประธานสภานักเรียน ฝ่ายบริหารวิชาการ":"vp1-name","รองประธานสภานักเรียน ฝ่ายบริหารกิจการนักเรียน":"vp2-name","รองประธานสภานักเรียน ฝ่ายบริหารงบประมาณ":"vp3-name","รองประธานสภานักเรียน ฝ่ายบริหารทั่วไป":"vp4-name"};
+ Object.entries(ids).forEach(([position,id])=>{const node=doc.getElementById(id);if(node)node.textContent=find(position)?.fullName||"ยังไม่ระบุ";});
+ const selector=doc.querySelector<HTMLSelectElement>("#archive-year-select");
+ if(selector&&!selector.dataset.ypOrgBound){selector.dataset.ypOrgBound="true";selector.addEventListener("change",()=>renderOrganization(doc,rows));}
+}
 type Props = { desktopSrc: string; mobileSrc: string; title: string; pageKey: string };
 
 export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: Props) {
@@ -397,13 +469,22 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         bindHomeYearSelector(frameDoc, render);
         render();
       }) : () => {};
+      const pageConfig = publicPageConfig[pageKey];
+      const stopPublicCollection = pageConfig ? onSnapshot(query(collection(db, pageConfig.collection), where("visible", "==", true)), (snapshot) => {
+        const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
+        renderPublicCards(frameDoc,pageKey,rows);
+      }) : () => {};
+      const stopOrganization = pageKey==="organization" ? onSnapshot(query(collection(db,"organizationMembers"),where("visible","==",true)),snapshot=>{
+        const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
+        renderOrganization(frameDoc,rows);
+      }) : () => {};
       const stopText = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>
           typeof item.originalText === "string" && typeof item.replacementText === "string"
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      cleanups.push(stopBranding, stopText, stopContact, stopHomeNews, stopHomeProjects);
+      cleanups.push(stopBranding, stopText, stopContact, stopHomeNews, stopHomeProjects, stopPublicCollection, stopOrganization);
     };
 
     const listeners = frames.map((frame) => {

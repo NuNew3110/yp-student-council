@@ -1,0 +1,25 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isActiveAdmin(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && firestore.exists(/databases/(default)/documents/adminMembers/$(uid))
+        && firestore.get(/databases/(default)/documents/adminMembers/$(uid)).data.active == true;
+    }
+
+    // Public website images can be viewed by visitors, but only an active admin
+    // can upload or replace files in their own upload folder.
+    match /public/{uid}/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isActiveAdmin(uid)
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|gif)');
+      allow delete: if isActiveAdmin(uid);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -58,3 +58,12 @@ Next.js App Router, Tailwind CSS, Firebase Authentication, Cloud Firestore, and 
 - For anonymous ballots, store eligibility/participation separately from the selected option; use a trusted server-side transaction to update aggregate counts.
 - Review privacy, access control, backups, and provider quotas before production use.
 - Do not collect unnecessary personal data from students.
+## Import original Stitch screens
+
+The original ZIP is intentionally not flattened into a redesigned template. Keep the ZIP `stitch_y.p._student_council_platform.zip` at the repository root, then run:
+
+```bash
+node scripts/import-stitch.mjs
+```
+
+This imports all 38 Desktop/Mobile HTML screens, preserves untouched originals under `design-source/stitch/`, and creates navigation-adjusted preview copies under `public/stitch/`. This is a source-preservation step; it does not activate backend features or replace the later React/Firebase implementation.

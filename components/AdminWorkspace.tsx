@@ -20,7 +20,7 @@ type Section = "dashboard" | "news" | "projects" | "voting" | "organization" | "
 
 const sections: { id: Section; label: string; short: string; description: string }[] = [
   { id: "dashboard", label: "ภาพรวมระบบ", short: "ภาพรวม", description: "ติดตามสถานะข้อมูลและงานที่ต้องดำเนินการจากฐานข้อมูลจริง" },
-  { id: "news", label: "ข่าวสารและกิจกรรม", short: "ข่าวสาร", description: "สร้าง แก้ไข และกำหนดเวลาเผยแพร่ข่าวสารและกิจกรรม" },
+  { id: "news", label: "ประกาศและกิจกรรม", short: "ประกาศ/กิจกรรม", description: "สร้าง แก้ไข และกำหนดเวลาเผยแพร่ประกาศและกิจกรรม" },
   { id: "projects", label: "โครงการและความคืบหน้า", short: "โครงการ", description: "จัดการโครงการ ผู้รับผิดชอบ งบประมาณ และความคืบหน้า" },
   { id: "voting", label: "จัดการระบบโหวต", short: "โหวต", description: "สร้างหัวข้อ กำหนดตัวเลือก และควบคุมช่วงเวลาโหวต" },
   { id: "organization", label: "โครงสร้างและสมาชิก", short: "สมาชิก", description: "จัดการทำเนียบกรรมการแยกตามตำแหน่ง ฝ่าย และปีการศึกษา" },

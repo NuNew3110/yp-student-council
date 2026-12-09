@@ -138,8 +138,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       if (!frameDoc) return;
       const overridesQuery = query(
         collection(db, "uiTextOverrides"),
-        where("pageKey", "==", pageKey),
-        where("visible", "==", true)
+        where("pageKey", "==", pageKey)
       );
       const unsubscribe = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>

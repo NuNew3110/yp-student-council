@@ -362,6 +362,7 @@ function createAnnouncementSlider(doc: Document, items: HomeNews[], heightClass:
     const view = doc.defaultView;
     if (view) {
       let timer = view.setInterval(() => show(activeIndex + 1), 5000);
+      (slider as HTMLElement & { __ypTimer?: number }).__ypTimer = timer;
       const pause = () => { view.clearInterval(timer); };
       const resume = () => { view.clearInterval(timer); timer = view.setInterval(() => show(activeIndex + 1), 5000); };
       slider.addEventListener("mouseenter", pause);
@@ -388,6 +389,8 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
 
   const desktopSlides = doc.querySelector<HTMLElement>("#hero-slides");
   if (desktopSlides) {
+    const previous = desktopSlides.querySelector<HTMLElement>("[data-yp-announcement-slider]") as (HTMLElement & { __ypTimer?: number }) | null;
+    if (previous?.__ypTimer && doc.defaultView) doc.defaultView.clearInterval(previous.__ypTimer);
     desktopSlides.className = "relative w-full min-h-[480px]";
     desktopSlides.replaceChildren(createAnnouncementSlider(doc, announcements, "h-[480px]"));
     const heroSection = desktopSlides.closest("section");
@@ -397,6 +400,8 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
   const mobileHero = doc.querySelector<HTMLElement>("main#top > section");
   const mobileCard = mobileHero?.querySelector<HTMLElement>("div.rounded-xl");
   if (mobileCard) {
+    const previous = mobileCard.querySelector<HTMLElement>("[data-yp-announcement-slider]") as (HTMLElement & { __ypTimer?: number }) | null;
+    if (previous?.__ypTimer && doc.defaultView) doc.defaultView.clearInterval(previous.__ypTimer);
     mobileCard.replaceChildren(createAnnouncementSlider(doc, announcements, "aspect-[16/9]"));
   }
 }

@@ -5,7 +5,7 @@ import { collection, doc, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
 const routeByAnchor: Record<string, string> = {
-  activities: "/activities", all: "/activities", projects: "/project-tracking",
+  activities: "/activities", all: "/activities", announcements: "/announcements", news: "/announcements", projects: "/project-tracking",
   voting: "/online-voting", organization: "/organization", contact: "/contact",
   calendar: "/calendar", "past-activities": "/past-activities", gallery: "/gallery",
   policies: "/policies", achievements: "/achievements", faq: "/faq",
@@ -245,7 +245,7 @@ function formatThaiDate(value?: string) {
 function renderHomeNews(doc: Document, items: HomeNews[]) {
   const yearSelect = doc.querySelector<HTMLSelectElement>("#year-select");
   const selectedYear = yearSelect?.value || "2569";
-  const visible = items.filter((item) => (item.academicYear || "2569") === selectedYear)
+  const visible = items.filter((item) => item.type === "กิจกรรม" && (item.academicYear || "2569") === selectedYear)
     .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || "")).slice(0, 2);
 
   const section = doc.querySelector<HTMLElement>("section#activities");
@@ -267,7 +267,7 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
       empty.className = "rounded-xl border border-dashed border-light-outline-variant p-6 text-center text-sm text-light-on-surface-variant";
       grid.appendChild(empty);
     }
-    empty.textContent = "ยังไม่มีข่าวสารหรือกิจกรรมที่เผยแพร่ในปีการศึกษานี้";
+    empty.textContent = "ยังไม่มีกิจกรรมที่เผยแพร่ในปีการศึกษานี้";
     return;
   }
   grid.querySelector("[data-yp-news-empty]")?.remove();
@@ -279,15 +279,15 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
     if (image) {
       if (item.coverImage && /^https:\/\//i.test(item.coverImage)) image.src = item.coverImage;
       else image.remove();
-      if (image.isConnected) image.alt = item.title || "ภาพข่าวสารและกิจกรรม";
+      if (image.isConnected) image.alt = item.title || "ภาพกิจกรรม";
     }
     const spans = Array.from(card.querySelectorAll<HTMLElement>("span"));
     const badge = spans.find((node) => /เปิดรับ|ดำเนิน|กิจกรรม|ประกาศ|ข่าว/.test(node.textContent || ""));
-    if (badge) badge.textContent = item.type || "ข่าวสาร";
+    if (badge) badge.textContent = "กิจกรรม";
     const dateNode = spans.find((node) => /\d{1,2}\s*(ธ\.ค\.|ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.)/.test(node.textContent || ""));
     if (dateNode) dateNode.textContent = formatThaiDate(item.eventDate);
     const heading = card.querySelector<HTMLElement>("h3");
-    if (heading) heading.textContent = item.title || "ข่าวสารและกิจกรรม";
+    if (heading) heading.textContent = item.title || "กิจกรรม";
     const paragraphs = Array.from(card.querySelectorAll<HTMLElement>("p"));
     if (paragraphs[0]) paragraphs[0].textContent = item.summary || item.content || "";
     const button = card.querySelector<HTMLAnchorElement>("a[href],button");
@@ -487,35 +487,37 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const frameDoc = frame.contentDocument;
       if (!frameDoc) return;
       connectNavigation(frame);
-      const stopBranding = onSnapshot(doc(db, "settings", "global"), (snapshot) => {
+      const firestore = db;
+      if (!firestore) return;
+      const stopBranding = onSnapshot(doc(firestore, "settings", "global"), (snapshot) => {
         applyBranding(frameDoc, snapshot.data()?.branding as Branding | undefined);
       });
-      const stopContact = pageKey === "contact" ? onSnapshot(doc(db, "settings", "global"), (snapshot) => {
+      const stopContact = pageKey === "contact" ? onSnapshot(doc(firestore, "settings", "global"), (snapshot) => {
         applyContactSettings(frameDoc, snapshot.data()?.contact as ContactSettings | undefined);
       }) : () => {};
-      const overridesQuery = query(collection(db, "uiTextOverrides"), where("pageKey", "==", pageKey));
-      const stopHomeNews = pageKey === "home" ? onSnapshot(query(collection(db, "news"), where("visible", "==", true)), (snapshot) => {
+      const overridesQuery = query(collection(firestore, "uiTextOverrides"), where("pageKey", "==", pageKey));
+      const stopHomeNews = pageKey === "home" ? onSnapshot(query(collection(firestore, "news"), where("visible", "==", true)), (snapshot) => {
         const items = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as HomeNews));
         const render = () => renderHomeNews(frameDoc, items);
         bindHomeYearSelector(frameDoc, render);
         render();
       }) : () => {};
-      const stopHomeProjects = pageKey === "home" ? onSnapshot(query(collection(db, "projects"), where("visible", "==", true)), (snapshot) => {
+      const stopHomeProjects = pageKey === "home" ? onSnapshot(query(collection(firestore, "projects"), where("visible", "==", true)), (snapshot) => {
         const items = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as HomeProject));
         const render = () => renderHomeProjects(frameDoc, items);
         bindHomeYearSelector(frameDoc, render);
         render();
       }) : () => {};
       const pageConfig = publicPageConfig[pageKey];
-      const stopPublicCollection = pageConfig ? onSnapshot(query(collection(db, pageConfig.collection), where("visible", "==", true)), (snapshot) => {
+      const stopPublicCollection = pageConfig ? onSnapshot(query(collection(firestore, pageConfig.collection), where("visible", "==", true)), (snapshot) => {
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
         renderPublicCards(frameDoc,pageKey,rows);
       }) : () => {};
-      const stopOrganization = pageKey==="organization" ? onSnapshot(query(collection(db,"organizationMembers"),where("visible","==",true)),snapshot=>{
+      const stopOrganization = pageKey==="organization" ? onSnapshot(query(collection(firestore,"organizationMembers"),where("visible","==",true)),snapshot=>{
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
         renderOrganization(frameDoc,rows);
       }) : () => {};
-      const stopPoll = pageKey==="online-voting" ? onSnapshot(query(collection(db,"polls"),where("status","==","open")),snapshot=>{
+      const stopPoll = pageKey==="online-voting" ? onSnapshot(query(collection(firestore,"polls"),where("status","==","open")),snapshot=>{
         const poll=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow))[0];
         renderActivePoll(frameDoc,poll);
       }) : () => {};

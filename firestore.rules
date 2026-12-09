@@ -32,6 +32,11 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /uiTextOverrides/{overrideId} {
+      allow read: if isAdmin() || resource.data.get("visible", false) == true;
+      allow create, update, delete: if isAdmin();
+    }
+
     match /pageContents/{contentId} {
       allow read: if isAdmin() || isPublished();
       allow create, update, delete: if isAdmin();

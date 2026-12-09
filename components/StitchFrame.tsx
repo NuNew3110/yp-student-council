@@ -233,7 +233,7 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
 }
 
 
-type HomeNews = { id: string; title?: string; type?: string; summary?: string; content?: string; coverImage?: string; eventDate?: string; link?: string; academicYear?: string; status?: string; visible?: boolean };
+type HomeNews = { id: string; title?: string; type?: string; featured?: boolean; summary?: string; content?: string; coverImage?: string; eventDate?: string; link?: string; academicYear?: string; status?: string; visible?: boolean };
 type HomeProject = { id: string; title?: string; description?: string; owner?: string; department?: string; progress?: number; status?: string; academicYear?: string; visible?: boolean };
 
 function formatThaiDate(value?: string) {
@@ -302,6 +302,80 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
     }
     grid.appendChild(card);
   });
+}
+
+
+function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
+  const yearSelect = doc.querySelector<HTMLSelectElement>("#year-select");
+  const selectedYear = yearSelect?.value || "2569";
+  const announcements = items
+    .filter((item) => item.type !== "กิจกรรม" && (item.academicYear || "2569") === selectedYear)
+    .sort((a, b) => {
+      if (Boolean(a.featured) !== Boolean(b.featured)) return a.featured ? -1 : 1;
+      return (b.eventDate || "").localeCompare(a.eventDate || "");
+    });
+  const item = announcements[0];
+  if (!item) return;
+
+  const desktopSlides = doc.querySelector<HTMLElement>("#hero-slides");
+  const desktopSlide = desktopSlides?.querySelector<HTMLElement>(".hero-slide");
+  const mobileHero = doc.querySelector<HTMLElement>("main#top > section");
+  const mobileCard = mobileHero?.querySelector<HTMLElement>("div.rounded-xl");
+  const targets = [
+    desktopSlide ? {
+      root: desktopSlide,
+      title: desktopSlide.querySelector<HTMLElement>("h1, h2"),
+      summary: desktopSlide.querySelector<HTMLElement>("p"),
+      image: desktopSlide.querySelector<HTMLImageElement>("img"),
+      badge: desktopSlide.querySelector<HTMLElement>("span"),
+      buttons: Array.from(desktopSlide.querySelectorAll<HTMLElement>("button, a"))
+    } : null,
+    mobileCard ? {
+      root: mobileCard,
+      title: mobileCard.querySelector<HTMLElement>("h1, h2"),
+      summary: mobileCard.querySelector<HTMLElement>("p"),
+      image: mobileCard.querySelector<HTMLImageElement>("img"),
+      badge: mobileCard.querySelector<HTMLElement>("span"),
+      buttons: Array.from(mobileCard.querySelectorAll<HTMLElement>("button, a"))
+    } : null
+  ].filter(Boolean) as Array<{root:HTMLElement;title:HTMLElement|null;summary:HTMLElement|null;image:HTMLImageElement|null;badge:HTMLElement|null;buttons:HTMLElement[]}>;
+
+  targets.forEach(({root,title,summary,image,badge,buttons}) => {
+    root.dataset.ypHeroAnnouncement = item.id;
+    if (title) title.textContent = item.title || "ประกาศจากสภานักเรียน";
+    if (summary) summary.textContent = item.summary || item.content || "ติดตามรายละเอียดประกาศจากสภานักเรียน";
+    if (badge) badge.textContent = "ประกาศเด่น" + (item.eventDate ? " • " + formatThaiDate(item.eventDate) : "");
+    if (image) {
+      if (item.coverImage && /^https:\/\//i.test(item.coverImage)) {
+        image.src = item.coverImage;
+        image.alt = item.title || "ภาพประกอบประกาศ";
+        image.style.display = "";
+      } else {
+        image.style.display = "none";
+      }
+    }
+    const firstButton = buttons[0];
+    if (firstButton) {
+      const link = doc.createElement("a");
+      link.className = firstButton.className;
+      link.textContent = "อ่านประกาศ";
+      link.href = item.link && /^https:\/\//i.test(item.link) ? item.link : "/announcements";
+      if (item.link && /^https:\/\//i.test(item.link)) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      firstButton.replaceWith(link);
+    }
+    buttons.slice(1).forEach((button) => button.remove());
+  });
+
+  if (desktopSlides) {
+    desktopSlides.querySelectorAll<HTMLElement>(".hero-slide").forEach((slide,index) => {
+      if (index > 0) slide.style.display = "none";
+    });
+    const heroSection = desktopSlides.closest("section");
+    heroSection?.querySelectorAll<HTMLElement>('button[onclick*="showSlide"],button[onclick*="prevSlide"],button[onclick*="nextSlide"]').forEach((button) => button.style.display = "none");
+  }
 }
 
 function renderHomeProjects(doc: Document, items: HomeProject[]) {
@@ -498,7 +572,10 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const overridesQuery = query(collection(firestore, "uiTextOverrides"), where("pageKey", "==", pageKey));
       const stopHomeNews = pageKey === "home" ? onSnapshot(query(collection(firestore, "news"), where("visible", "==", true)), (snapshot) => {
         const items = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as HomeNews));
-        const render = () => renderHomeNews(frameDoc, items);
+        const render = () => {
+          renderHomeAnnouncement(frameDoc, items);
+          renderHomeNews(frameDoc, items);
+        };
         bindHomeYearSelector(frameDoc, render);
         render();
       }) : () => {};

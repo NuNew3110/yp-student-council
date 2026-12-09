@@ -412,7 +412,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[]) {
   if(pageKey==="project-tracking"){
    const progress=Math.max(0,Math.min(100,Number(row.progress)||0));
    const bar=card.querySelector<HTMLElement>(".h-full");if(bar)bar.style.width=progress+"%";
-   const labels=Array.from(card.querySelectorAll<HTMLElement>("span")).find(x=>/\\d+%/.test(x.textContent||""));if(labels)labels.textContent=progress+"%";
+   const labels=Array.from(card.querySelectorAll<HTMLElement>("span")).find(x=>/\d+%/.test(x.textContent||""));if(labels)labels.textContent=progress+"%";
   }
   if(pageKey==="faq"){
    const answer=card.querySelector<HTMLElement>("p");if(answer)answer.textContent=row.answer||row.description||"";

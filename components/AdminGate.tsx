@@ -91,7 +91,7 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
           <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{message}</p>
         )}
 
-        {isFirebaseConfigured && state !== "loading" && state !== "checking" && state !== "allowed" && (
+        {isFirebaseConfigured && (state === "signed-out" || state === "denied" || state === "error") && (
           <button onClick={handleSignIn} className="mt-6 flex min-h-12 w-full items-center justify-center rounded-xl bg-[#94007D] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#7b0068]">
             เข้าสู่ระบบด้วย Google
           </button>

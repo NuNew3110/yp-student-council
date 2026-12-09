@@ -305,76 +305,99 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
 }
 
 
+function createAnnouncementSlider(doc: Document, items: HomeNews[], heightClass: string) {
+  const slider = doc.createElement("div");
+  slider.dataset.ypAnnouncementSlider = "true";
+  slider.className = \`relative w-full \${heightClass} overflow-hidden bg-[#211C8A]\`;
+  const image = doc.createElement("img");
+  image.className = "absolute inset-0 h-full w-full object-cover transition-opacity duration-500";
+  image.alt = "";
+  image.loading = "eager";
+  slider.appendChild(image);
+
+  let activeIndex = 0;
+  const dots: HTMLButtonElement[] = [];
+  const show = (nextIndex: number) => {
+    activeIndex = (nextIndex + items.length) % items.length;
+    const current = items[activeIndex];
+    image.style.opacity = "0.35";
+    image.src = current.coverImage || "";
+    image.alt = current.title || "ภาพประกาศจากสภานักเรียน";
+    image.onload = () => { image.style.opacity = "1"; };
+    dots.forEach((dot, index) => {
+      dot.style.width = index === activeIndex ? "26px" : "8px";
+      dot.style.backgroundColor = index === activeIndex ? "#ffffff" : "rgba(255,255,255,.55)";
+      dot.setAttribute("aria-current", index === activeIndex ? "true" : "false");
+    });
+  };
+
+  if (items.length > 1) {
+    const makeArrow = (direction: "previous" | "next") => {
+      const button = doc.createElement("button");
+      button.type = "button";
+      button.className = \`absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-black/30 text-2xl leading-none text-white shadow-sm backdrop-blur-sm transition hover:bg-black/55 focus:outline-none focus:ring-2 focus:ring-white \${direction === "previous" ? "left-3" : "right-3"}\`;
+      button.setAttribute("aria-label", direction === "previous" ? "ประกาศก่อนหน้า" : "ประกาศถัดไป");
+      button.textContent = direction === "previous" ? "‹" : "›";
+      button.addEventListener("click", () => show(activeIndex + (direction === "previous" ? -1 : 1)));
+      slider.appendChild(button);
+    };
+    makeArrow("previous");
+    makeArrow("next");
+
+    const dotsWrap = doc.createElement("div");
+    dotsWrap.className = "absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/25 px-3 py-2 backdrop-blur-sm";
+    items.forEach((item, index) => {
+      const dot = doc.createElement("button");
+      dot.type = "button";
+      dot.className = "h-2 rounded-full transition-all";
+      dot.style.width = "8px";
+      dot.style.backgroundColor = "rgba(255,255,255,.55)";
+      dot.setAttribute("aria-label", \`ดูประกาศภาพที่ \${index + 1}\`);
+      dot.addEventListener("click", () => show(index));
+      dots.push(dot);
+      dotsWrap.appendChild(dot);
+    });
+    slider.appendChild(dotsWrap);
+
+    const view = doc.defaultView;
+    if (view) {
+      let timer = view.setInterval(() => show(activeIndex + 1), 5000);
+      const pause = () => { view.clearInterval(timer); };
+      const resume = () => { view.clearInterval(timer); timer = view.setInterval(() => show(activeIndex + 1), 5000); };
+      slider.addEventListener("mouseenter", pause);
+      slider.addEventListener("mouseleave", resume);
+      slider.addEventListener("focusin", pause);
+      slider.addEventListener("focusout", resume);
+    }
+  }
+  show(0);
+  return slider;
+}
+
 function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
   const yearSelect = doc.querySelector<HTMLSelectElement>("#year-select");
   const selectedYear = yearSelect?.value || "2569";
   const announcements = items
-    .filter((item) => item.type !== "กิจกรรม" && (item.academicYear || "2569") === selectedYear)
-    .sort((a, b) => {
-      if (Boolean(a.featured) !== Boolean(b.featured)) return a.featured ? -1 : 1;
-      return (b.eventDate || "").localeCompare(a.eventDate || "");
-    });
-  const item = announcements[0];
-  if (!item) return;
+    .filter((item) => item.type !== "กิจกรรม"
+      && item.featured === true
+      && (item.academicYear || "2569") === selectedYear
+      && typeof item.coverImage === "string"
+      && /^https:\/\//i.test(item.coverImage))
+    .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || ""));
+  if (announcements.length === 0) return;
 
   const desktopSlides = doc.querySelector<HTMLElement>("#hero-slides");
-  const desktopSlide = desktopSlides?.querySelector<HTMLElement>(".hero-slide");
+  if (desktopSlides) {
+    desktopSlides.className = "relative w-full min-h-[480px]";
+    desktopSlides.replaceChildren(createAnnouncementSlider(doc, announcements, "h-[480px]"));
+    const heroSection = desktopSlides.closest("section");
+    heroSection?.querySelectorAll<HTMLElement>(".slide-dot, button[onclick*='prevSlide'], button[onclick*='nextSlide'], button[onclick*='showSlide']").forEach((button) => button.remove());
+  }
+
   const mobileHero = doc.querySelector<HTMLElement>("main#top > section");
   const mobileCard = mobileHero?.querySelector<HTMLElement>("div.rounded-xl");
-  const targets = [
-    desktopSlide ? {
-      root: desktopSlide,
-      title: desktopSlide.querySelector<HTMLElement>("h1, h2"),
-      summary: desktopSlide.querySelector<HTMLElement>("p"),
-      image: desktopSlide.querySelector<HTMLImageElement>("img"),
-      badge: desktopSlide.querySelector<HTMLElement>("span.inline-flex"),
-      buttons: Array.from(desktopSlide.querySelectorAll<HTMLElement>("button, a"))
-    } : null,
-    mobileCard ? {
-      root: mobileCard,
-      title: mobileCard.querySelector<HTMLElement>("h1, h2"),
-      summary: mobileCard.querySelector<HTMLElement>("p"),
-      image: mobileCard.querySelector<HTMLImageElement>("img"),
-      badge: mobileCard.querySelector<HTMLElement>("span.inline-flex"),
-      buttons: Array.from(mobileCard.querySelectorAll<HTMLElement>("button, a"))
-    } : null
-  ].filter(Boolean) as Array<{root:HTMLElement;title:HTMLElement|null;summary:HTMLElement|null;image:HTMLImageElement|null;badge:HTMLElement|null;buttons:HTMLElement[]}>;
-
-  targets.forEach(({root,title,summary,image,badge,buttons}) => {
-    root.dataset.ypHeroAnnouncement = item.id;
-    if (title) title.textContent = item.title || "ประกาศจากสภานักเรียน";
-    if (summary) summary.textContent = item.summary || item.content || "ติดตามรายละเอียดประกาศจากสภานักเรียน";
-    if (badge) badge.textContent = "ประกาศเด่น" + (item.eventDate ? " • " + formatThaiDate(item.eventDate) : "");
-    if (image) {
-      if (item.coverImage && /^https:\/\//i.test(item.coverImage)) {
-        image.src = item.coverImage;
-        image.alt = item.title || "ภาพประกอบประกาศ";
-        image.style.display = "";
-      } else {
-        image.style.display = "none";
-      }
-    }
-    const firstButton = buttons[0];
-    if (firstButton) {
-      const link = doc.createElement("a");
-      link.className = firstButton.className;
-      link.textContent = "อ่านประกาศ";
-      link.href = item.link && /^https:\/\//i.test(item.link) ? item.link : "/announcements";
-      if (item.link && /^https:\/\//i.test(item.link)) {
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-      }
-      firstButton.replaceWith(link);
-    }
-    buttons.slice(1).forEach((button) => button.remove());
-  });
-
-  if (desktopSlides) {
-    desktopSlides.querySelectorAll<HTMLElement>(".hero-slide").forEach((slide,index) => {
-      if (index > 0) slide.style.display = "none";
-    });
-    const heroSection = desktopSlides.closest("section");
-    heroSection?.querySelectorAll<HTMLElement>('button[onclick*="showSlide"],button[onclick*="prevSlide"],button[onclick*="nextSlide"]').forEach((button) => button.style.display = "none");
+  if (mobileCard) {
+    mobileCard.replaceChildren(createAnnouncementSlider(doc, announcements, "aspect-[16/9]"));
   }
 }
 

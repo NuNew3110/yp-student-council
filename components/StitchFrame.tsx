@@ -202,7 +202,7 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
 
   // Mobile contact layout has a separate room-hours card.
   const mobileLocationCard = Array.from(doc.querySelectorAll<HTMLElement>("article")).find((card) =>
-    Array.from(card.querySelectorAll("p")).some((node) => node.textContent?.includes("เปิดทำการ"))
+    Array.from(card.querySelectorAll("p, span")).some((node) => node.textContent?.includes("เปิดทำการ"))
   );
   if (mobileLocationCard) {
     const heading = mobileLocationCard.querySelector<HTMLElement>("span.font-title");

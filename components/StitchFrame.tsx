@@ -326,7 +326,7 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
       link.href = safeLink;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = "ดูรายละเอียดกิจกรรม";
+      link.textContent = "เปิดลิงก์";
       if (button && button !== link) {
         link.className = button.className;
         button.replaceWith(link);

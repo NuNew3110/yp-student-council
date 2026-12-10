@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { addDoc, collection, deleteDoc, doc, onSnapshot, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import AdminLivePreview from "@/components/AdminLivePreview";
-import ImageUploadField from "@/components/ImageUploadField";\nimport { useAcademicYears } from "@/lib/useAcademicYears";
+import ImageUploadField from "@/components/ImageUploadField";
+import { useAcademicYears } from "@/lib/useAcademicYears";
 
 type Project = {
   id: string; title: string; description?: string; owner?: string; department?: string;
@@ -17,10 +18,12 @@ const inputClass="min-h-11 w-full rounded-xl border border-[#e7dce8] bg-white px
 const labelClass="grid gap-1.5 text-sm font-medium text-[#34283a]";
 
 export default function AdminProjectsManager(){
- const academicYears=useAcademicYears();\n const [items,setItems]=useState<Project[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const academicYears=useAcademicYears();
+ const [items,setItems]=useState<Project[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [filter,setFilter]=useState("ทั้งหมด"),[query,setQuery]=useState(""),[year,setYear]=useState("2569");
  const [open,setOpen]=useState(false),[saving,setSaving]=useState(false),[editing,setEditing]=useState<string|null>(null);
- const [form,setForm]=useState(blank);\n useEffect(()=>{if(academicYears.length&&year==="2569")setYear(academicYears[0]);},[academicYears,year]);
+ const [form,setForm]=useState(blank);
+ useEffect(()=>{if(academicYears.length&&year==="2569")setYear(academicYears[0]);},[academicYears,year]);
  useEffect(()=>{if(!db){setError("ยังไม่ได้เชื่อมต่อ Firebase");setLoading(false);return;}
   return onSnapshot(collection(db,"projects"),snap=>{setItems(snap.docs.map(d=>({id:d.id,...d.data()} as Project)));setLoading(false);setError("");},e=>{setError(e.message);setLoading(false);});
  },[]);

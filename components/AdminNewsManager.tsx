@@ -11,7 +11,8 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import ImageUploadField from "@/components/ImageUploadField";\nimport { useAcademicYears } from "@/lib/useAcademicYears";
+import ImageUploadField from "@/components/ImageUploadField";
+import { useAcademicYears } from "@/lib/useAcademicYears";
 
 type NewsItem = {
   id: string;
@@ -52,7 +53,8 @@ const statusLabels = {
 };
 
 export default function AdminNewsManager() {
-  const academicYears = useAcademicYears();\n  const [items, setItems] = useState<NewsItem[]>([]);
+  const academicYears = useAcademicYears();
+  const [items, setItems] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -63,7 +65,8 @@ export default function AdminNewsManager() {
   const [yearFilter, setYearFilter] = useState("2569");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
-  const [editorOpen, setEditorOpen] = useState(false);\n  useEffect(() => { if (academicYears.length && yearFilter === "2569") setYearFilter(academicYears[0]); }, [academicYears, yearFilter]);
+  const [editorOpen, setEditorOpen] = useState(false);
+  useEffect(() => { if (academicYears.length && yearFilter === "2569") setYearFilter(academicYears[0]); }, [academicYears, yearFilter]);
 
   useEffect(() => {
     if (!db) {
@@ -240,7 +243,7 @@ export default function AdminNewsManager() {
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหาชื่อประกาศหรือกิจกรรม..." className={inputClass} />
           <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className={inputClass}><option>ทั้งหมด</option><option>ประกาศ</option><option>กิจกรรม</option></select>
           <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)} className={inputClass}>
-            {["2569", "2568", "2567", "2566", "2565"].map((year) => <option key={year} value={year}>ปีการศึกษา {year}</option>)}
+            {academicYears.map((year) => <option key={year} value={year}>ปีการศึกษา {year}</option>)}
           </select>
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={inputClass}>
             {["ทั้งหมด", "ฉบับร่าง", "เผยแพร่แล้ว", "ตั้งเวลาเผยแพร่"].map((status) => <option key={status}>{status}</option>)}

@@ -603,7 +603,7 @@ type HomeNews = { id: string; title?: string; type?: string; featured?: boolean;
 type HomeProject = { id: string; title?: string; description?: string; owner?: string; department?: string; progress?: number; status?: string; academicYear?: string; visible?: boolean };
 
 function normalizeStoredDate(value: string): string {
-  const match = value.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) return value;
   const year = Number(match[1]);
   // Some admin/browser date inputs may persist a Buddhist Era year.

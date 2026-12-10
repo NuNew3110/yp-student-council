@@ -91,9 +91,80 @@ function applyCouncilIdentity(doc: Document) {
   });
 }
 
-function connectNavigation(frame: HTMLIFrameElement) {
+function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: boolean) {
   const doc = frame.contentDocument;
   if (!doc) return;
+
+  const activeAnchorByPage: Record<string, string> = {
+    home: "top", activities: "activities", announcements: "activities",
+    "project-tracking": "projects", projects: "projects",
+    "online-voting": "voting", voting: "voting", organization: "categories",
+    contact: "contact", feedback: "categories", calendar: "activities",
+    "past-activities": "activities", gallery: "categories", policies: "categories",
+    achievements: "categories", faq: "categories"
+  };
+
+  const setActiveNavigation = () => {
+    const active = activeAnchorByPage[pageKey] || "categories";
+    doc.querySelectorAll<HTMLAnchorElement>('header nav a[href^="#"], nav#mobile-menu a[href^="#"]').forEach((anchor) => {
+      const selected = anchor.getAttribute("href") === "#" + active;
+      anchor.removeAttribute("aria-current");
+      if (selected) anchor.setAttribute("aria-current", "page");
+      if (isMobile) {
+        anchor.classList.remove("bg-light-surface-variant", "text-light-primary", "bg-light-surface", "text-light-on-surface");
+        anchor.classList.add(selected ? "bg-light-surface-variant" : "bg-light-surface");
+        anchor.classList.add(selected ? "text-light-primary" : "text-light-on-surface");
+      } else {
+        anchor.classList.remove("text-light-primary", "text-light-on-surface-variant");
+        anchor.classList.add(selected ? "text-light-primary" : "text-light-on-surface-variant");
+      }
+    });
+  };
+
+  const installHomepageHeader = async () => {
+    if (pageKey === "home" || doc.documentElement.dataset.ypHomepageHeader === "true") return;
+    doc.documentElement.dataset.ypHomepageHeader = "loading";
+    try {
+      const response = await fetch(isMobile ? "/stitch/home/mobile.html" : "/stitch/home/desktop.html", { cache: "no-cache" });
+      if (!response.ok) throw new Error("Unable to load the homepage header template");
+      const html = await response.text();
+      const templateDoc = new DOMParser().parseFromString(html, "text/html");
+      const sourceHeader = templateDoc.querySelector("header");
+      if (!sourceHeader) throw new Error("Homepage header template is missing");
+      const currentHeader = doc.querySelector("header");
+      const header = doc.importNode(sourceHeader, true);
+      if (currentHeader) currentHeader.replaceWith(header);
+      else doc.body.insertBefore(header, doc.body.firstChild);
+
+      if (isMobile) {
+        doc.querySelector("nav#mobile-menu")?.remove();
+        const sourceMenu = templateDoc.querySelector("nav#mobile-menu");
+        if (sourceMenu) {
+          const menu = doc.importNode(sourceMenu, true);
+          header.insertAdjacentElement("afterend", menu);
+          const toggle = header.querySelector<HTMLButtonElement>('button[onclick*="toggleMobileMenu"]');
+          toggle?.removeAttribute("onclick");
+          toggle?.addEventListener("click", () => {
+            menu.classList.toggle("hidden");
+            menu.classList.toggle("flex");
+            toggle.setAttribute("aria-expanded", String(!menu.classList.contains("hidden")));
+          });
+          toggle?.setAttribute("aria-expanded", "false");
+        }
+        const lineLink = header.querySelector<HTMLAnchorElement>('a[href="#line-oa"]');
+        if (lineLink) lineLink.href = "#contact";
+      }
+      doc.documentElement.dataset.ypHomepageHeader = "true";
+      applyCouncilIdentity(doc);
+      connectHomeNavigation(doc);
+      setActiveNavigation();
+      bindLinks();
+    } catch (error) {
+      doc.documentElement.dataset.ypHomepageHeader = "error";
+      console.error("Could not apply the shared homepage header:", error);
+    }
+  };
+
   const bindLinks = () => {
     doc.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((anchor) => {
       if (anchor.dataset.ypNavigationBound === "true") return;
@@ -113,8 +184,16 @@ function connectNavigation(frame: HTMLIFrameElement) {
       });
     });
   };
-  const connectAll = () => { applyCouncilIdentity(doc); connectHomeNavigation(doc); bindLinks(); addHomeButton(doc); };
+
+  const connectAll = () => {
+    applyCouncilIdentity(doc);
+    connectHomeNavigation(doc);
+    setActiveNavigation();
+    bindLinks();
+    addHomeButton(doc);
+  };
   connectAll();
+  void installHomepageHeader();
   if (doc.body && !doc.body.dataset.ypObserverBound) {
     doc.body.dataset.ypObserverBound = "true";
     const observer = new MutationObserver(connectAll);
@@ -770,7 +849,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
     const attach = (frame: HTMLIFrameElement) => {
       const frameDoc = frame.contentDocument;
       if (!frameDoc) return;
-      connectNavigation(frame);
+      connectNavigation(frame, pageKey, frame === mobileRef.current);
       const firestore = db;
       if (!firestore) return;
       const stopBranding = onSnapshot(doc(firestore, "settings", "global"), (snapshot) => {

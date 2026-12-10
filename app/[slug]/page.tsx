@@ -31,16 +31,16 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
   return (
     <main className="min-h-screen bg-white text-[#211c35]">
       <header className="sticky top-0 z-40 border-b border-[#e6dce4] bg-white">
-        <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-3 px-5 lg:h-16 lg:gap-4 lg:px-6">
-          <Link href="/" aria-label="กลับสู่หน้าหลัก SCYP STUDENT COUNCIL" className="flex min-w-0 items-center gap-2">
-            <img src={logo} alt="ตราสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์" className="h-8 w-8 shrink-0 object-contain lg:h-10 lg:w-10" />
+        <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-2 px-5 lg:h-16 lg:gap-4 lg:px-6">
+          <Link href="/" aria-label="กลับสู่หน้าหลัก SCYP STUDENT COUNCIL" className="flex min-w-0 items-center gap-2 rounded-md">
+            <img src={logo} alt="ตราสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์" className="h-8 w-8 shrink-0 rounded-sm object-contain lg:h-10 lg:w-10" />
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-extrabold leading-tight text-[#211c8a] lg:text-base"><span className="lg:hidden">Y.P. Council</span><span className="hidden lg:inline">SCYP STUDENT COUNCIL</span></span>
+              <span className="truncate text-sm font-semibold leading-tight text-[#211c8a] lg:text-base"> <span className="lg:hidden">Y.P. Council</span><span className="hidden lg:inline">SCYP STUDENT COUNCIL</span></span>
               <span className="hidden text-xs text-[#716b7c] lg:block">สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
               <span className="text-[10px] font-semibold leading-tight text-[#94007d] lg:hidden">สภานักเรียน ปีการศึกษา 2569</span>
             </span>
           </Link>
-          <nav aria-label="เมนูหลัก" className="hidden items-center gap-6 lg:flex">
+          <nav aria-label="เมนูหลัก" className="hidden items-center gap-8 lg:flex">
             <Link href="/" className="text-sm font-semibold text-[#716b7c] transition hover:text-[#94007d]">หน้าหลัก</Link>
             <Link href="/activities" aria-current="page" className="text-sm font-bold text-[#94007d]">กิจกรรม</Link>
             <Link href="/project-tracking" className="text-sm font-semibold text-[#716b7c] transition hover:text-[#94007d]">ติดตามโครงการ</Link>
@@ -50,7 +50,7 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
           <div className="flex shrink-0 items-center gap-2">
             <span className="hidden whitespace-nowrap rounded-full border border-[#e6dce4] bg-[#faf7fc] px-3 py-1.5 text-xs font-semibold text-[#211c8a] lg:inline-flex">สภานักเรียน ปีการศึกษา 2569</span>
             <Link href="/contact" className="inline-flex items-center rounded-full bg-[#94007d] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#7b0068] lg:hidden">LINE OA</Link>
-            <Link href="/contact" className="hidden rounded-full bg-[#94007d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#7b0068] lg:inline-flex">ช่องทางติดต่อ</Link>
+            <Link href="/contact" className="hidden items-center justify-center rounded-full bg-[#94007d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#7b0068] lg:inline-flex">ช่องทางติดต่อ</Link>
             <details className="relative lg:hidden">
               <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full border border-[#e6dce4] bg-[#faf7fc] text-xl text-[#211c8a]" aria-label="เปิดเมนู">☰</summary>
               <nav aria-label="เมนูมือถือ" className="absolute right-0 top-11 z-50 grid w-56 gap-1 rounded-2xl border border-[#e6dce4] bg-white p-2 shadow-xl">

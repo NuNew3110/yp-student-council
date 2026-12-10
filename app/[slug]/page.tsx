@@ -32,7 +32,7 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
     <main className="min-h-screen bg-white text-[#211c35]">
       <header className="border-b border-[#f0eaf2]">
         <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between px-5">
-          <Link href="/" className="font-extrabold text-[#13087d]">Y.P. Student Council</Link>
+          <Link href="/" className="font-extrabold text-[#13087d]">SCYP STUDENT COUNCIL</Link>
           <Link href="/" className="rounded-full border border-[#e9e3ed] px-5 py-2.5 text-sm font-bold text-[#211c8a]">กลับหน้าหลัก</Link>
         </div>
       </header>
@@ -83,7 +83,7 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
       </section>
       <footer className="border-t border-[#f0eaf2] bg-[#fcf9fc]">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-sm text-[#716b7c] sm:flex-row sm:justify-between">
-          <span>Y.P. Student Council · โรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
+          <span>SCYP STUDENT COUNCIL · โรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
           <Link href="/" className="font-bold text-[#94007d]">กลับหน้าหลัก</Link>
         </div>
       </footer>

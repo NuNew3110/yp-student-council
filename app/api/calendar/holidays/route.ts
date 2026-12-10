@@ -11,8 +11,8 @@ function unescapeIcs(value: string) {
 }
 
 function parseIcsDate(value: string) {
-  const match = value.match(/^(\\d{4})(\\d{2})(\\d{2})/);
-  return match ? `${match[1]}-${match[2]}-${match[3]}` : "";
+  const match = value.match(/^(\d{4})(\d{2})(\d{2})/);
+  return match ? match[1] + "-" + match[2] + "-" + match[3] : "";
 }
 
 export async function GET() {
@@ -27,7 +27,7 @@ export async function GET() {
       });
     }
 
-    const raw = (await response.text()).replace(/\\r?\\n[ \\t]/g, "");
+    const raw = (await response.text()).replace(/\r?\n[ \t]/g, "");
     const holidays: { date: string; title: string }[] = [];
     for (const block of raw.split("BEGIN:VEVENT").slice(1)) {
       const event = block.split("END:VEVENT")[0] || "";

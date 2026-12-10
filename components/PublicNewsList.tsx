@@ -35,7 +35,7 @@ function activityStart(item: News) {
 
 function shortDate(value?: string) {
   if (!value) return "";
-  const match = value.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) return value;
   return `${match[3]}/${match[2]}/${String((Number(match[1]) + 543) % 100).padStart(2, "0")}`;
 }
@@ -66,8 +66,8 @@ function ActivityCards({ items, ended, now }: { items: News[]; ended: boolean; n
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => {
         const isOngoing = activityStart(item) <= now && activityEnd(item) >= now;
-        const safeLink = item.link && /^https:\\/\\//i.test(item.link) ? item.link : undefined;
-        const safeImage = item.coverImage && /^https:\\/\\//i.test(item.coverImage) ? item.coverImage : undefined;
+        const safeLink = item.link && /^https:\/\/i.test(item.link) ? item.link : undefined;
+        const safeImage = item.coverImage && /^https:\/\/i.test(item.coverImage) ? item.coverImage : undefined;
         return (
           <article key={item.id} className="overflow-hidden rounded-2xl border border-[#f0eaf2] bg-white">
             {safeImage && (
@@ -163,7 +163,7 @@ export default function PublicNewsList({ type = "กิจกรรม" }: { typ
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <article key={item.id} className="overflow-hidden rounded-2xl border border-[#f0eaf2] bg-white">
-                {item.coverImage && /^https:\\/\\//i.test(item.coverImage) && (
+                {item.coverImage && /^https:\/\/i.test(item.coverImage) && (
                   <img src={item.coverImage} alt={item.title || type} className="aspect-[8/3] w-full object-cover" />
                 )}
                 <div className="px-5 py-4">

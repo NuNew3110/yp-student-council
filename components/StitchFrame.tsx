@@ -103,9 +103,12 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
     "past-activities": "activities", gallery: "categories", policies: "categories",
     achievements: "categories", faq: "categories"
   };
+  const mobileActiveAnchorByPage: Record<string, string> = {
+    ...activeAnchorByPage, organization: "organization", feedback: "feedback"
+  };
 
   const setActiveNavigation = () => {
-    const active = activeAnchorByPage[pageKey] || "categories";
+    const active = (isMobile ? mobileActiveAnchorByPage : activeAnchorByPage)[pageKey] || "categories";
     doc.querySelectorAll<HTMLAnchorElement>('header nav a[href^="#"], nav#mobile-menu a[href^="#"]').forEach((anchor) => {
       const selected = anchor.getAttribute("href") === "#" + active;
       anchor.removeAttribute("aria-current");
@@ -845,7 +848,6 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
   const mobileRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
-    if (!db) return;
     const frames = [desktopRef.current, mobileRef.current].filter(Boolean) as HTMLIFrameElement[];
     const cleanups: (() => void)[] = [];
 

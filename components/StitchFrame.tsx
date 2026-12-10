@@ -7,7 +7,7 @@ import { db } from "@/lib/firebase";
 const CURRENT_ACADEMIC_YEAR = "2569";
 
 const routeByAnchor: Record<string, string> = {
-  activities: "/activities", all: "/activities", announcements: "/announcements", news: "/announcements", projects: "/project-tracking",
+  top: "/", categories: "/#categories", activities: "/activities", all: "/activities", announcements: "/announcements", news: "/announcements", projects: "/project-tracking",
   voting: "/online-voting", organization: "/organization", contact: "/contact",
   calendar: "/calendar", "past-activities": "/past-activities", gallery: "/gallery",
   policies: "/policies", achievements: "/achievements", faq: "/faq",
@@ -144,12 +144,14 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
           header.insertAdjacentElement("afterend", menu);
           const toggle = header.querySelector<HTMLButtonElement>('button[onclick*="toggleMobileMenu"]');
           toggle?.removeAttribute("onclick");
-          toggle?.addEventListener("click", () => {
-            menu.classList.toggle("hidden");
-            menu.classList.toggle("flex");
-            toggle.setAttribute("aria-expanded", String(!menu.classList.contains("hidden")));
-          });
-          toggle?.setAttribute("aria-expanded", "false");
+          if (toggle) {
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.addEventListener("click", () => {
+              menu.classList.toggle("hidden");
+              menu.classList.toggle("flex");
+              toggle.setAttribute("aria-expanded", String(!menu.classList.contains("hidden")));
+            });
+          }
         }
         const lineLink = header.querySelector<HTMLAnchorElement>('a[href="#line-oa"]');
         if (lineLink) lineLink.href = "#contact";
@@ -176,6 +178,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       anchor.addEventListener("click", (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (isHashLink) {
+          if (pageKey === "home" && href === "#top") return;
           const destination = routeByAnchor[href.slice(1)];
           if (!destination) return;
           event.preventDefault(); window.location.assign(destination); return;

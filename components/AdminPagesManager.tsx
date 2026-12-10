@@ -3,7 +3,8 @@ import {useEffect,useMemo,useState,type FormEvent} from "react";
 import {addDoc,collection,deleteDoc,doc,onSnapshot,serverTimestamp,updateDoc} from "firebase/firestore";
 import {db} from "@/lib/firebase";
 import AdminLivePreview from "@/components/AdminLivePreview";
-import ImageUploadField from "@/components/ImageUploadField";\nimport { useAcademicYears } from "@/lib/useAcademicYears";
+import ImageUploadField from "@/components/ImageUploadField";
+import { useAcademicYears } from "@/lib/useAcademicYears";
 type Tab="albums"|"events"|"policies"|"achievements"|"faqs"|"faqCategories"|"years";
 type Row={id:string;title?:string;question?:string;description?:string;answer?:string;academicYear?:string;createdAt?:{toDate?:()=>Date}|Date|string|null;[key:string]:unknown};
 const config:Record<Tab,{label:string;collection:string;fields:{key:string;label:string;type?:string;wide?:boolean;required?:boolean;placeholder?:string;options?:{value:string;label:string}[]}[]}>={
@@ -17,12 +18,12 @@ const input="min-h-11 w-full rounded-xl border border-[#e7dce8] bg-white px-3.5 
 const label="grid gap-1.5 text-sm font-medium text-[#34283a]";
 function formatAddedDate(value:Row["createdAt"]){let date:Date|null=null;if(value&&typeof value==="object"&&"toDate" in value&&typeof value.toDate==="function")date=value.toDate();else if(value instanceof Date)date=value;else if(typeof value==="string")date=new Date(value);if(!date||!Number.isFinite(date.getTime()))return "วันที่เพิ่มไม่ระบุ";return new Intl.DateTimeFormat("th-TH",{day:"numeric",month:"short",year:"numeric"}).format(date);}
 export default function AdminPagesManager(){
- const academicYears=useAcademicYears();\n const [tab,setTab]=useState<Tab>("albums"),[rows,setRows]=useState<Row[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[query,setQuery]=useState("");
+ const academicYears=useAcademicYears();
+ const [tab,setTab]=useState<Tab>("albums"),[rows,setRows]=useState<Row[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[query,setQuery]=useState("");
  const [open,setOpen]=useState(false),[editing,setEditing]=useState<string|null>(null),[saving,setSaving]=useState(false),[form,setForm]=useState<Record<string,string>>({}),[activeAcademicYear,setActiveAcademicYear]=useState("2569"),[faqCategories,setFaqCategories]=useState<string[]>([]);
  const meta=config[tab];
  async function reorderFaq(draggedId:string,targetId:string){if(!db||tab!=="faqs"||draggedId===targetId)return;const ordered=[...rows].sort((x,y)=>(Number(x.sortOrder)||0)-(Number(y.sortOrder)||0));const from=ordered.findIndex(x=>x.id===draggedId),to=ordered.findIndex(x=>x.id===targetId);if(from<0||to<0)return;const [moved]=ordered.splice(from,1);ordered.splice(to,0,moved);try{await Promise.all(ordered.map((item,index)=>updateDoc(doc(db,"faqs",item.id),{sortOrder:index+1,updatedAt:serverTimestamp()})));setNotice("บันทึกลำดับ FAQ แล้ว");}catch(e){setError(e instanceof Error?e.message:"บันทึกลำดับไม่สำเร็จ");}}
  useEffect(()=>{if(!db)return;return onSnapshot(doc(db,"settings","global"),snapshot=>{const year=snapshot.data()?.activeAcademicYear;if(year)setActiveAcademicYear(String(year));});},[]);
- useEffect(()=>{if(!db)return;return onSnapshot(collection(db,"academicYears"),snapshot=>{const years=snapshot.docs.map(item=>String(item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));const unique=Array.from(new Set(years)).sort((x,y)=>Number(y)-Number(x));setAcademicYears(unique.length?unique:["2569"]);});},[]);
  useEffect(()=>{if(!db)return;return onSnapshot(collection(db,"faqCategories"),snapshot=>setFaqCategories(snapshot.docs.map(item=>String(item.data().title||"")).filter(Boolean)));},[]);
  useEffect(()=>{if(!db){setError("ยังไม่ได้เชื่อมต่อ Firebase");setLoading(false);return;}setLoading(true);return onSnapshot(collection(db,meta.collection),s=>{const next=s.docs.map(d=>({id:d.id,...d.data()} as Row));if(tab==="albums"){const time=(value:Row["createdAt"])=>{if(value&&typeof value==="object"&&"toDate" in value&&typeof value.toDate==="function")return value.toDate().getTime();if(value instanceof Date)return value.getTime();if(typeof value==="string")return new Date(value).getTime()||0;return 0;};next.sort((a,b)=>time(b.createdAt)-time(a.createdAt));}setRows(next);setLoading(false);setError("");},e=>{setError(e.message);setLoading(false);});},[meta.collection]);
  const filtered=useMemo(()=>rows.filter(x=>((String(x.title||x.question||"")).toLowerCase().includes(query.toLowerCase()))),[rows,query]);

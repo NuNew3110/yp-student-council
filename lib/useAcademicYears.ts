@@ -12,7 +12,7 @@ export function useAcademicYears() {
     const values: Record<string, Set<string>> = {};
     const refresh = () => {
       const unique = Array.from(new Set(Object.values(values).flatMap(items => Array.from(items))))
-        .filter(year => /^25\\d{2}$/.test(year))
+        .filter(year => /^25\d{2}$/.test(year))
         .sort((a, b) => Number(b) - Number(a));
       setYears(unique.length ? unique : ["2569"]);
     };

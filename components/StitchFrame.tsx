@@ -242,65 +242,98 @@ function formatThaiDate(value?: string) {
   return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", year: "numeric" }).format(date);
 }
 
+// Accept public HTTPS images and this site's own media endpoint. The latter is
+// required because Drive images are served through /api/media/:fileId.
+function resolvePublicImageUrl(value: string | undefined, doc: Document): string | undefined {
+  if (!value?.trim()) return undefined;
+  try {
+    const resolved = new URL(value.trim(), doc.baseURI);
+    const base = new URL(doc.baseURI);
+    const isHttps = resolved.protocol === "https:";
+    const isLocalMedia = resolved.origin === base.origin && resolved.pathname.startsWith("/api/media/");
+    return isHttps || isLocalMedia ? resolved.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function renderHomeNews(doc: Document, items: HomeNews[]) {
   const yearSelect = doc.querySelector<HTMLSelectElement>("#year-select");
   const selectedYear = yearSelect?.value || "2569";
-  const visible = items.filter((item) => item.type === "กิจกรรม" && (item.academicYear || "2569") === selectedYear)
-    .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || "")).slice(0, 2);
+  const visible = items
+    .filter((item) => item.type === "กิจกรรม" && (item.academicYear || "2569") === selectedYear)
+    .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || ""))
+    .slice(0, 2);
 
   const section = doc.querySelector<HTMLElement>("section#activities");
   if (!section) return;
-  const grid = section.querySelector<HTMLElement>(".grid");
-  if (!grid) return;
-  const template = grid.querySelector<HTMLElement>("article") || section.querySelector<HTMLElement>("article");
+
+  // Desktop uses a grid; the Stitch mobile layout places its single card
+  // directly inside the section. Use the same rendering pipeline for both.
+  const container = section.querySelector<HTMLElement>(".grid") || section;
+  const template = container.querySelector<HTMLElement>("article");
   if (!template) return;
-  grid.querySelectorAll("[data-yp-dynamic-news]").forEach((node) => node.remove());
-  const originals = Array.from(grid.querySelectorAll<HTMLElement>("article"));
-  originals.forEach((node) => { if (node !== template) node.remove(); });
+
+  container.querySelectorAll("[data-yp-dynamic-news], [data-yp-news-empty]").forEach((node) => node.remove());
+  Array.from(container.querySelectorAll<HTMLElement>("article")).forEach((node) => {
+    if (node !== template) node.remove();
+  });
   template.style.display = "none";
 
   if (visible.length === 0) {
-    let empty = grid.querySelector<HTMLElement>("[data-yp-news-empty]");
-    if (!empty) {
-      empty = doc.createElement("p");
-      empty.dataset.ypNewsEmpty = "true";
-      empty.className = "rounded-xl border border-dashed border-light-outline-variant p-6 text-center text-sm text-light-on-surface-variant";
-      grid.appendChild(empty);
-    }
+    const empty = doc.createElement("p");
+    empty.dataset.ypNewsEmpty = "true";
+    empty.className = "rounded-xl border border-dashed border-light-outline-variant p-6 text-center text-sm text-light-on-surface-variant";
     empty.textContent = "ยังไม่มีกิจกรรมที่เผยแพร่ในปีการศึกษานี้";
+    container.appendChild(empty);
     return;
   }
-  grid.querySelector("[data-yp-news-empty]")?.remove();
+
   visible.forEach((item) => {
     const card = template.cloneNode(true) as HTMLElement;
     card.dataset.ypDynamicNews = "true";
     card.style.display = "";
+
     const image = card.querySelector<HTMLImageElement>("img");
+    const imageUrl = resolvePublicImageUrl(item.coverImage, doc);
     if (image) {
-      if (item.coverImage && /^https:\/\//i.test(item.coverImage)) image.src = item.coverImage;
-      else image.remove();
-      if (image.isConnected) image.alt = item.title || "ภาพกิจกรรม";
+      if (imageUrl) {
+        image.src = imageUrl;
+        image.alt = item.title || "ภาพกิจกรรม";
+        image.removeAttribute("srcset");
+      } else {
+        image.remove();
+      }
     }
+
     const spans = Array.from(card.querySelectorAll<HTMLElement>("span"));
     const badge = spans.find((node) => /เปิดรับ|ดำเนิน|กิจกรรม|ประกาศ|ข่าว/.test(node.textContent || ""));
     if (badge) badge.textContent = "กิจกรรม";
     const dateNode = spans.find((node) => /\d{1,2}\s*(ธ\.ค\.|ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.)/.test(node.textContent || ""));
     if (dateNode) dateNode.textContent = formatThaiDate(item.eventDate);
+
     const heading = card.querySelector<HTMLElement>("h3");
     if (heading) heading.textContent = item.title || "กิจกรรม";
     const paragraphs = Array.from(card.querySelectorAll<HTMLElement>("p"));
     if (paragraphs[0]) paragraphs[0].textContent = item.summary || item.content || "";
+
     const button = card.querySelector<HTMLAnchorElement>("a[href],button");
-    if (button && button.tagName === "A" && item.link && /^https:\/\//i.test(item.link)) (button as HTMLAnchorElement).href = item.link;
-    else if (button && button.tagName === "BUTTON") {
-      if (item.link && /^https:\/\//i.test(item.link)) {
-        const link = doc.createElement("a");
-        link.href = item.link; link.target = "_blank"; link.rel = "noopener noreferrer";
-        link.className = button.className; link.textContent = "ดูรายละเอียด";
-        button.replaceWith(link);
-      } else button.remove();
+    const safeLink = item.link && /^https:\/\//i.test(item.link) ? item.link : undefined;
+    if (button && button.tagName === "A") {
+      if (safeLink) (button as HTMLAnchorElement).href = safeLink;
+      else button.remove();
+    } else if (button && safeLink) {
+      const link = doc.createElement("a");
+      link.href = safeLink;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = button.className;
+      link.textContent = "ดูรายละเอียด";
+      button.replaceWith(link);
+    } else {
+      button?.remove();
     }
-    grid.appendChild(card);
+    container.appendChild(card);
   });
 }
 
@@ -321,7 +354,7 @@ function createAnnouncementSlider(doc: Document, items: HomeNews[], heightClass:
     activeIndex = (nextIndex + items.length) % items.length;
     const current = items[activeIndex];
     image.style.opacity = "0.35";
-    image.src = current.coverImage || "";
+    image.src = resolvePublicImageUrl(current.coverImage, doc) || "";
     image.alt = current.title || "ภาพประกาศจากสภานักเรียน";
     image.onload = () => { image.style.opacity = "1"; };
     dots.forEach((dot, index) => {
@@ -382,8 +415,7 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
     .filter((item) => item.type !== "กิจกรรม"
       && item.featured === true
       && (item.academicYear || "2569") === selectedYear
-      && typeof item.coverImage === "string"
-      && /^https:\/\//i.test(item.coverImage))
+      && !!resolvePublicImageUrl(item.coverImage, doc))
     .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || ""));
   if (announcements.length === 0) return;
 

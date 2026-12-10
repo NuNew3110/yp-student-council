@@ -346,11 +346,15 @@ function createAnnouncementSlider(doc: Document, items: HomeNews[], heightClass:
   const slider = doc.createElement("div");
   slider.dataset.ypAnnouncementSlider = "true";
   slider.className = `relative w-full ${heightClass} overflow-hidden bg-[#211C8A]`;
+  const imageLink = doc.createElement("a");
+  imageLink.className = "absolute inset-0 z-[1] block";
+  imageLink.setAttribute("aria-label", "เปิดรายละเอียดประกาศ");
   const image = doc.createElement("img");
-  image.className = "absolute inset-0 h-full w-full object-cover transition-opacity duration-500";
+  image.className = "absolute inset-0 h-full w-full object-contain transition-opacity duration-500";
   image.alt = "";
   image.loading = "eager";
-  slider.appendChild(image);
+  imageLink.appendChild(image);
+  slider.appendChild(imageLink);
 
   let activeIndex = 0;
   const dots: HTMLButtonElement[] = [];
@@ -360,6 +364,12 @@ function createAnnouncementSlider(doc: Document, items: HomeNews[], heightClass:
     image.style.opacity = "0.35";
     image.src = resolvePublicImageUrl(current.coverImage, doc) || "";
     image.alt = current.title || "ภาพประกาศจากสภานักเรียน";
+    const safeLink = current.link?.trim() && /^https:\/\//i.test(current.link.trim()) ? current.link.trim() : "";
+    imageLink.href = safeLink || "#";
+    imageLink.style.cursor = safeLink ? "pointer" : "default";
+    imageLink.setAttribute("aria-label", safeLink ? `เปิดประกาศ: ${current.title || "รายละเอียด"}` : (current.title || "ภาพประกาศ"));
+    imageLink.onclick = (event) => { if (!safeLink) event.preventDefault(); };
+    if (safeLink) { imageLink.target = "_blank"; imageLink.rel = "noopener noreferrer"; } else { imageLink.removeAttribute("target"); imageLink.removeAttribute("rel"); }
     image.onload = () => { image.style.opacity = "1"; };
     dots.forEach((dot, index) => {
       dot.style.width = index === activeIndex ? "26px" : "8px";
@@ -417,7 +427,6 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
   const selectedYear = yearSelect?.value || "2569";
   const announcements = items
     .filter((item) => item.type !== "กิจกรรม"
-      && item.featured === true
       && (item.academicYear || "2569") === selectedYear
       && !!resolvePublicImageUrl(item.coverImage, doc))
     .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || ""));
@@ -431,7 +440,7 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
     // recommended source-image size, not the rendered website width.
     const heroSection = desktopSlides.closest<HTMLElement>("section");
     if (heroSection) {
-      heroSection.style.maxWidth = "1200px";
+      heroSection.style.maxWidth = "none";
       heroSection.style.width = "100%";
     }
     const heroFrame = desktopSlides.parentElement as HTMLElement | null;
@@ -461,7 +470,7 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
   if (mobileCard) {
     const previous = mobileCard.querySelector<HTMLElement>("[data-yp-announcement-slider]") as (HTMLElement & { __ypTimer?: number }) | null;
     if (previous?.__ypTimer && doc.defaultView) doc.defaultView.clearInterval(previous.__ypTimer);
-    mobileCard.replaceChildren(createAnnouncementSlider(doc, announcements, "aspect-[16/9]"));
+    mobileCard.replaceChildren(createAnnouncementSlider(doc, announcements, "aspect-[8/3]"));
   }
 }
 

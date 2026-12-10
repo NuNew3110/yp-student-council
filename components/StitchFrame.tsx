@@ -55,6 +55,29 @@ function addHomeButton(doc: Document) {
   doc.body.appendChild(button);
 }
 
+function applyCouncilIdentity(doc: Document) {
+  if (!doc.body) return;
+  const replacements: [string, string][] = [
+    ["Y.P. Student Council", "SCYP STUDENT COUNCIL"],
+    ["สภานักเรียน ร.ร.ย่านตาขาวรัฐชนูปถัมภ์", "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"],
+    ["สภานักเรียน ร.ร.ย่านตาขาวฯ", "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"],
+    ["คณะกรรมการสภานักเรียน โรงเรียนย่านตาขาวรัฐชนูปถัมภ์", "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"],
+    ["คณะกรรมการสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์", "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"],
+  ];
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    if (node.parentElement?.closest("script,style,noscript,textarea,input,select,option")) continue;
+    nodes.push(node);
+  }
+  for (const node of nodes) {
+    let value = node.nodeValue || "";
+    for (const [from, to] of replacements) value = value.split(from).join(to);
+    if (value !== node.nodeValue) node.nodeValue = value;
+  }
+}
+
 function connectNavigation(frame: HTMLIFrameElement) {
   const doc = frame.contentDocument;
   if (!doc) return;
@@ -77,7 +100,7 @@ function connectNavigation(frame: HTMLIFrameElement) {
       });
     });
   };
-  const connectAll = () => { connectHomeNavigation(doc); bindLinks(); addHomeButton(doc); };
+  const connectAll = () => { applyCouncilIdentity(doc); connectHomeNavigation(doc); bindLinks(); addHomeButton(doc); };
   connectAll();
   if (doc.body && !doc.body.dataset.ypObserverBound) {
     doc.body.dataset.ypObserverBound = "true";

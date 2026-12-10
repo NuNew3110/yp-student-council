@@ -8,10 +8,8 @@ type News = {
   id: string;
   title?: string;
   type?: string;
-  summary?: string;
   content?: string;
   coverImage?: string;
-  eventDate?: string;
   link?: string;
   academicYear?: string;
 };
@@ -33,7 +31,7 @@ export default function PublicNewsList({ type = "กิจกรรม" }: { typ
         const rows = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }) as News)
           .filter((item) => (type === "กิจกรรม" ? item.type === "กิจกรรม" : item.type !== "กิจกรรม"))
-          .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || ""));
+          ;
         setItems(rows);
         setLoading(false);
         setError("");
@@ -74,19 +72,12 @@ export default function PublicNewsList({ type = "กิจกรรม" }: { typ
               <div className={isActivity ? "p-6" : "px-5 py-4"}>
                 <div className="flex flex-wrap gap-2 text-xs font-semibold text-[#94007d]">
                   <span>{type}</span>
-                  {isActivity && item.eventDate && <time>{item.eventDate}</time>}
                 </div>
                 <h2 className={isActivity ? "mt-3 text-lg font-extrabold text-[#13087d]" : "mt-2 text-base font-extrabold text-[#13087d]"}>
                   {item.title || type}
                 </h2>
-                {isActivity && (item.summary || item.content) && (
-                  <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#716b7c]">{item.summary || item.content}</p>
-                )}
-                {isActivity && item.content && item.summary && (
-                  <details className="mt-4 rounded-xl bg-[#fcf9fc] p-4">
-                    <summary className="cursor-pointer text-sm font-bold text-[#94007d]">อ่านรายละเอียดกิจกรรม</summary>
-                    <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#716b7c]">{item.content}</p>
-                  </details>
+                {item.content && (
+                  <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#716b7c]">{item.content}</p>
                 )}
                 {isActivity && item.link && /^https:\/\//i.test(item.link) && (
                   <a href={item.link} target="_blank" rel="noreferrer" className="mt-5 inline-flex text-sm font-bold text-[#94007d]">ข้อมูลเพิ่มเติม →</a>

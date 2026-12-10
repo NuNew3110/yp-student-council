@@ -52,7 +52,7 @@ export default function AdminHolidayManager() {
       const exists = rows.some(row => row.date === item.date && row.title === item.title);
       if (exists) { setNotice("รายการนี้มีอยู่ในระบบแล้ว"); return; }
       await addDoc(collection(db, "calendarHolidays"), {
-        ...item, status: "pending", visible: false,
+        ...item, status: "pending", visible: false, origin: "manual",
         sourceCheckedAt: serverTimestamp(), createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
       });
       setNotice("เพิ่มข้อเสนอเข้ารอการตรวจทานแล้ว");

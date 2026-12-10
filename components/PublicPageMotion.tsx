@@ -61,7 +61,7 @@ export default function PublicPageMotion() {
     const observer = "IntersectionObserver" in window
       ? new IntersectionObserver((entries) => entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
-          observer.unobserve(entry.target);
+          observer?.unobserve(entry.target);
           reveal(entry.target as HTMLElement);
         }), { rootMargin: "0px 0px 72px 0px", threshold: 0.06 })
       : null;

@@ -41,32 +41,19 @@ export default function PublicPageMotion() {
     body.style.opacity = "0";
     body.style.transition = "opacity 720ms cubic-bezier(.22, 1, .36, 1)";
 
-    const imagesReady = Promise.all(Array.from(document.images).filter((image) => image.loading !== "lazy").map((image) => {
-      if (image.complete) return typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve();
-      return new Promise<void>((resolve) => {
-        const finish = () => resolve();
-        image.addEventListener("load", finish, { once: true });
-        image.addEventListener("error", finish, { once: true });
-      }).then(() => typeof image.decode === "function" ? image.decode().catch(() => undefined) : undefined);
-    }));
     let disposed = false;
-    void Promise.all([imagesReady, document.fonts?.ready ?? Promise.resolve()]).then(() => {
+    const revealPage = () => {
       if (disposed) return;
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (!disposed) body.style.opacity = "1";
       }));
-    });
+    };
+    // Do not let slow or unreachable images keep the page hidden.
+    void (document.fonts?.ready ?? Promise.resolve()).then(revealPage);
+    window.setTimeout(revealPage, 1200);
 
     const reveal = (element: HTMLElement) => {
-      const imagePromises = Array.from(element.querySelectorAll<HTMLImageElement>("img")).map((image) => {
-        if (image.complete) return typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve();
-        return new Promise<void>((resolve) => {
-          const finish = () => resolve();
-          image.addEventListener("load", finish, { once: true });
-          image.addEventListener("error", finish, { once: true });
-        }).then(() => typeof image.decode === "function" ? image.decode().catch(() => undefined) : undefined);
-      });
-      void Promise.all([Promise.all(imagePromises), document.fonts?.ready ?? Promise.resolve()]).then(() => {
+      void (document.fonts?.ready ?? Promise.resolve()).then(() => {
         if (!disposed && element.isConnected) requestAnimationFrame(() => element.classList.add("scyp-revealed"));
       });
     };

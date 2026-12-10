@@ -353,7 +353,7 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
   container.style.overscrollBehaviorX = "contain";
   container.style.paddingBottom = "10px";
   container.style.scrollbarWidth = "thin";
-  container.style.webkitOverflowScrolling = "touch";
+  container.style.setProperty("-webkit-overflow-scrolling", "touch");
 
   container.querySelectorAll("[data-yp-dynamic-news], [data-yp-news-empty]").forEach((node) => node.remove());
   Array.from(container.querySelectorAll<HTMLElement>("article")).forEach((node) => {

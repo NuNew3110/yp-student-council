@@ -34,7 +34,7 @@ function connectHomeNavigation(doc: Document) {
     const target = logo.closest("a") ?? logo.parentElement;
     if (!target || target.getAttribute("data-yp-home-bound") === "true") return;
     target.setAttribute("data-yp-home-bound", "true");
-    target.setAttribute("aria-label", "กลับสู่หน้าแรก Y.P. Student Council");
+    target.setAttribute("aria-label", "กลับสู่หน้าแรก SCYP STUDENT COUNCIL");
     target.setAttribute("title", "กลับสู่หน้าแรก");
     (target as HTMLElement).style.cursor = "pointer";
     target.addEventListener("click", (event) => {
@@ -49,7 +49,7 @@ function addHomeButton(doc: Document) {
   button.id = "yp-return-home";
   button.type = "button";
   button.textContent = "⌂  กลับหน้าแรก";
-  button.setAttribute("aria-label", "กลับสู่หน้าแรก Y.P. Student Council");
+  button.setAttribute("aria-label", "กลับสู่หน้าแรก SCYP STUDENT COUNCIL");
   button.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:2147483000;border:1px solid #e8c9e3;border-radius:999px;background:#ffffff;color:#4b155b;padding:10px 16px;font:600 13px/1.2 'Noto Sans Thai',sans-serif;box-shadow:0 4px 18px rgba(35,15,55,.14);cursor:pointer";
   button.addEventListener("click", () => window.location.assign("/"));
   doc.body.appendChild(button);

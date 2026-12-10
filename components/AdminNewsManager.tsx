@@ -11,7 +11,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import ImageUploadField from "@/components/ImageUploadField";
+import ImageUploadField from "@/components/ImageUploadField";\nimport { useAcademicYears } from "@/lib/useAcademicYears";
 
 type NewsItem = {
   id: string;
@@ -52,7 +52,7 @@ const statusLabels = {
 };
 
 export default function AdminNewsManager() {
-  const [items, setItems] = useState<NewsItem[]>([]);
+  const academicYears = useAcademicYears();\n  const [items, setItems] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -63,7 +63,7 @@ export default function AdminNewsManager() {
   const [yearFilter, setYearFilter] = useState("2569");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
-  const [editorOpen, setEditorOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);\n  useEffect(() => { if (academicYears.length && yearFilter === "2569") setYearFilter(academicYears[0]); }, [academicYears, yearFilter]);
 
   useEffect(() => {
     if (!db) {
@@ -333,7 +333,7 @@ export default function AdminNewsManager() {
                 </div>
               )}
               <label className={labelClass}>ปีการศึกษา
-                <select value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })} className={inputClass}>{["2569", "2568", "2567", "2566", "2565"].map((year) => <option key={year}>{year}</option>)}</select>
+                <select value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })} className={inputClass}>{academicYears.map((year) => <option key={year}>{year}</option>)}</select>
               </label>
               <div className="sm:col-span-2">
                 <label className={labelClass}>รายละเอียด

@@ -32,6 +32,9 @@ type NewsItem = {
 const emptyForm = {
   title: "",
   type: "ประกาศ",
+  eventDate: "",
+  summary: "",
+  content: "",
   coverImage: "",
   link: "",
   academicYear: "2569",
@@ -120,6 +123,9 @@ export default function AdminNewsManager() {
     setForm({
       title: item.title || "",
       type: item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ",
+      eventDate: item.eventDate || "",
+      summary: item.summary || "",
+      content: item.content || "",
       coverImage: item.coverImage || "",
       link: item.link || "",
       academicYear: item.academicYear || "2569",
@@ -140,6 +146,9 @@ export default function AdminNewsManager() {
       const payload = {
         ...form,
         title: form.title.trim(),
+        eventDate: form.type === "กิจกรรม" ? form.eventDate : "",
+        summary: form.type === "กิจกรรม" ? form.summary.trim() : "",
+        content: form.type === "กิจกรรม" ? form.content.trim() : "",
         visible: form.status === "published",
         publishedAt: form.status === "published" ? serverTimestamp() : null,
         updatedAt: serverTimestamp(),
@@ -204,9 +213,9 @@ export default function AdminNewsManager() {
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-bold text-[#211C8A]">จัดการประกาศและกิจกรรม</h2>
-            <p className="mt-1 text-xs text-[#817584]">ข้อมูลในส่วนนี้เชื่อมต่อ Firestore และอัปเดตแบบเรียลไทม์</p>
+            <p className="mt-1 text-xs text-[#817584]">แยกประเภทเนื้อหาและแบบฟอร์มตามการใช้งาน</p>
           </div>
-          <button onClick={openCreate} className="min-h-10 rounded-xl bg-[#94007D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7b0068]">+ สร้างประกาศหรือกิจกรรม</button>
+          <button onClick={openCreate} className="min-h-10 rounded-xl bg-[#94007D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7b0068]">+ เพิ่มรายการ</button>
         </div>
         <div className="grid gap-3 md:grid-cols-[1fr_160px_180px_180px]">
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหาชื่อประกาศหรือกิจกรรม..." className={inputClass} />
@@ -225,7 +234,7 @@ export default function AdminNewsManager() {
 
       <section className="rounded-2xl border border-[#eee6ef] bg-white p-5">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-bold text-[#211C8A]">รายการประกาศและกิจกรรม</h2>
+          <h2 className="font-bold text-[#211C8A]">รายการ{typeFilter === "ทั้งหมด" ? "ประกาศและกิจกรรม" : typeFilter}</h2>
           <span className="text-xs text-[#817584]">{visibleItems.length} รายการ</span>
         </div>
         {loading ? (
@@ -269,13 +278,13 @@ export default function AdminNewsManager() {
             <div className="mb-5 flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold text-[#94007D]">Y.P. ADMIN / CONTENT</p>
-                <h2 className="mt-1 text-xl font-bold text-[#211C8A]">{editingId ? "แก้ไขประกาศหรือกิจกรรม" : "สร้างประกาศหรือกิจกรรม"}</h2>
+                <h2 className="mt-1 text-xl font-bold text-[#211C8A]">{editingId ? `แก้ไข${form.type}` : `เพิ่ม${form.type}`}</h2>
               </div>
               <button type="button" onClick={() => setEditorOpen(false)} aria-label="ปิด" className="grid size-9 place-items-center rounded-full bg-[#f6f0f7] text-lg">×</button>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className={`${labelClass} sm:col-span-2`}>หัวข้อประกาศ / กิจกรรม *
-                <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputClass} placeholder="ระบุชื่อประกาศหรือกิจกรรม" />
+              <label className={`${labelClass} sm:col-span-2`}>หัวข้อ{form.type} *
+                <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputClass} placeholder={form.type === "กิจกรรม" ? "ระบุชื่อกิจกรรม" : "ระบุหัวข้อประกาศ"} />
               </label>
               <label className={labelClass}>ประเภท
                 <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className={inputClass}><option>ประกาศ</option><option>กิจกรรม</option></select>
@@ -283,13 +292,39 @@ export default function AdminNewsManager() {
               <label className={labelClass}>ปีการศึกษา
                 <select value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })} className={inputClass}>{["2569", "2568", "2567", "2566", "2565"].map((year) => <option key={year}>{year}</option>)}</select>
               </label>
-              <div className="sm:col-span-2">
-                <ImageUploadField label="ภาพประกาศ / ภาพกิจกรรม" value={form.coverImage} onChange={(url) => setForm({ ...form, coverImage: url })} folder="announcements" hint="ภาพจะปรากฏบนบอร์ดหน้าแรกเมื่อเผยแพร่ประกาศ" />
-              </div>
-              <label className={`${labelClass} sm:col-span-2`}>ลิงก์เพิ่มเติม (ไม่บังคับ)
-                <input type="url" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} className={inputClass} placeholder="https://..." />
-                <span className="text-xs font-normal text-[#817584]">หากใส่ลิงก์ เมื่อผู้เข้าชมกดภาพประกาศจะเปิดไปยังหน้านั้น หากไม่ใส่ ภาพจะแสดงตามปกติ</span>
-              </label>
+              {form.type === "ประกาศ" ? (
+                <>
+                  <div className="sm:col-span-2">
+                    <ImageUploadField label="ภาพประกาศ" value={form.coverImage} onChange={(url) => setForm({ ...form, coverImage: url })} folder="announcements" hint="ภาพจะแสดงบนบอร์ดประกาศหน้าแรก" />
+                  </div>
+                  <label className={`${labelClass} sm:col-span-2`}>ลิงก์ปลายทาง (ไม่บังคับ)
+                    <input type="url" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} className={inputClass} placeholder="https://..." />
+                    <span className="text-xs font-normal text-[#817584]">หากใส่ลิงก์ ผู้เข้าชมสามารถกดภาพประกาศเพื่อเปิดหน้านั้นได้</span>
+                  </label>
+                </>
+              ) : (
+                <>
+                  <label className={labelClass}>วันที่จัดกิจกรรม
+                    <input type="date" value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} className={inputClass} />
+                  </label>
+                  <div className="sm:col-span-2">
+                    <label className={labelClass}>คำโปรยกิจกรรม
+                      <textarea value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} className={inputClass} rows={2} placeholder="เขียนคำอธิบายสั้น ๆ เกี่ยวกับกิจกรรม" />
+                    </label>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className={labelClass}>รายละเอียดกิจกรรม
+                      <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} className={inputClass} rows={5} placeholder="เขียนรายละเอียดกิจกรรมได้ตามต้องการ" />
+                    </label>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <ImageUploadField label="ภาพกิจกรรม (ไม่บังคับ)" value={form.coverImage} onChange={(url) => setForm({ ...form, coverImage: url })} folder="activities" hint="เพิ่มภาพประกอบกิจกรรมได้" />
+                  </div>
+                  <label className={`${labelClass} sm:col-span-2`}>ลิงก์รายละเอียดเพิ่มเติม (ไม่บังคับ)
+                    <input type="url" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} className={inputClass} placeholder="https://..." />
+                  </label>
+                </>
+              )}
               <label className={`${labelClass} sm:col-span-2`}>สถานะ
                 <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as typeof form.status })} className={inputClass}>
                   <option value="draft">ฉบับร่าง</option><option value="published">เผยแพร่แล้ว</option>

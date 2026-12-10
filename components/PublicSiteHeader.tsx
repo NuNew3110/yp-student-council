@@ -5,88 +5,108 @@ import { useState } from "react";
 
 type PublicPage = "activities" | "announcements" | "feedback";
 
-const mobileLinks = [
-  { href: "/", label: "หน้าหลัก", key: "home" },
-  { href: "/activities", label: "กิจกรรม", key: "activities" },
-  { href: "/online-voting", label: "โหวตออนไลน์", key: "voting" },
-  { href: "/project-tracking", label: "ติดตามโครงการ", key: "projects" },
-  { href: "/organization", label: "โครงสร้างสภาฯ", key: "organization" },
-  { href: "/feedback", label: "เสนอความเห็น", key: "feedback" },
-];
-
 export default function PublicSiteHeader({ activePage }: { activePage: PublicPage }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const activeDesktop = activePage === "feedback" ? "categories" : "activities";
-  const activeMobile = activePage === "feedback" ? "feedback" : "activities";
+  const desktopActive = activePage === "feedback" ? "categories" : "activities";
+  const mobileActive = activePage === "feedback" ? "feedback" : "activities";
+
   const desktopLinks = [
-    { href: "/", label: "หน้าหลัก", key: "home" },
-    { href: "/activities", label: "กิจกรรม", key: "activities" },
-    { href: "/project-tracking", label: "ติดตามโครงการ", key: "projects" },
-    { href: "/online-voting", label: "โหวตออนไลน์", key: "voting" },
-    { href: "/#categories", label: "หมวดหมู่ทั้งหมด", key: "categories" },
+    { href: "/", id: "top", label: "หน้าหลัก" },
+    { href: "/activities", id: "activities", label: "กิจกรรม" },
+    { href: "/project-tracking", id: "projects", label: "ติดตามโครงการ" },
+    { href: "/online-voting", id: "voting", label: "โหวตออนไลน์" },
+    { href: "/#categories", id: "categories", label: "หมวดหมู่ทั้งหมด" },
+  ];
+  const mobileLinks = [
+    { href: "/", id: "top", label: "หน้าหลัก" },
+    { href: "/activities", id: "activities", label: "กิจกรรม" },
+    { href: "/online-voting", id: "voting", label: "โหวตออนไลน์" },
+    { href: "/project-tracking", id: "projects", label: "ติดตามโครงการ" },
+    { href: "/organization", id: "organization", label: "โครงสร้างสภาฯ" },
+    { href: "/feedback", id: "feedback", label: "เสนอความเห็น" },
   ];
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#e6dce4] bg-white">
-        <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-2 px-5 lg:h-16 lg:gap-4 lg:px-6">
-          <Link href="/" aria-label="กลับสู่หน้าหลัก SCYP STUDENT COUNCIL" className="flex min-w-0 items-center gap-2 rounded-md">
+      <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+        <div className="max-w-[1200px] mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+          <Link href="/" aria-label="กลับหน้าหลัก" className="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
             <img
               src="https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj"
               alt="ตราสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"
-              className="h-8 w-8 shrink-0 rounded-sm object-contain lg:h-10 lg:w-10"
+              className="w-10 h-10 object-contain rounded-sm"
             />
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-semibold leading-tight text-[#211c8a] lg:text-base">
-                <span className="lg:hidden">Y.P. Council</span>
-                <span className="hidden lg:inline">SCYP STUDENT COUNCIL</span>
-              </span>
-              <span className="hidden text-xs text-[#716b7c] lg:block">สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
-              <span className="text-[10px] font-semibold leading-tight text-[#94007d] lg:hidden">สภานักเรียน ปีการศึกษา 2569</span>
+            <span className="flex flex-col">
+              <span className="font-title text-title-md text-light-secondary leading-tight" data-design-text-token="title-md">SCYP STUDENT COUNCIL</span>
+              <span className="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
             </span>
           </Link>
 
-          <nav aria-label="เมนูหลัก" className="hidden items-center gap-6 lg:flex">
+          <nav aria-label="เมนูหลัก" className="hidden lg:flex items-center gap-gutter-lg">
             {desktopLinks.map((item) => {
-              const selected = item.key === activeDesktop;
+              const selected = item.id === desktopActive;
               return (
-                <Link key={item.key} href={item.href} aria-current={selected ? "page" : undefined}
-                  className={selected ? "text-sm font-bold text-[#94007d]" : "text-sm font-semibold text-[#716b7c] transition hover:text-[#94007d]"}>
+                <Link key={item.id} href={item.href} aria-current={selected ? "page" : undefined}
+                  className={selected ? "font-label text-label-lg text-light-primary" : "font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors"}>
                   {item.label}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <span className="hidden whitespace-nowrap rounded-full border border-[#e6dce4] bg-[#faf7fc] px-3 py-1.5 text-xs font-semibold text-[#211c8a] lg:inline-flex">
+          <div className="flex items-center gap-gutter-sm">
+            <span className="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-secondary">
               สภานักเรียน ปีการศึกษา 2569
             </span>
-            <Link href="/contact" className="inline-flex items-center rounded-full bg-[#94007d] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#7b0068] lg:hidden">LINE OA</Link>
-            <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "ปิดเมนู" : "เปิดเมนู"} aria-expanded={menuOpen}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e6dce4] bg-[#faf7fc] text-xl text-[#211c8a] lg:hidden">☰</button>
-            <Link href="/contact" className="hidden items-center justify-center rounded-full bg-[#94007d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#7b0068] lg:inline-flex">ช่องทางติดต่อ</Link>
+            <Link href="/contact" className="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-transform duration-state-change ease-state-change active:scale-95">
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">contact_support</span>
+              <span className="font-label text-label-lg" data-design-text-token="label-lg">ช่องทางติดต่อ</span>
+            </Link>
           </div>
         </div>
       </header>
 
+      <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant px-page-margin h-14 flex items-center justify-between gap-gutter-sm lg:hidden">
+        <div className="flex items-center gap-gutter-sm">
+          <img
+            src="https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj"
+            alt="ตราสภานักเรียน"
+            className="w-8 h-8 object-contain"
+          />
+          <div className="flex flex-col">
+            <span className="font-title text-title-md text-light-secondary leading-none">Y.P. Council</span>
+            <span className="font-mono text-[10px] leading-tight text-light-primary tabular-nums">สภานักเรียน ปีการศึกษา 2569</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-gutter-xs">
+          <Link href="/contact" className="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">
+            <span>LINE OA</span>
+          </Link>
+          <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "ปิดเมนู" : "เปิดเมนู"} aria-expanded={menuOpen}
+            className="w-9 h-9 rounded-full bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-on-surface">
+            <span className="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </header>
+
       <nav id="mobile-menu" aria-label="เมนูมือถือ"
-        className={`${menuOpen ? "flex" : "hidden"} border-b border-[#e6dce4] bg-[#faf7fc] px-5 py-4 flex-col gap-2 lg:hidden`}>
-        <div className="flex items-center justify-between border-b border-[#e6dce4] pb-2">
-          <span className="text-xs font-semibold text-[#55414d]">ปีการศึกษา</span>
-          <select aria-label="เลือกปีการศึกษา" defaultValue="2569" className="rounded-full border border-[#e6dce4] bg-white px-3 py-1 text-sm text-[#211c8a]">
+        className={`${menuOpen ? "flex" : "hidden"} bg-light-surface-container-low border-b border-light-outline-variant px-page-margin py-gutter-md flex-col gap-gutter-sm lg:hidden`}>
+        <div className="flex items-center justify-between pb-gutter-xs border-b border-light-outline-variant">
+          <span className="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">ปีการศึกษา</span>
+          <select defaultValue="2569" aria-label="เลือกปีการศึกษา" className="rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-mono text-mono-md text-light-secondary">
             <option value="2569">2569 (ปัจจุบัน)</option>
             <option value="2568">2568</option>
             <option value="2567">2567</option>
           </select>
         </div>
-        <div className="grid grid-cols-2 gap-2 pt-1">
+        <div className="grid grid-cols-2 gap-gutter-xs pt-gutter-xs">
           {mobileLinks.map((item) => {
-            const selected = item.key === activeMobile;
+            const selected = item.id === mobileActive;
             return (
-              <Link key={item.key} href={item.href} aria-current={selected ? "page" : undefined}
+              <Link key={item.id} href={item.href} aria-current={selected ? "page" : undefined}
                 onClick={() => setMenuOpen(false)}
-                className={selected ? "rounded-lg bg-[#ffecf5] px-3 py-2 text-sm font-bold text-[#94007d]" : "rounded-lg bg-white px-3 py-2 text-sm font-semibold text-[#55414d]"}>
+                className={selected ? "px-3 py-2 rounded-lg bg-light-surface-variant text-light-primary font-label text-label-lg" : "px-3 py-2 rounded-lg bg-light-surface text-light-on-surface font-label text-label-lg"}>
                 {item.label}
               </Link>
             );

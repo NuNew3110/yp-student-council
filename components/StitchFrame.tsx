@@ -1049,7 +1049,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
  if(selector){const current=selector.value;selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));selector.value=years.includes(current)?current:(years[0]||"");if(!selector.dataset.ypYearBound){selector.dataset.ypYearBound="true";selector.addEventListener("change",()=>renderPublicCards(doc,pageKey,rows,availableYears));}}
  const year=selector?.value||years[0]||"";
  const visible=rows.filter(x=>!year||!x.academicYear||String(x.academicYear)===year)
-   .sort((a,b)=>pageKey==="faq"?(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0):(b.eventDate||"").localeCompare(a.eventDate||"")).slice(0, pageKey==="faq"?30:12);
+   .sort((a,b)=>pageKey==="faq"?(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0):(b.eventDate||"").localeCompare(a.eventDate||"")).slice(0,pageKey==="faq"?30:12);
  const parent=template.parentElement; if(!parent)return;
  parent.querySelectorAll("[data-yp-public-row]").forEach(x=>x.remove());
  const originals=Array.from(parent.querySelectorAll<HTMLElement>(config.selector));
@@ -1084,6 +1084,23 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   if(date&&row.eventDate){const startLabel=formatThaiDate(row.eventDate);const endLabel=row.eventEndDate?formatThaiDate(row.eventEndDate):"";date.textContent=pageKey==="calendar"&&endLabel&&row.eventEndDate!==row.eventDate?startLabel+" – "+endLabel:startLabel;}
   const badge=card.querySelector<HTMLElement>("[data-status],.badge-status");
   if(badge&&row.status)badge.textContent=row.status==="completed"||row.status==="done"?"เสร็จสิ้น":row.status==="in-progress"||row.status==="active"?"กำลังดำเนินการ":row.status;
+  if(pageKey==="policies"){
+   const status=String(row.status||"วางแผน");
+   const palette:Record<string,{color:string;background:string}>={"วางแผน":{color:"#B45309",background:"#FEF3C7"},"กำลังดำเนินการ":{color:"#1D4ED8",background:"#DBEAFE"},"สำเร็จ":{color:"#15803D",background:"#DCFCE7"},"ระงับ":{color:"#B91C1C",background:"#FEE2E2"}};
+   const colors=palette[status]||{color:"#6B6170",background:"#F3F0F4"};
+   card.className="rounded-2xl border border-[#eaddea] bg-white p-6 md:p-8 shadow-sm flex flex-col gap-4";
+   const top=card.firstElementChild as HTMLElement|null;
+   if(top){top.className="flex flex-wrap items-center justify-between gap-3";top.replaceChildren();}
+   if(row.owner&&top){const owner=doc.createElement("span");owner.className="text-sm font-semibold text-[#6c6070]";owner.textContent=String(row.owner);top.appendChild(owner);}
+   const statusBadge=doc.createElement("span");statusBadge.className="inline-flex w-fit items-center rounded-full border px-3 py-1.5 text-xs font-semibold";statusBadge.textContent=status;statusBadge.style.color=colors.color;statusBadge.style.borderColor=colors.color;statusBadge.style.backgroundColor=colors.background;
+   if(top)top.appendChild(statusBadge);else card.insertBefore(statusBadge,card.firstChild);
+   const policyHeading=card.querySelector<HTMLElement>("h2,h3,h4");if(policyHeading){policyHeading.textContent=title;policyHeading.style.fontSize="clamp(1.35rem, 2.4vw, 1.85rem)";policyHeading.style.lineHeight="1.4";policyHeading.style.fontWeight="700";policyHeading.style.color="#211C8A";}
+   const description=card.querySelector<HTMLElement>("p");if(description){description.textContent=row.description||row.summary||row.content||"";description.style.fontSize="1rem";description.style.lineHeight="1.9";description.style.color="#65596a";}
+   const policyImage=resolvedImageUrl?doc.createElement("img"):null;
+   if(policyImage){policyImage.src=resolvedImageUrl;policyImage.alt=title;policyImage.loading="lazy";policyImage.className="w-full max-h-[360px] rounded-xl object-cover";card.insertBefore(policyImage,top||card.firstChild);}
+   const yearMeta=doc.createElement("span");yearMeta.className="text-xs text-[#8b7d90]";yearMeta.textContent=row.academicYear?"ปีการศึกษา "+row.academicYear:"";
+   if(yearMeta.textContent)card.appendChild(yearMeta);
+  }
   if(pageKey==="project-tracking"){
    const progress=Math.max(0,Math.min(100,Number(row.progress)||0));
    const bar=card.querySelector<HTMLElement>(".h-full");if(bar)bar.style.width=progress+"%";

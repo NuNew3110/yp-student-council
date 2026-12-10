@@ -9,6 +9,7 @@ export function useAcademicYears() {
   const [years, setYears] = useState<string[]>(["2569"]);
   useEffect(() => {
     if (!db) return;
+    const firestore = db;
     const values: Record<string, Set<string>> = {};
     const refresh = () => {
       const unique = Array.from(new Set(Object.values(values).flatMap(items => Array.from(items))))
@@ -16,7 +17,7 @@ export function useAcademicYears() {
         .sort((a, b) => Number(b) - Number(a));
       setYears(unique.length ? unique : ["2569"]);
     };
-    const stops = YEAR_COLLECTIONS.map(name => onSnapshot(collection(db, name), snapshot => {
+    const stops = YEAR_COLLECTIONS.map(name => onSnapshot(collection(firestore, name), snapshot => {
       values[name] = new Set(snapshot.docs.map(item => String(item.data().academicYear || "")).filter(Boolean));
       refresh();
     }, () => { values[name] = values[name] || new Set(); refresh(); }));

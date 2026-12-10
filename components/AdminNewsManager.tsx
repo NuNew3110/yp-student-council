@@ -11,7 +11,6 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import AdminLivePreview from "@/components/AdminLivePreview";
 import ImageUploadField from "@/components/ImageUploadField";
 
 type NewsItem = {
@@ -33,12 +32,7 @@ type NewsItem = {
 const emptyForm = {
   title: "",
   type: "ประกาศ",
-  featured: false,
-  summary: "",
-  content: "",
   coverImage: "",
-  eventDate: "",
-  publishAt: "",
   link: "",
   academicYear: "2569",
   status: "draft" as "draft" | "published",
@@ -126,12 +120,7 @@ export default function AdminNewsManager() {
     setForm({
       title: item.title || "",
       type: item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ",
-      featured: item.featured === true,
-      summary: item.summary || "",
-      content: item.content || "",
       coverImage: item.coverImage || "",
-      eventDate: item.eventDate || "",
-      publishAt: item.publishAt || "",
       link: item.link || "",
       academicYear: item.academicYear || "2569",
       status: item.status === "published" ? "published" : "draft",
@@ -144,10 +133,6 @@ export default function AdminNewsManager() {
   async function saveNews(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!db || !form.title.trim()) return;
-    if (form.type === "ประกาศ" && form.featured && !form.coverImage) {
-      setError("กรุณาอัปโหลดภาพก่อนเพิ่มประกาศนี้ลงสไลด์หน้าแรก");
-      return;
-    }
     setSaving(true);
     setError("");
     setNotice("");
@@ -156,7 +141,6 @@ export default function AdminNewsManager() {
       const payload = {
         ...form,
         title: form.title.trim(),
-        featured: form.type === "ประกาศ" && form.featured,
         publishAtTimestamp,
         visible: form.status === "published",
         publishedAt: form.status === "published" ? serverTimestamp() : null,
@@ -263,8 +247,7 @@ export default function AdminNewsManager() {
                     <span className="text-xs text-[#817584]">{item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ"} · ปีการศึกษา {item.academicYear || "2569"}</span>
                   </div>
                   <h3 className="font-semibold text-[#2e2532]">{item.title}</h3>
-                  {item.featured && item.type !== "กิจกรรม" && <span className="mt-1 inline-flex w-fit rounded-full bg-[#FFECF5] px-2.5 py-1 text-xs font-semibold text-[#94007D]">ประกาศเด่นหน้าแรก</span>}
-                  {item.summary && <p className="mt-1 line-clamp-2 text-sm text-[#817584]">{item.summary}</p>}
+                          {item.summary && <p className="mt-1 line-clamp-2 text-sm text-[#817584]">{item.summary}</p>}
                   {item.status === "scheduled" && item.publishAt && <p className="mt-1 text-xs font-medium text-blue-700">กำหนดเผยแพร่: {item.publishAt.replace("T", " ") } (เวลาไทย)</p>}
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
@@ -302,39 +285,18 @@ export default function AdminNewsManager() {
               <label className={labelClass}>ปีการศึกษา
                 <select value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })} className={inputClass}>{["2569", "2568", "2567", "2566", "2565"].map((year) => <option key={year}>{year}</option>)}</select>
               </label>
-              <label className={labelClass}>วันที่เกี่ยวข้อง (ถ้ามี)
-                <input type="date" value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} className={inputClass} />
-              </label>
-              {form.type === "ประกาศ" && (
-                <label className="sm:col-span-2 flex items-start gap-3 rounded-xl border border-[#ead6e8] bg-[#fff8fc] p-3.5 text-sm text-[#34283a]">
-                  <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="mt-0.5 size-4 accent-[#94007D]" />
-                  <span><strong className="block">เพิ่มภาพนี้ลงสไลด์ประกาศหน้าแรก</strong><span className="mt-0.5 block text-xs text-[#817584]">ภาพจะแสดงเป็นแบนเนอร์ประกาศเด่นบนหน้าแรก แนะนำขนาด 1600 × 600 พิกเซล (อัตราส่วน 8:3) เพื่อให้ภาพคมชัดและจัดวางได้สวยงาม</span></span>
-                </label>
-              )}
-              <label className={labelClass}>กำหนดเวลาเผยแพร่ (เวลาไทย)
-                <input type="datetime-local" value={form.publishAt} onChange={(e) => setForm({ ...form, publishAt: e.target.value })} className={inputClass} />
-              </label>
-              <label className={`${labelClass} sm:col-span-2`}>คำโปรย
-                <input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} className={inputClass} placeholder="สรุปสั้น ๆ สำหรับแสดงในการ์ด" />
-              </label>
-              <label className={`${labelClass} sm:col-span-2`}>รายละเอียด
-                <textarea rows={5} value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} className="w-full rounded-xl border border-[#e7dce8] px-3.5 py-3 text-sm outline-none focus:border-[#94007D]" placeholder="เขียนรายละเอียดประกาศหรือกิจกรรม..." />
-              </label>
               <div className="sm:col-span-2">
-                <ImageUploadField label="ภาพประกาศ / ภาพกิจกรรม" value={form.coverImage} onChange={(url) => setForm({ ...form, coverImage: url })} folder="announcements" hint="ประกาศที่เลือกเป็นประกาศเด่นหน้าแรกควรมีภาพ เพื่อให้ปรากฏในสไลด์ภาพ" />
+                <ImageUploadField label="ภาพประกาศ / ภาพกิจกรรม" value={form.coverImage} onChange={(url) => setForm({ ...form, coverImage: url })} folder="announcements" hint="ภาพจะปรากฏบนบอร์ดหน้าแรกเมื่อเผยแพร่ประกาศ" />
               </div>
               <label className={`${labelClass} sm:col-span-2`}>ลิงก์เพิ่มเติม (ไม่บังคับ)
                 <input type="url" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} className={inputClass} placeholder="https://..." />
-                <span className="text-xs font-normal text-[#817584]">ใส่ URL เว็บไซต์หรือหน้ารายละเอียดที่เกี่ยวข้องได้ตามต้องการ หากไม่มีลิงก์ให้เว้นว่าง ระบบจะไม่แสดงปุ่มบนหน้าเว็บ</span>
+                <span className="text-xs font-normal text-[#817584]">หากใส่ลิงก์ เมื่อผู้เข้าชมกดภาพประกาศจะเปิดไปยังหน้านั้น หากไม่ใส่ ภาพจะแสดงตามปกติ</span>
               </label>
               <label className={`${labelClass} sm:col-span-2`}>สถานะ
                 <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as typeof form.status })} className={inputClass}>
                   <option value="draft">ฉบับร่าง</option><option value="published">เผยแพร่แล้ว</option>
                 </select>
               </label>
-            </div>
-            <div className="mt-5">
-              <AdminLivePreview title={form.title} subtitle={form.type} description={form.summary || form.content} imageUrl={form.coverImage} metadata={form.eventDate ? new Date(form.eventDate+"T00:00:00").toLocaleDateString("th-TH") : "ปีการศึกษา "+form.academicYear} status={form.status==="published"?"พร้อมเผยแพร่":form.status==="scheduled"?"ตั้งเวลาเผยแพร่":"ฉบับร่าง"} />
             </div>
             <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-[#eee6ef] pt-4">
               <button type="button" onClick={() => setEditorOpen(false)} className="min-h-10 rounded-xl border border-[#e7dce8] px-4 text-sm font-semibold text-[#211C8A]">ยกเลิก</button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { addDoc, collection, doc, onSnapshot, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
@@ -10,8 +10,6 @@ type Candidate = {
 };
 type Holiday = Candidate & { id: string; status: "pending" | "approved" | "rejected"; visible?: boolean; createdAt?: unknown };
 type SyncResult = { generatedAt: string; candidates: Candidate[]; sourceChecks: {name:string;url:string;reachable:boolean;status:number|null}[]; notice: string };
-
-const inputClass = "min-h-10 rounded-xl border border-[#e7dce8] bg-white px-3 text-sm";
 
 export default function AdminHolidayManager() {
   const [rows, setRows] = useState<Holiday[]>([]);
@@ -32,7 +30,7 @@ export default function AdminHolidayManager() {
     }, e => { setError(e.message); setLoading(false); });
   }, []);
 
-  async function syncSources() {
+  const syncSources = useCallback(async () => {
     setSyncing(true); setError(""); setNotice("");
     try {
       const response = await fetch("/api/calendar/holidays/suggestions", { cache: "no-store" });
@@ -43,7 +41,9 @@ export default function AdminHolidayManager() {
       setNotice("ตรวจแหล่งข้อมูลแล้ว " + (result.sourceChecks || []).filter(x => x.reachable).length + "/" + (result.sourceChecks || []).length + " แหล่ง · " + (result.candidates || []).length + " ข้อเสนอ");
     } catch (e) { setError(e instanceof Error ? e.message : "ตรวจสอบแหล่งข้อมูลไม่สำเร็จ"); }
     finally { setSyncing(false); }
-  }
+  }, []);
+
+  useEffect(() => { void syncSources(); }, [syncSources]);
 
   async function addSuggestion(item: Candidate) {
     if (!db) return;

@@ -18,10 +18,8 @@ type NewsItem = {
   title: string;
   type?: string;
   featured?: boolean;
-  summary?: string;
   content?: string;
   coverImage?: string;
-  eventDate?: string;
   publishAt?: string;
   link?: string;
   academicYear?: string;
@@ -32,8 +30,6 @@ type NewsItem = {
 const emptyForm = {
   title: "",
   type: "ประกาศ",
-  eventDate: "",
-  summary: "",
   content: "",
   coverImage: "",
   link: "",
@@ -123,8 +119,6 @@ export default function AdminNewsManager() {
     setForm({
       title: item.title || "",
       type: item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ",
-      eventDate: item.eventDate || "",
-      summary: item.summary || "",
       content: item.content || "",
       coverImage: item.coverImage || "",
       link: item.link || "",
@@ -146,9 +140,7 @@ export default function AdminNewsManager() {
       const payload = {
         ...form,
         title: form.title.trim(),
-        eventDate: form.type === "กิจกรรม" ? form.eventDate : "",
-        summary: form.type === "กิจกรรม" ? form.summary.trim() : "",
-        content: form.type === "กิจกรรม" ? form.content.trim() : "",
+        content: form.content.trim(),
         visible: form.status === "published",
         publishedAt: form.status === "published" ? serverTimestamp() : null,
         updatedAt: serverTimestamp(),
@@ -254,7 +246,6 @@ export default function AdminNewsManager() {
                     <span className="text-xs text-[#817584]">{item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ"} · ปีการศึกษา {item.academicYear || "2569"}</span>
                   </div>
                   <h3 className="font-semibold text-[#2e2532]">{item.title}</h3>
-                          {item.summary && <p className="mt-1 line-clamp-2 text-sm text-[#817584]">{item.summary}</p>}
                   {item.status === "scheduled" && item.publishAt && <p className="mt-1 text-xs font-medium text-blue-700">กำหนดเผยแพร่: {item.publishAt.replace("T", " ") } (เวลาไทย)</p>}
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
@@ -292,39 +283,18 @@ export default function AdminNewsManager() {
               <label className={labelClass}>ปีการศึกษา
                 <select value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })} className={inputClass}>{["2569", "2568", "2567", "2566", "2565"].map((year) => <option key={year}>{year}</option>)}</select>
               </label>
-              {form.type === "ประกาศ" ? (
-                <>
-                  <div className="sm:col-span-2">
-                    <ImageUploadField label="ภาพประกาศ" value={form.coverImage} onChange={(url) => setForm({ ...form, coverImage: url })} folder="announcements" hint="ภาพจะแสดงบนบอร์ดประกาศหน้าแรก" />
-                  </div>
-                  <label className={`${labelClass} sm:col-span-2`}>ลิงก์ปลายทาง (ไม่บังคับ)
-                    <input type="url" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} className={inputClass} placeholder="https://..." />
-                    <span className="text-xs font-normal text-[#817584]">หากใส่ลิงก์ ผู้เข้าชมสามารถกดภาพประกาศเพื่อเปิดหน้านั้นได้</span>
-                  </label>
-                </>
-              ) : (
-                <>
-                  <label className={labelClass}>วันที่จัดกิจกรรม
-                    <input type="date" value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} className={inputClass} />
-                  </label>
-                  <div className="sm:col-span-2">
-                    <label className={labelClass}>คำโปรยกิจกรรม
-                      <textarea value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} className={inputClass} rows={2} placeholder="เขียนคำอธิบายสั้น ๆ เกี่ยวกับกิจกรรม" />
-                    </label>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className={labelClass}>รายละเอียดกิจกรรม
-                      <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} className={inputClass} rows={5} placeholder="เขียนรายละเอียดกิจกรรมได้ตามต้องการ" />
-                    </label>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <ImageUploadField label="ภาพกิจกรรม (ไม่บังคับ)" value={form.coverImage} onChange={(url) => setForm({ ...form, coverImage: url })} folder="activities" hint="เพิ่มภาพประกอบกิจกรรมได้" />
-                  </div>
-                  <label className={`${labelClass} sm:col-span-2`}>ลิงก์รายละเอียดเพิ่มเติม (ไม่บังคับ)
-                    <input type="url" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} className={inputClass} placeholder="https://..." />
-                  </label>
-                </>
-              )}
+              <div className="sm:col-span-2">
+                <label className={labelClass}>รายละเอียด
+                  <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} className={inputClass} rows={5} placeholder="เขียนรายละเอียด${form.type}" />
+                </label>
+              </div>
+              <div className="sm:col-span-2">
+                <ImageUploadField label={form.type === "ประกาศ" ? "ภาพประกาศ" : "ภาพกิจกรรม (ไม่บังคับ)"} value={form.coverImage} onChange={(url) => setForm({ ...form, coverImage: url })} folder={form.type === "ประกาศ" ? "announcements" : "activities"} hint={form.type === "ประกาศ" ? "ภาพจะแสดงบนบอร์ดประกาศหน้าแรก" : "เพิ่มภาพประกอบกิจกรรมได้"} />
+              </div>
+              <label className={`${labelClass} sm:col-span-2`}>{form.type === "ประกาศ" ? "ลิงก์ปลายทาง (ไม่บังคับ)" : "ลิงก์เพิ่มเติม (ไม่บังคับ)"}
+                <input type="url" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} className={inputClass} placeholder="https://..." />
+                {form.type === "ประกาศ" && <span className="text-xs font-normal text-[#817584]">หากใส่ลิงก์ ผู้เข้าชมสามารถกดภาพประกาศเพื่อเปิดหน้านั้นได้</span>}
+              </label>
               <label className={`${labelClass} sm:col-span-2`}>สถานะ
                 <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as typeof form.status })} className={inputClass}>
                   <option value="draft">ฉบับร่าง</option><option value="published">เผยแพร่แล้ว</option>

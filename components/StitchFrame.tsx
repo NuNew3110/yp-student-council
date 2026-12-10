@@ -1130,6 +1130,12 @@ function calendarThaiDate(value: string, includeYear = true) {
   }).format(new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])));
 }
 
+function calendarEventColor(id: string) {
+  const palette = ["#94007D", "#211C8A", "#0F766E", "#B45309", "#6D28D9", "#BE185D"];
+  const hash = Array.from(id || "event").reduce((total, char) => total + char.charCodeAt(0), 0);
+  return palette[hash % palette.length];
+}
+
 function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoliday[]) {
   const state = doc as CalendarDocument;
   state.__ypCalendarRows = rows;
@@ -1183,9 +1189,9 @@ function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoli
         .concat(cellEvents.map((item) => ({ title: item.row.title || "กิจกรรม", kind: "event" })));
       markers.slice(0, 3).forEach((marker) => {
         const chip = doc.createElement("span");
-        chip.className = marker.kind === "holiday"
-          ? "block truncate rounded px-1 py-0.5 text-[9px] leading-3 sm:text-[10px] bg-[#211C8A]/10 text-[#211C8A]"
-          : "block truncate rounded px-1 py-0.5 text-[9px] leading-3 sm:text-[10px] bg-[#94007D]/10 text-[#94007D]";
+        chip.className = "block truncate rounded px-1 py-0.5 text-[9px] leading-3 sm:text-[10px]";
+        chip.style.backgroundColor = marker.kind === "holiday" ? "#211C8A1A" : marker.color + "1A";
+        chip.style.color = marker.kind === "holiday" ? "#211C8A" : marker.color;
         chip.textContent = marker.title;
         chip.title = marker.title;
         cell.appendChild(chip);
@@ -1210,8 +1216,9 @@ function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoli
       item.row.description || "",
     ].filter(Boolean).join(" · "),
     kind: "event",
+    color: calendarEventColor(item.row.id),
   })).concat(monthHolidays.map((holiday) => ({
-    date: holiday.date, title: holiday.title, detail: calendarThaiDate(holiday.date), kind: "holiday",
+    date: holiday.date, title: holiday.title, detail: calendarThaiDate(holiday.date), kind: "holiday", color: "#211C8A",
   }))).sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
 
   doc.querySelectorAll<HTMLElement>("[data-calendar-schedule]").forEach((list) => {
@@ -1227,7 +1234,8 @@ function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoli
       const card = doc.createElement("article");
       card.className = "rounded-xl border border-[#eee6ef] bg-[#faf7fc] p-3 flex items-start gap-3";
       const dateBox = doc.createElement("div");
-      dateBox.className = item.kind === "holiday" ? "w-14 shrink-0 rounded-lg bg-[#211C8A] px-2 py-2 text-center text-white" : "w-14 shrink-0 rounded-lg bg-[#94007D] px-2 py-2 text-center text-white";
+      dateBox.className = "w-14 shrink-0 rounded-lg px-2 py-2 text-center text-white";
+      dateBox.style.backgroundColor = item.color;
       const day = doc.createElement("span");
       day.className = "block text-xl font-bold leading-none tabular-nums";
       day.textContent = String(Number(item.date.slice(8, 10)));
@@ -1244,7 +1252,8 @@ function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoli
       detail.className = "mt-1 text-xs leading-5 text-[#756879]";
       detail.textContent = item.detail;
       const type = doc.createElement("span");
-      type.className = item.kind === "holiday" ? "mt-1 inline-block text-[10px] font-semibold text-[#211C8A]" : "mt-1 inline-block text-[10px] font-semibold text-[#94007D]";
+      type.className = "mt-1 inline-block text-[10px] font-semibold";
+      type.style.color = item.color;
       type.textContent = item.kind === "holiday" ? "วันสำคัญ / วันหยุดประเทศไทย" : "กิจกรรมโรงเรียน";
       content.append(heading, detail, type);
       card.append(dateBox, content);

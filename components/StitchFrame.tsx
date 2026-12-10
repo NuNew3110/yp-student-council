@@ -180,23 +180,26 @@ function installSharedMotionStyles(doc: Document) {
         box-shadow: 0 12px 28px rgba(33, 28, 138, .11), 0 0 16px rgba(217, 54, 217, .1);
       }
     }
-    section[aria-label="แบนเนอร์ประชาสัมพันธ์"] > div {
+    section[aria-label="แบนเนอร์ประชาสัมพันธ์"] {
       position: relative;
       isolation: isolate;
-      box-shadow: 0 14px 38px rgba(148, 0, 125, .13), 0 0 24px rgba(217, 54, 217, .10);
-      animation: ypSoftGlow 6s ease-in-out infinite;
     }
-    section[aria-label="แบนเนอร์ประชาสัมพันธ์"] > div::before {
+    section[aria-label="แบนเนอร์ประชาสัมพันธ์"]::before {
       content: "";
       position: absolute;
       z-index: -1;
-      inset: -22px -18px;
-      border-radius: 32px;
-      background: radial-gradient(ellipse at 50% 50%, rgba(217, 54, 217, .34) 0%, rgba(148, 0, 125, .19) 38%, rgba(33, 28, 138, .09) 62%, transparent 78%);
-      filter: blur(24px);
-      opacity: .82;
+      inset: 8px -24px;
+      border-radius: 40px;
+      background: radial-gradient(ellipse at 50% 50%, rgba(217, 54, 217, .36) 0%, rgba(148, 0, 125, .20) 38%, rgba(33, 28, 138, .09) 62%, transparent 78%);
+      filter: blur(28px);
+      opacity: .84;
       pointer-events: none;
       animation: ypHeaderAura 6s ease-in-out infinite;
+    }
+    section[aria-label="แบนเนอร์ประชาสัมพันธ์"] > div {
+      position: relative;
+      box-shadow: 0 14px 38px rgba(148, 0, 125, .13), 0 0 24px rgba(217, 54, 217, .10);
+      animation: ypSoftGlow 6s ease-in-out infinite;
     }
     #yp-shared-footer {
       position: relative;

@@ -6,9 +6,12 @@ let tokenExpiresAt = 0;
 const allowedFolders: Record<string, string> = {
   branding: "01 - Branding",
   announcements: "02 - Announcements",
+  activities: "06 - Activities",
   organization: "03 - Organization",
   projects: "04 - Projects",
+  albums: "05 - Gallery",
   tab: "05 - Gallery",
+  achievements: "07 - Achievements",
 };
 
 function requiredEnv(name: string) {

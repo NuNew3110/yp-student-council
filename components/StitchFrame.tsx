@@ -182,21 +182,21 @@ function installSharedMotionStyles(doc: Document) {
     }
     section[aria-label="แบนเนอร์ประชาสัมพันธ์"] > div {
       position: relative;
-      box-shadow: 0 12px 34px rgba(148, 0, 125, .14), 0 0 20px rgba(217, 54, 217, .16);
+      isolation: isolate;
+      box-shadow: 0 14px 38px rgba(148, 0, 125, .13), 0 0 24px rgba(217, 54, 217, .10);
       animation: ypSoftGlow 6s ease-in-out infinite;
     }
     section[aria-label="แบนเนอร์ประชาสัมพันธ์"] > div::before {
       content: "";
       position: absolute;
-      z-index: 5;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: linear-gradient(90deg, #94007D, #E879F9, #211C8A, #94007D);
-      background-size: 200% 100%;
-      animation: ypGradientFlow 7s linear infinite;
+      z-index: -1;
+      inset: -22px -18px;
+      border-radius: 32px;
+      background: radial-gradient(ellipse at 50% 50%, rgba(217, 54, 217, .34) 0%, rgba(148, 0, 125, .19) 38%, rgba(33, 28, 138, .09) 62%, transparent 78%);
+      filter: blur(24px);
+      opacity: .82;
       pointer-events: none;
+      animation: ypHeaderAura 6s ease-in-out infinite;
     }
     #yp-shared-footer {
       position: relative;

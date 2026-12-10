@@ -123,6 +123,38 @@ function ensureSharedFooter(doc: Document) {
   doc.body.appendChild(footer);
 }
 
+function installPageReveal(doc: Document) {
+  if (!doc.body || doc.documentElement.dataset.ypRevealInstalled === "true") return;
+  doc.documentElement.dataset.ypRevealInstalled = "true";
+  doc.body.style.opacity = "0";
+  doc.body.style.transition = "opacity 720ms cubic-bezier(.22, 1, .36, 1)";
+  doc.body.style.willChange = "opacity";
+
+  const waitForImages = Promise.all(Array.from(doc.images)
+    .filter((image) => image.loading !== "lazy")
+    .map((image) => {
+      if (image.complete) {
+        return typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve();
+      }
+      return new Promise<void>((resolve) => {
+        const finish = () => resolve();
+        image.addEventListener("load", finish, { once: true });
+        image.addEventListener("error", finish, { once: true });
+      }).then(() => typeof image.decode === "function" ? image.decode().catch(() => undefined) : undefined);
+    }));
+
+  const waitForFonts = doc.fonts?.ready ?? Promise.resolve();
+  void Promise.all([waitForImages, waitForFonts]).then(() => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!doc.body) return;
+      doc.body.style.opacity = "1";
+      doc.body.addEventListener("transitionend", () => {
+        doc.body?.style.removeProperty("will-change");
+      }, { once: true });
+    }));
+  });
+}
+
 function installSharedMotionStyles(doc: Document) {
   if (!doc.head || doc.getElementById("yp-shared-motion-styles")) return;
   const style = doc.createElement("style");
@@ -343,6 +375,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
   };
 
   const connectAll = () => {
+    installPageReveal(doc);
     installSharedMotionStyles(doc);
     ensureSharedFooter(doc);
     applyCouncilIdentity(doc);

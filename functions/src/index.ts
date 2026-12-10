@@ -71,3 +71,146 @@ export const publishScheduledNews = onSchedule(
     logger.info("Scheduled news published.", { count: dueBatch.length });
   },
 );
+
+
+type SyncedHoliday = {
+  sourceId: string;
+  date: string;
+  title: string;
+};
+
+function unescapeCalendarText(value: string): string {
+  return value
+    .replace(/\\n/gi, "\n")
+    .replace(/\\,/g, ",")
+    .replace(/\\;/g, ";")
+    .replace(/\\\\/g, "\\")
+    .trim();
+}
+
+function parseHolidayFeed(raw: string): SyncedHoliday[] {
+  const unfolded = raw.replace(/\r?\n[ \t]/g, "");
+  const rows: SyncedHoliday[] = [];
+
+  for (const block of unfolded.split(/BEGIN:VEVENT/i).slice(1)) {
+    const event = block.split(/END:VEVENT/i)[0] || "";
+    const uid = event.match(/^UID(?:;[^:]*)?:(.+)$/im)?.[1]?.trim();
+    const dateValue = event.match(/^DTSTART(?:;[^:]*)?:(.+)$/im)?.[1]?.trim();
+    const titleValue = event.match(/^SUMMARY(?:;[^:]*)?:(.*)$/im)?.[1];
+    const dateMatch = dateValue?.match(/^(\d{4})(\d{2})(\d{2})/);
+    const title = titleValue ? unescapeCalendarText(titleValue) : "";
+
+    if (!dateMatch || !title) continue;
+    const date = dateMatch[1] + "-" + dateMatch[2] + "-" + dateMatch[3];
+    const sourceId = uid || date + "|" + title;
+    rows.push({ sourceId, date, title });
+  }
+
+  return rows;
+}
+
+/**
+ * Imports events from the Thai holidays iCalendar feed every day.
+ * Source records publish automatically. Missing feed entries are never deleted,
+ * and records marked as manual/admin-overridden are never overwritten.
+ */
+export const syncCalendarHolidays = onSchedule(
+  {
+    schedule: "every day 03:20",
+    timeZone: "Asia/Bangkok",
+    region: "asia-southeast1",
+    maxInstances: 1,
+    retryCount: 3,
+  },
+  async () => {
+    const feedUrl =
+      "https://calendar.google.com/calendar/ical/th.th%23holiday%40group.v.calendar.google.com/public/basic.ics";
+    const response = await fetch(feedUrl, {
+      headers: { Accept: "text/calendar" },
+      signal: AbortSignal.timeout(20000),
+    });
+
+    if (!response.ok) {
+      throw new Error("Thai holiday feed returned HTTP " + response.status);
+    }
+
+    const raw = await response.text();
+    const holidays = parseHolidayFeed(raw);
+    if (holidays.length === 0) {
+      throw new Error("Thai holiday feed returned no parseable events; existing records were left unchanged.");
+    }
+
+    const { createHash } = await import("node:crypto");
+    const now = Timestamp.now();
+    let created = 0;
+    let updated = 0;
+    let protectedCount = 0;
+
+    for (let offset = 0; offset < holidays.length; offset += 400) {
+      const slice = holidays.slice(offset, offset + 400);
+      const refs = slice.map((item) => {
+        const key = createHash("sha256").update(item.sourceId).digest("hex").slice(0, 40);
+        return db.collection("calendarHolidays").doc("auto_" + key);
+      });
+      const existing = await db.getAll(...refs);
+      const batch = db.batch();
+      let writes = 0;
+
+      slice.forEach((item, index) => {
+        const ref = refs[index];
+        const snapshot = existing[index];
+        const previous = snapshot.data() || {};
+
+        if (
+          previous.origin === "manual" ||
+          previous.adminOverride === true ||
+          previous.sourceLocked === true
+        ) {
+          protectedCount += 1;
+          return;
+        }
+
+        const isNew = !snapshot.exists;
+        const changed =
+          isNew ||
+          previous.date !== item.date ||
+          previous.title !== item.title ||
+          previous.visible !== true ||
+          previous.status !== "approved";
+
+        if (!changed) return;
+
+        batch.set(
+          ref,
+          {
+            date: item.date,
+            title: item.title,
+            category: "public-holiday",
+            status: "approved",
+            visible: true,
+            origin: "source",
+            sourceId: item.sourceId,
+            sourceName: "Google Calendar — วันหยุดประเทศไทย",
+            sourceUrl: feedUrl,
+            sourceSyncedAt: now,
+            updatedAt: now,
+            ...(isNew ? { createdAt: now } : {}),
+          },
+          { merge: true },
+        );
+        writes += 1;
+        if (isNew) created += 1;
+        else updated += 1;
+      });
+
+      if (writes > 0) await batch.commit();
+    }
+
+    logger.info("Thai holiday calendar feed synchronized.", {
+      received: holidays.length,
+      created,
+      updated,
+      protected: protectedCount,
+    });
+  },
+);

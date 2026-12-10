@@ -124,34 +124,85 @@ function ensureSharedFooter(doc: Document) {
 }
 
 function installPageReveal(doc: Document) {
-  if (!doc.body || doc.documentElement.dataset.ypRevealInstalled === "true") return;
-  doc.documentElement.dataset.ypRevealInstalled = "true";
-  doc.body.style.opacity = "0";
-  doc.body.style.transition = "opacity 720ms cubic-bezier(.22, 1, .36, 1)";
-  doc.body.style.willChange = "opacity";
+  if (!doc.body) return;
+  if (doc.documentElement.dataset.ypRevealInstalled !== "true") {
+    doc.documentElement.dataset.ypRevealInstalled = "true";
+    doc.body.style.opacity = "0";
+    doc.body.style.transition = "opacity 720ms cubic-bezier(.22, 1, .36, 1)";
+    doc.body.style.willChange = "opacity";
 
-  const waitForImages = Promise.all(Array.from(doc.images)
-    .filter((image) => image.loading !== "lazy")
-    .map((image) => {
-      if (image.complete) {
-        return typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve();
-      }
-      return new Promise<void>((resolve) => {
-        const finish = () => resolve();
-        image.addEventListener("load", finish, { once: true });
-        image.addEventListener("error", finish, { once: true });
-      }).then(() => typeof image.decode === "function" ? image.decode().catch(() => undefined) : undefined);
-    }));
+    const waitForImages = Promise.all(Array.from(doc.images)
+      .filter((image) => image.loading !== "lazy")
+      .map((image) => {
+        if (image.complete) {
+          return typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve();
+        }
+        return new Promise<void>((resolve) => {
+          const finish = () => resolve();
+          image.addEventListener("load", finish, { once: true });
+          image.addEventListener("error", finish, { once: true });
+        }).then(() => typeof image.decode === "function" ? image.decode().catch(() => undefined) : undefined);
+      }));
 
-  const waitForFonts = doc.fonts?.ready ?? Promise.resolve();
-  void Promise.all([waitForImages, waitForFonts]).then(() => {
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (!doc.body) return;
-      doc.body.style.opacity = "1";
-      doc.body.addEventListener("transitionend", () => {
-        doc.body?.style.removeProperty("will-change");
-      }, { once: true });
-    }));
+    const waitForFonts = doc.fonts?.ready ?? Promise.resolve();
+    void Promise.all([waitForImages, waitForFonts]).then(() => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!doc.body) return;
+        doc.body.style.opacity = "1";
+        doc.body.addEventListener("transitionend", () => {
+          doc.body?.style.removeProperty("will-change");
+        }, { once: true });
+      }));
+    });
+  }
+
+  if (doc.documentElement.dataset.ypScrollRevealInstalled === "true") {
+    const existingObserver = (doc.defaultView as (Window & { __ypRevealObserver?: IntersectionObserver }) | null)?.__ypRevealObserver;
+    if (existingObserver) {
+      doc.querySelectorAll<HTMLElement>("main > section, main article, main [data-component-type='card'], main details").forEach((element) => {
+        if (element.dataset.ypRevealState) return;
+        element.dataset.ypRevealState = "pending";
+        existingObserver.observe(element);
+      });
+    }
+    return;
+  }
+
+  doc.documentElement.dataset.ypScrollRevealInstalled = "true";
+  const view = doc.defaultView as (Window & { __ypRevealObserver?: IntersectionObserver }) | null;
+  if (!view || !("IntersectionObserver" in view)) return;
+  const observer = new view.IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const element = entry.target as HTMLElement;
+      if (element.dataset.ypRevealState === "revealing" || element.dataset.ypRevealState === "visible") return;
+      element.dataset.ypRevealState = "revealing";
+      observer.unobserve(element);
+
+      const imagesReady = Promise.all(Array.from(element.querySelectorAll<HTMLImageElement>("img"))
+        .map((image) => {
+          if (image.complete) return typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve();
+          return new Promise<void>((resolve) => {
+            const finish = () => resolve();
+            image.addEventListener("load", finish, { once: true });
+            image.addEventListener("error", finish, { once: true });
+          }).then(() => typeof image.decode === "function" ? image.decode().catch(() => undefined) : undefined);
+        }));
+      void Promise.all([imagesReady, doc.fonts?.ready ?? Promise.resolve()]).then(() => {
+        if (!element.isConnected) return;
+        requestAnimationFrame(() => {
+          element.classList.add("yp-revealed");
+          element.dataset.ypRevealState = "visible";
+        });
+      });
+    });
+  }, { root: null, rootMargin: "0px 0px 72px 0px", threshold: 0.06 });
+  view.__ypRevealObserver = observer;
+
+  doc.querySelectorAll<HTMLElement>("main > section, main article, main [data-component-type='card'], main details").forEach((element) => {
+    if (element.dataset.ypRevealState) return;
+    element.dataset.ypRevealState = "pending";
+    observer.observe(element);
   });
 }
 
@@ -192,13 +243,21 @@ function installSharedMotionStyles(doc: Document) {
       0%, 100% { opacity: .58; transform: scaleX(.94); }
       50% { opacity: 1; transform: scaleX(1); }
     }
-    main > section {
-      animation: ypSectionEnter .65s cubic-bezier(.22, 1, .36, 1) both;
+    main > section,
+    main article,
+    main [data-component-type="card"],
+    main details {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+      transition: opacity .68s cubic-bezier(.22, 1, .36, 1), transform .68s cubic-bezier(.22, 1, .36, 1);
     }
-    main > section:nth-of-type(2) { animation-delay: .06s; }
-    main > section:nth-of-type(3) { animation-delay: .12s; }
-    main > section:nth-of-type(4) { animation-delay: .18s; }
-    main > section:nth-of-type(5) { animation-delay: .24s; }
+    main > section.yp-revealed,
+    main article.yp-revealed,
+    main [data-component-type="card"].yp-revealed,
+    main details.yp-revealed {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
     main article,
     main [data-component-type="card"],
     main a.rounded-xl {
@@ -253,6 +312,10 @@ function installSharedMotionStyles(doc: Document) {
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
       }
+      main > section, main article, main [data-component-type="card"], main details {
+        opacity: 1 !important;
+        transform: none !important;
+      }
     }
   `;
   doc.head.appendChild(style);
@@ -294,10 +357,15 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
   const installHomepageHeader = async () => {
     if (pageKey === "home" || doc.documentElement.dataset.ypHomepageHeader === "true") return;
     doc.documentElement.dataset.ypHomepageHeader = "loading";
-    const currentHeader = doc.querySelector<HTMLElement>("header");
-    // Keep the old header's space, but never flash its outdated contents while
-    // the shared homepage header is being prepared.
-    if (currentHeader) currentHeader.style.visibility = "hidden";
+    const currentHeaders = Array.from(doc.querySelectorAll<HTMLElement>("header"));
+    const currentHeader = currentHeaders[0] || null;
+    // Hide every legacy header/menu before preparing the shared navigation.
+    // Old page templates sometimes keep a second menu outside their header.
+    currentHeaders.forEach((legacyHeader) => { legacyHeader.style.visibility = "hidden"; });
+    doc.querySelectorAll<HTMLElement>("body nav:not(main nav):not(header nav)").forEach((legacyMenu) => {
+      legacyMenu.style.visibility = "hidden";
+      legacyMenu.setAttribute("data-yp-legacy-menu", "true");
+    });
     try {
       const response = await fetch(isMobile ? "/stitch/home/mobile.html" : "/stitch/home/desktop.html", { cache: "no-cache" });
       if (!response.ok) throw new Error("Unable to load the homepage header template");
@@ -313,9 +381,12 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       if (councilLogo) councilLogo.src = "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
       if (currentHeader) currentHeader.replaceWith(header);
       else doc.body.insertBefore(header, doc.body.firstChild);
+      // Remove duplicate legacy headers and top-level navigation entirely:
+      // the shared homepage header/menu is the only public-site navigation.
+      currentHeaders.slice(1).forEach((legacyHeader) => legacyHeader.remove());
+      doc.querySelectorAll<HTMLElement>('nav[data-yp-legacy-menu], nav#mobile-menu').forEach((legacyMenu) => legacyMenu.remove());
 
       if (isMobile) {
-        doc.querySelector("nav#mobile-menu")?.remove();
         const sourceMenu = templateDoc.querySelector("nav#mobile-menu");
         if (sourceMenu) {
           const menu = doc.importNode(sourceMenu, true);
@@ -346,8 +417,11 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       bindLinks();
     } catch (error) {
       // If the template cannot be loaded, restore the page's original header.
-      const visibleHeader = doc.querySelector<HTMLElement>("header");
-      if (visibleHeader) visibleHeader.style.visibility = "visible";
+      // Do not resurrect an outdated menu if the shared template fails.
+      // Keep the page content available and report the template error.
+      doc.querySelectorAll<HTMLElement>("header, nav[data-yp-legacy-menu]").forEach((element) => {
+        element.style.visibility = "hidden";
+      });
       doc.documentElement.dataset.ypHomepageHeader = "error";
       console.error("Could not apply the shared homepage header:", error);
     }

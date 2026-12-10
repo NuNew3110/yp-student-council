@@ -1111,9 +1111,20 @@ type CalendarDocument = Document & {
   __ypCalendarMonth?: string;
   __ypCalendarRows?: PublicRow[];
   __ypCalendarHolidays?: CalendarHoliday[];
+  __ypCalendarAutomaticHolidays?: CalendarHoliday[];
+  __ypCalendarManualHolidays?: CalendarHoliday[];
   __ypCalendarBound?: boolean;
   __ypHolidayLoadStarted?: boolean;
 };
+
+function mergeCalendarHolidays(...groups: CalendarHoliday[][]) {
+  const unique = new Map<string, CalendarHoliday>();
+  groups.flat().forEach((item) => {
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date) || !item.title.trim()) return;
+    unique.set(item.date + "|" + item.title, item);
+  });
+  return Array.from(unique.values()).sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
+}
 
 function calendarDate(value?: string) {
   if (!value) return "";
@@ -1318,7 +1329,10 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           const calendarDoc = frameDoc as CalendarDocument;
           const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
           if (errorNode) errorNode.textContent = "";
-          renderCalendar(frameDoc, rows, calendarDoc.__ypCalendarHolidays || []);
+          renderCalendar(frameDoc, rows, mergeCalendarHolidays(
+            calendarDoc.__ypCalendarAutomaticHolidays || [],
+            calendarDoc.__ypCalendarManualHolidays || [],
+          ));
 
         } else {
           renderPublicCards(frameDoc,pageKey,rows);
@@ -1339,14 +1353,40 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
             .map((item) => item.data())
             .filter((item) => item.visible === true && typeof item.date === "string" && typeof item.title === "string")
             .map((item) => ({ date: String(item.date), title: String(item.title) }));
-          calendarDoc.__ypCalendarHolidays = holidays;
-          renderCalendar(frameDoc, calendarDoc.__ypCalendarRows || [], holidays);
+          calendarDoc.__ypCalendarManualHolidays = holidays;
+          const merged = mergeCalendarHolidays(calendarDoc.__ypCalendarAutomaticHolidays || [], holidays);
+          calendarDoc.__ypCalendarHolidays = merged;
+          renderCalendar(frameDoc, calendarDoc.__ypCalendarRows || [], merged);
         },
         (error) => {
           const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
           if (errorNode) errorNode.textContent = "โหลดวันสำคัญไม่สำเร็จ: " + error.message;
         },
       ) : () => {};
+      if (pageKey === "calendar") {
+        const calendarDoc = frameDoc as CalendarDocument;
+        const controller = new AbortController();
+        fetch("/api/calendar/holidays", { cache: "no-store", signal: controller.signal })
+          .then(async (response) => {
+            if (!response.ok) throw new Error("โหลดวันสำคัญอัตโนมัติไม่สำเร็จ (" + response.status + ")");
+            return response.json() as Promise<{ holidays?: CalendarHoliday[] }>;
+          })
+          .then((result) => {
+            calendarDoc.__ypCalendarAutomaticHolidays = Array.isArray(result.holidays) ? result.holidays : [];
+            const merged = mergeCalendarHolidays(
+              calendarDoc.__ypCalendarAutomaticHolidays,
+              calendarDoc.__ypCalendarManualHolidays || [],
+            );
+            calendarDoc.__ypCalendarHolidays = merged;
+            renderCalendar(frameDoc, calendarDoc.__ypCalendarRows || [], merged);
+          })
+          .catch((error: unknown) => {
+            if (error instanceof Error && error.name === "AbortError") return;
+            const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
+            if (errorNode) errorNode.textContent = "โหลดวันสำคัญอัตโนมัติไม่สำเร็จ: " + (error instanceof Error ? error.message : "เกิดข้อผิดพลาด");
+          });
+        cleanups.push(() => controller.abort());
+      }
       const stopOrganization = pageKey==="organization" ? onSnapshot(query(collection(firestore,"organizationMembers"),where("visible","==",true)),snapshot=>{
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
         renderOrganization(frameDoc,rows);

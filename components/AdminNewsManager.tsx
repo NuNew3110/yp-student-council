@@ -324,7 +324,7 @@ export default function AdminNewsManager() {
               {form.type === "ประกาศ" && (
                 <label className="sm:col-span-2 flex items-start gap-3 rounded-xl border border-[#ead6e8] bg-[#fff8fc] p-3.5 text-sm text-[#34283a]">
                   <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="mt-0.5 size-4 accent-[#94007D]" />
-                  <span><strong className="block">เพิ่มภาพนี้ลงสไลด์ประกาศหน้าแรก</strong><span className="mt-0.5 block text-xs text-[#817584]">ภาพประกาศนี้จะเลื่อนแสดงอัตโนมัติในช่องสี่เหลี่ยมเดิมบนหน้าแรก สามารถกดลูกศรหรือจุดเพื่อเลื่อนเองได้</span></span>
+                  <span><strong className="block">เพิ่มภาพนี้ลงสไลด์ประกาศหน้าแรก</strong><span className="mt-0.5 block text-xs text-[#817584]">ภาพจะแสดงเป็นแบนเนอร์ประกาศเด่นบนหน้าแรก แนะนำขนาด 1600 × 600 พิกเซล (อัตราส่วน 8:3) เพื่อให้ภาพคมชัดและจัดวางได้สวยงาม</span></span>
                 </label>
               )}
               <label className={labelClass}>กำหนดเวลาเผยแพร่ (เวลาไทย)
@@ -339,8 +339,9 @@ export default function AdminNewsManager() {
               <div className="sm:col-span-2">
                 <ImageUploadField label="ภาพประกาศ / ภาพกิจกรรม" value={form.coverImage} onChange={(url) => setForm({ ...form, coverImage: url })} folder="announcements" hint="ประกาศที่เลือกเป็นประกาศเด่นหน้าแรกควรมีภาพ เพื่อให้ปรากฏในสไลด์ภาพ" />
               </div>
-              <label className={labelClass}>ลิงก์ที่เกี่ยวข้อง
-                <input value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} className={inputClass} placeholder="https://..." />
+              <label className={`${labelClass} sm:col-span-2`}>ลิงก์เพิ่มเติม (ไม่บังคับ)
+                <input type="url" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} className={inputClass} placeholder="https://..." />
+                <span className="text-xs font-normal text-[#817584]">ใส่ลิงก์ Google Forms หรือหน้ารายละเอียดกิจกรรมก็ได้ หากไม่มีลิงก์ให้เว้นว่าง ระบบจะไม่แสดงปุ่มบนหน้าเว็บ</span>
               </label>
               <label className={`${labelClass} sm:col-span-2`}>สถานะ
                 <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as typeof form.status })} className={inputClass}>

@@ -15,7 +15,6 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
     { href: "/activities", id: "activities", label: "กิจกรรม" },
     { href: "/project-tracking", id: "projects", label: "ติดตามโครงการ" },
     { href: "/online-voting", id: "voting", label: "โหวตออนไลน์" },
-    { href: "/#categories", id: "categories", label: "หมวดหมู่ทั้งหมด" },
   ];
   const mobileLinks = [
     { href: "/", id: "top", label: "หน้าหลัก" },

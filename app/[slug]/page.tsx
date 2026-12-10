@@ -31,29 +31,30 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
   return (
     <main className="min-h-screen bg-white text-[#211c35]">
       <header className="sticky top-0 z-40 border-b border-[#e6dce4] bg-white">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5 lg:px-6">
-          <Link href="/" className="flex min-w-0 items-center gap-2">
-            <img src={logo} alt="ตราสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์" className="h-10 w-10 shrink-0 object-contain" />
+        <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-3 px-5 lg:h-16 lg:gap-4 lg:px-6">
+          <Link href="/" aria-label="กลับสู่หน้าหลัก SCYP STUDENT COUNCIL" className="flex min-w-0 items-center gap-2">
+            <img src={logo} alt="ตราสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์" className="h-8 w-8 shrink-0 object-contain lg:h-10 lg:w-10" />
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-extrabold leading-tight text-[#211c8a]">SCYP STUDENT COUNCIL</span>
-              <span className="hidden text-xs text-[#716b7c] sm:block">สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
+              <span className="truncate text-sm font-extrabold leading-tight text-[#211c8a] lg:text-base">SCYP STUDENT COUNCIL</span>
+              <span className="hidden text-xs text-[#716b7c] lg:block">สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
+              <span className="text-[10px] font-semibold leading-tight text-[#94007d] lg:hidden">สภานักเรียน ปีการศึกษา 2569</span>
             </span>
           </Link>
-          <nav aria-label="เมนูหลัก" className="hidden items-center gap-6 xl:flex">
-            <Link href="/" className="text-sm font-semibold text-[#716b7c] hover:text-[#94007d]">หน้าหลัก</Link>
-            <Link href="/activities" className={isActivities ? "text-sm font-bold text-[#94007d]" : "text-sm font-semibold text-[#716b7c] hover:text-[#94007d]"}>กิจกรรม</Link>
-            <Link href="/project-tracking" className="text-sm font-semibold text-[#716b7c] hover:text-[#94007d]">ติดตามโครงการ</Link>
-            <Link href="/online-voting" className="text-sm font-semibold text-[#716b7c] hover:text-[#94007d]">โหวตออนไลน์</Link>
-            <Link href="/#categories" className="text-sm font-semibold text-[#716b7c] hover:text-[#94007d]">หมวดหมู่ทั้งหมด</Link>
+          <nav aria-label="เมนูหลัก" className="hidden items-center gap-6 lg:flex">
+            <Link href="/" className="text-sm font-semibold text-[#716b7c] transition hover:text-[#94007d]">หน้าหลัก</Link>
+            <Link href="/activities" aria-current="page" className="text-sm font-bold text-[#94007d]">กิจกรรม</Link>
+            <Link href="/project-tracking" className="text-sm font-semibold text-[#716b7c] transition hover:text-[#94007d]">ติดตามโครงการ</Link>
+            <Link href="/online-voting" className="text-sm font-semibold text-[#716b7c] transition hover:text-[#94007d]">โหวตออนไลน์</Link>
+            <Link href="/#categories" className="text-sm font-semibold text-[#716b7c] transition hover:text-[#94007d]">หมวดหมู่ทั้งหมด</Link>
           </nav>
           <div className="flex shrink-0 items-center gap-2">
-            <span className="inline-flex max-w-[150px] whitespace-normal rounded-full border border-[#e6dce4] bg-[#faf7fc] px-2.5 py-1.5 text-center text-[10px] font-semibold leading-tight text-[#211c8a] sm:max-w-none sm:px-3 sm:text-xs">สภานักเรียน ปีการศึกษา 2569</span>
-            <Link href="/contact" className="hidden rounded-full bg-[#94007d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#7b0068] sm:inline-flex">ช่องทางติดต่อ</Link>
-            <details className="relative xl:hidden">
+            <span className="hidden whitespace-nowrap rounded-full border border-[#e6dce4] bg-[#faf7fc] px-3 py-1.5 text-xs font-semibold text-[#211c8a] lg:inline-flex">สภานักเรียน ปีการศึกษา 2569</span>
+            <Link href="/contact" className="hidden rounded-full bg-[#94007d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#7b0068] sm:inline-flex lg:inline-flex">ช่องทางติดต่อ</Link>
+            <details className="relative lg:hidden">
               <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full border border-[#e6dce4] bg-[#faf7fc] text-xl text-[#211c8a]" aria-label="เปิดเมนู">☰</summary>
               <nav aria-label="เมนูมือถือ" className="absolute right-0 top-11 z-50 grid w-56 gap-1 rounded-2xl border border-[#e6dce4] bg-white p-2 shadow-xl">
                 <Link href="/" className="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#55414d] hover:bg-[#faf7fc]">หน้าหลัก</Link>
-                <Link href="/activities" className="rounded-lg bg-[#ffecf5] px-3 py-2.5 text-sm font-bold text-[#94007d]">กิจกรรม</Link>
+                <Link href="/activities" aria-current="page" className="rounded-lg bg-[#ffecf5] px-3 py-2.5 text-sm font-bold text-[#94007d]">กิจกรรม</Link>
                 <Link href="/project-tracking" className="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#55414d] hover:bg-[#faf7fc]">ติดตามโครงการ</Link>
                 <Link href="/online-voting" className="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#55414d] hover:bg-[#faf7fc]">โหวตออนไลน์</Link>
                 <Link href="/organization" className="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#55414d] hover:bg-[#faf7fc]">โครงสร้างสภาฯ</Link>

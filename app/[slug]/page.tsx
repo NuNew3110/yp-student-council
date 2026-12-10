@@ -4,6 +4,7 @@ import StitchFrame from "@/components/StitchFrame";
 import PublicSiteHeader from "@/components/PublicSiteHeader";
 import PublicFeedbackForm from "@/components/PublicFeedbackForm";
 import PublicNewsList from "@/components/PublicNewsList";
+import PublicPageMotion from "@/components/PublicPageMotion";
 
 const stitchPages: Record<string, { title: string; folder: string }> = {
   "online-voting": { title: "ระบบโหวตออนไลน์", folder: "online-voting" },
@@ -31,6 +32,7 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
   const logo = "https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj";
   return (
     <main className="min-h-screen bg-white text-[#211c35]">
+      <PublicPageMotion />
       <PublicSiteHeader activePage={type} />
       <section className="bg-[linear-gradient(120deg,#fff7fb_0%,#fff_55%,#f7f4ff_100%)]">
         <div className="mx-auto max-w-[1200px] px-5 py-10 md:px-6 md:py-14">

@@ -341,7 +341,7 @@ export default function AdminNewsManager() {
               </div>
               <label className={`${labelClass} sm:col-span-2`}>ลิงก์เพิ่มเติม (ไม่บังคับ)
                 <input type="url" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} className={inputClass} placeholder="https://..." />
-                <span className="text-xs font-normal text-[#817584]">ใส่ลิงก์ Google Forms หรือหน้ารายละเอียดกิจกรรมก็ได้ หากไม่มีลิงก์ให้เว้นว่าง ระบบจะไม่แสดงปุ่มบนหน้าเว็บ</span>
+                <span className="text-xs font-normal text-[#817584]">ใส่ URL เว็บไซต์หรือหน้ารายละเอียดที่เกี่ยวข้องได้ตามต้องการ หากไม่มีลิงก์ให้เว้นว่าง ระบบจะไม่แสดงปุ่มบนหน้าเว็บ</span>
               </label>
               <label className={`${labelClass} sm:col-span-2`}>สถานะ
                 <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as typeof form.status })} className={inputClass}>

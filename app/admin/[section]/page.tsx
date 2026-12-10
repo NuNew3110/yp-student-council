@@ -14,6 +14,7 @@ const adminSections = [
   "contact",
   "feedback",
   "archive",
+  "holidays",
 ] as const;
 
 type AdminSection = (typeof adminSections)[number];

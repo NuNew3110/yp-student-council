@@ -690,6 +690,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
+    // Keep the desktop navigation limited to the four approved menu items.
+    document.querySelectorAll('header nav a[href="#categories"]').forEach((link) => link.remove());
+
     let currentSlide = 0;
     const slides = document.querySelectorAll('.hero-slide');
     const dots = document.querySelectorAll('.slide-dot');

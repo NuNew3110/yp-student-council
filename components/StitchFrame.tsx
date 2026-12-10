@@ -1311,8 +1311,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
             calendarDoc.__ypHolidayLoadStarted = true;
             fetch("/api/calendar/holidays")
               .then((response) => response.ok ? response.json() : Promise.reject(new Error("Holiday feed unavailable")))
-              .then((data: { holidays?: CalendarHoliday[] }) => renderCalendar(frameDoc, rows, Array.isArray(data.holidays) ? data.holidays : []))
-              .catch(() => renderCalendar(frameDoc, rows, []));
+              .then((data: { holidays?: CalendarHoliday[] }) => renderCalendar(frameDoc, calendarDoc.__ypCalendarRows || rows, Array.isArray(data.holidays) ? data.holidays : []))
+              .catch(() => renderCalendar(frameDoc, calendarDoc.__ypCalendarRows || rows, []));
           }
         } else {
           renderPublicCards(frameDoc,pageKey,rows);

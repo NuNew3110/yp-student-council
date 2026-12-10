@@ -91,6 +91,38 @@ function applyCouncilIdentity(doc: Document) {
   });
 }
 
+function ensureSharedFooter(doc: Document) {
+  if (!doc.body || doc.getElementById("yp-shared-footer")) return;
+
+  // Remove only the existing page-level council footer; keep card-level footers intact.
+  Array.from(doc.querySelectorAll<HTMLElement>("footer")).forEach((footer) => {
+    const hasCouncilLogo = !!footer.querySelector('img[alt*="ตราสภานักเรียน"]');
+    const links = Array.from(footer.querySelectorAll<HTMLAnchorElement>("a[href]")).map((link) => link.getAttribute("href"));
+    const isCouncilFooter = hasCouncilLogo || (links.includes("#contact") && links.includes("#admin"));
+    if (isCouncilFooter) footer.remove();
+  });
+
+  const footer = doc.createElement("footer");
+  footer.id = "yp-shared-footer";
+  footer.className = "bg-light-surface-container-low border-t border-light-outline-variant py-section-sm";
+  footer.innerHTML = `
+    <div class="max-w-[1200px] mx-auto px-gutter-lg flex flex-col md:flex-row items-center md:items-center justify-between gap-gutter-lg">
+      <a href="/" aria-label="กลับหน้าหลัก SCYP STUDENT COUNCIL" class="flex items-center gap-gutter-md no-underline">
+        <img src="/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP" alt="ตราสภานักเรียน" class="w-12 h-12 object-contain">
+        <span class="flex flex-col gap-gutter-xs">
+          <strong class="font-title text-title-md text-light-secondary">SCYP STUDENT COUNCIL</strong>
+          <span class="font-body text-body-md text-light-on-surface-variant">สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
+        </span>
+      </a>
+      <nav aria-label="ลิงก์ท้ายเว็บไซต์" class="flex flex-wrap items-center justify-center gap-gutter-lg">
+        <a href="#contact" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">ติดต่อสภาฯ</a>
+        <a href="#faq" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">คำถามที่พบบ่อย</a>
+        <a href="#admin" class="font-label text-label-lg text-light-secondary hover:underline">สำหรับผู้ดูแลระบบ</a>
+      </nav>
+    </div>`;
+  doc.body.appendChild(footer);
+}
+
 function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: boolean) {
   const doc = frame.contentDocument;
   if (!doc) return;

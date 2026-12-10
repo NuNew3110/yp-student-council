@@ -207,12 +207,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </nav>
 
         <div class="flex items-center gap-gutter-sm">
-          <label for="year-select" class="sr-only">เลือกปีการศึกษา</label>
-          <select id="year-select" class="rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-mono text-mono-md text-light-secondary focus:ring-light-primary focus:border-light-primary">
-            <option value="2569" selected>ปีการศึกษา 2569</option>
-            <option value="2568">ปีการศึกษา 2568</option>
-            <option value="2567">ปีการศึกษา 2567</option>
-          </select>
+          <span class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-secondary">รุ่นปีล่าสุด</span>
 
           <a href="#contact" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-transform duration-state-change ease-state-change active:scale-95">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">contact_support</span>

@@ -123,6 +123,101 @@ function ensureSharedFooter(doc: Document) {
   doc.body.appendChild(footer);
 }
 
+function installSharedMotionStyles(doc: Document) {
+  if (!doc.head || doc.getElementById("yp-shared-motion-styles")) return;
+  const style = doc.createElement("style");
+  style.id = "yp-shared-motion-styles";
+  style.textContent = `
+    @keyframes ypGradientFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes ypSectionEnter {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ypSoftGlow {
+      0%, 100% { box-shadow: 0 12px 34px rgba(148, 0, 125, .12), 0 0 18px rgba(217, 54, 217, .12); }
+      50% { box-shadow: 0 16px 42px rgba(148, 0, 125, .2), 0 0 30px rgba(217, 54, 217, .22); }
+    }
+    html { scroll-behavior: smooth; }
+    header { isolation: isolate; }
+    header::after {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 3px;
+      background: linear-gradient(90deg, #94007D, #D946EF, #211C8A, #94007D);
+      background-size: 200% 100%;
+      animation: ypGradientFlow 9s linear infinite;
+      pointer-events: none;
+    }
+    main > section {
+      animation: ypSectionEnter .65s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    main > section:nth-of-type(2) { animation-delay: .06s; }
+    main > section:nth-of-type(3) { animation-delay: .12s; }
+    main > section:nth-of-type(4) { animation-delay: .18s; }
+    main > section:nth-of-type(5) { animation-delay: .24s; }
+    main article,
+    main [data-component-type="card"],
+    main a.rounded-xl {
+      transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      main article:hover,
+      main [data-component-type="card"]:hover,
+      main a.rounded-xl:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(33, 28, 138, .11), 0 0 16px rgba(217, 54, 217, .1);
+      }
+    }
+    section[aria-label="แบนเนอร์ประชาสัมพันธ์"] > div {
+      position: relative;
+      box-shadow: 0 12px 34px rgba(148, 0, 125, .14), 0 0 20px rgba(217, 54, 217, .16);
+      animation: ypSoftGlow 6s ease-in-out infinite;
+    }
+    section[aria-label="แบนเนอร์ประชาสัมพันธ์"] > div::before {
+      content: "";
+      position: absolute;
+      z-index: 5;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #94007D, #E879F9, #211C8A, #94007D);
+      background-size: 200% 100%;
+      animation: ypGradientFlow 7s linear infinite;
+      pointer-events: none;
+    }
+    #yp-shared-footer {
+      position: relative;
+      border-top: 1px solid rgba(148, 0, 125, .18);
+    }
+    #yp-shared-footer::before {
+      content: "";
+      position: absolute;
+      top: -2px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #94007D, #D946EF, #211C8A);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  `;
+  doc.head.appendChild(style);
+}
+
 function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: boolean) {
   const doc = frame.contentDocument;
   if (!doc) return;
@@ -159,6 +254,10 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
   const installHomepageHeader = async () => {
     if (pageKey === "home" || doc.documentElement.dataset.ypHomepageHeader === "true") return;
     doc.documentElement.dataset.ypHomepageHeader = "loading";
+    const currentHeader = doc.querySelector<HTMLElement>("header");
+    // Keep the old header's space, but never flash its outdated contents while
+    // the shared homepage header is being prepared.
+    if (currentHeader) currentHeader.style.visibility = "hidden";
     try {
       const response = await fetch(isMobile ? "/stitch/home/mobile.html" : "/stitch/home/desktop.html", { cache: "no-cache" });
       if (!response.ok) throw new Error("Unable to load the homepage header template");
@@ -166,8 +265,8 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       const templateDoc = new DOMParser().parseFromString(html, "text/html");
       const sourceHeader = templateDoc.querySelector("header");
       if (!sourceHeader) throw new Error("Homepage header template is missing");
-      const currentHeader = doc.querySelector("header");
-      const header = doc.importNode(sourceHeader, true);
+      const header = doc.importNode(sourceHeader, true) as HTMLElement;
+      header.style.visibility = "hidden";
       // Use the council's uploaded logo as the reliable default on every shared header.
       // The Firestore branding listener can still replace it with a newer configured logo.
       const councilLogo = header.querySelector<HTMLImageElement>('img[alt*="ตราสภานักเรียน"]');
@@ -195,12 +294,20 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
         const lineLink = header.querySelector<HTMLAnchorElement>('a[href="#line-oa"]');
         if (lineLink) lineLink.href = "#contact";
       }
+      // Wait for the shared logo to decode before revealing the new header.
+      await Promise.all(Array.from(header.querySelectorAll<HTMLImageElement>("img")).map((image) =>
+        typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve()
+      ));
+      header.style.visibility = "visible";
       doc.documentElement.dataset.ypHomepageHeader = "true";
       applyCouncilIdentity(doc);
       connectHomeNavigation(doc);
       setActiveNavigation();
       bindLinks();
     } catch (error) {
+      // If the template cannot be loaded, restore the page's original header.
+      const visibleHeader = doc.querySelector<HTMLElement>("header");
+      if (visibleHeader) visibleHeader.style.visibility = "visible";
       doc.documentElement.dataset.ypHomepageHeader = "error";
       console.error("Could not apply the shared homepage header:", error);
     }
@@ -228,6 +335,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
   };
 
   const connectAll = () => {
+    installSharedMotionStyles(doc);
     ensureSharedFooter(doc);
     applyCouncilIdentity(doc);
     connectHomeNavigation(doc);

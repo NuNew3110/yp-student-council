@@ -57,9 +57,6 @@ export default function PublicPageMotion() {
       }));
     });
 
-    const targets = Array.from(document.querySelectorAll<HTMLElement>(
-      "main > section, main article, main [class*='rounded-3xl'], main details"
-    ));
     const reveal = (element: HTMLElement) => {
       const imagePromises = Array.from(element.querySelectorAll<HTMLImageElement>("img")).map((image) => {
         if (image.complete) return typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve();

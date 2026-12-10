@@ -1263,11 +1263,7 @@ function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoli
       const detail = doc.createElement("p");
       detail.className = "mt-1 text-xs leading-5 text-[#756879]";
       detail.textContent = item.detail;
-      const type = doc.createElement("span");
-      type.className = "mt-1 inline-block text-[10px] font-semibold";
-      type.style.color = item.color;
-      type.textContent = item.kind === "holiday" ? "วันสำคัญ / วันหยุด / เทศกาล" : "กิจกรรมโรงเรียน";
-      content.append(heading, detail, type);
+      content.append(heading, detail);
       card.append(dateBox, content);
       list.appendChild(card);
     });

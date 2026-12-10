@@ -1027,7 +1027,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  if(button){button.disabled=true;button.textContent="ระบบลงคะแนนอยู่ระหว่างพัฒนา";}
  if(message)message.textContent="แสดงผลคะแนนรวมเท่านั้น ยังไม่เปิดรับการลงคะแนนจริง";
 }
-type PublicRow = { id:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; startTime?:string; endTime?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; };
+type PublicRow = { id:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; };
 const publicPageConfig: Record<string,{collection:string;selector:string}> = {
  "project-tracking":{collection:"projects",selector:"article.project-card"},
  "past-activities":{collection:"news",selector:'article[data-component-id="card-past"]'},
@@ -1075,7 +1075,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[]) {
    else if(pageKey==="gallery"){anchor.removeAttribute("href");anchor.setAttribute("aria-disabled","true");anchor.classList.add("pointer-events-none","opacity-50");}
   }
   const date=card.querySelector<HTMLElement>(".font-mono, time");
-  if(date&&row.eventDate)date.textContent=formatThaiDate(row.eventDate);
+  if(date&&row.eventDate){const startLabel=formatThaiDate(row.eventDate);const endLabel=row.eventEndDate?formatThaiDate(row.eventEndDate):"";date.textContent=pageKey==="calendar"&&endLabel&&row.eventEndDate!==row.eventDate?startLabel+" – "+endLabel:startLabel;}
   const badge=card.querySelector<HTMLElement>("[data-status],.badge-status");
   if(badge&&row.status)badge.textContent=row.status==="completed"||row.status==="done"?"เสร็จสิ้น":row.status==="in-progress"||row.status==="active"?"กำลังดำเนินการ":row.status;
   if(pageKey==="project-tracking"){

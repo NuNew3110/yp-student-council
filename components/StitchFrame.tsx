@@ -1328,7 +1328,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const renderPageRows=()=>{if(pageKey!=="calendar"&&pageConfig)renderPublicCards(frameDoc,pageKey,publicRows,publicYears);};
       const stopAcademicYears=onSnapshot(collection(firestore,"academicYears"),snapshot=>{publicYears=snapshot.docs.map(item=>String(item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));renderPageRows();});
       const stopPublicCollection = pageConfig ? onSnapshot(query(collection(firestore, pageConfig.collection), where("visible", "==", true)), (snapshot) => {
-        const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
+        const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));publicRows=rows;
         if (pageKey === "calendar") {
           const calendarDoc = frameDoc as CalendarDocument;
           const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");

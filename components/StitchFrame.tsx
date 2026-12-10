@@ -482,6 +482,8 @@ function renderHomeProjects(doc: Document, items: HomeProject[]) {
     .sort((a, b) => (b.progress || 0) - (a.progress || 0)).slice(0, 2);
   const section = doc.querySelector<HTMLElement>("section#projects");
   if (!section) return;
+  const heading = section.querySelector<HTMLElement>("h2");
+  if (heading) heading.textContent = `กิจกรรมประจำปีการศึกษา ${selectedYear}`;
   const grid = section.querySelector<HTMLElement>(".grid") || section;
   const template = grid.querySelector<HTMLElement>("article");
   if (!template) return;

@@ -81,7 +81,7 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
         <div className="scyp-mobile-actions">
           <Link href="/contact" className="scyp-mobile-line">LINE OA</Link>
           <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "ปิดเมนู" : "เปิดเมนู"} aria-expanded={menuOpen} className="scyp-mobile-menu-button">
-            <span aria-hidden="true">☰</span>
+            <span className="material-symbols-outlined" aria-hidden="true">menu</span>
           </button>
         </div>
       </header>

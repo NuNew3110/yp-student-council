@@ -15,8 +15,9 @@ import AdminBrandingManager from "@/components/AdminBrandingManager";
 import AdminContactManager from "@/components/AdminContactManager";
 import AdminFeedbackManager from "@/components/AdminFeedbackManager";
 import AdminArchiveManager from "@/components/AdminArchiveManager";
+import AdminHolidayManager from "@/components/AdminHolidayManager";
 
-type Section = "dashboard" | "news" | "projects" | "voting" | "organization" | "pages" | "text-editor" | "branding" | "contact" | "feedback" | "archive";
+type Section = "dashboard" | "news" | "projects" | "voting" | "organization" | "pages" | "text-editor" | "branding" | "contact" | "feedback" | "archive" | "holidays";
 
 const sections: { id: Section; label: string; short: string; description: string }[] = [
   { id: "dashboard", label: "ภาพรวมระบบ", short: "ภาพรวม", description: "ติดตามสถานะข้อมูลและงานที่ต้องดำเนินการจากฐานข้อมูลจริง" },
@@ -30,6 +31,7 @@ const sections: { id: Section; label: string; short: string; description: string
   { id: "contact", label: "ช่องทางติดต่อ", short: "ติดต่อ", description: "จัดการลิงก์โซเชียล อีเมล สถานที่ และเวลาทำการ" },
   { id: "feedback", label: "ข้อเสนอแนะนักเรียน", short: "ข้อเสนอแนะ", description: "ตรวจสอบ รับเรื่อง มอบหมาย และติดตามการตอบกลับ" },
   { id: "archive", label: "ปีการศึกษาและสำรองข้อมูล", short: "คลังข้อมูล", description: "ตั้งค่าปีการศึกษา จัดการผู้ดูแล และสำรองข้อมูล" },
+  { id: "holidays", label: "ตรวจทานวันสำคัญ", short: "วันสำคัญ", description: "ตรวจแหล่งข้อมูล เพิ่มข้อเสนอ และอนุมัติวันสำคัญก่อนเผยแพร่ลงปฏิทิน" },
 ];
 
 export default function AdminWorkspace({ section }: { section: Section }) {
@@ -103,6 +105,7 @@ export default function AdminWorkspace({ section }: { section: Section }) {
           {active === "contact" && <AdminContactManager />}
           {active === "feedback" && <AdminFeedbackManager />}
           {active === "archive" && <AdminArchiveManager />}
+          {active === "holidays" && <AdminHolidayManager />}
         </main>
       </div>
 

@@ -1319,13 +1319,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
           if (errorNode) errorNode.textContent = "";
           renderCalendar(frameDoc, rows, calendarDoc.__ypCalendarHolidays || []);
-          if (!calendarDoc.__ypHolidayLoadStarted) {
-            calendarDoc.__ypHolidayLoadStarted = true;
-            fetch("/api/calendar/holidays")
-              .then((response) => response.ok ? response.json() : Promise.reject(new Error("Holiday feed unavailable")))
-              .then((data: { holidays?: CalendarHoliday[] }) => renderCalendar(frameDoc, calendarDoc.__ypCalendarRows || rows, Array.isArray(data.holidays) ? data.holidays : []))
-              .catch(() => renderCalendar(frameDoc, calendarDoc.__ypCalendarRows || rows, []));
-          }
+
         } else {
           renderPublicCards(frameDoc,pageKey,rows);
         }
@@ -1337,6 +1331,22 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           console.error("Public content subscription failed:", pageKey, error);
         }
       }) : () => {};
+      const stopCalendarHolidays = pageKey === "calendar" ? onSnapshot(
+        query(collection(firestore, "calendarHolidays"), where("status", "==", "approved")),
+        (snapshot) => {
+          const calendarDoc = frameDoc as CalendarDocument;
+          const holidays = snapshot.docs
+            .map((item) => item.data())
+            .filter((item) => item.visible === true && typeof item.date === "string" && typeof item.title === "string")
+            .map((item) => ({ date: String(item.date), title: String(item.title) }));
+          calendarDoc.__ypCalendarHolidays = holidays;
+          renderCalendar(frameDoc, calendarDoc.__ypCalendarRows || [], holidays);
+        },
+        (error) => {
+          const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
+          if (errorNode) errorNode.textContent = "โหลดวันสำคัญไม่สำเร็จ: " + error.message;
+        },
+      ) : () => {};
       const stopOrganization = pageKey==="organization" ? onSnapshot(query(collection(firestore,"organizationMembers"),where("visible","==",true)),snapshot=>{
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
         renderOrganization(frameDoc,rows);
@@ -1351,7 +1361,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      cleanups.push(stopBranding, stopText, stopContact, stopHomeNews, stopHomeProjects, stopPublicCollection, stopOrganization, stopPoll);
+      cleanups.push(stopBranding, stopText, stopContact, stopHomeNews, stopHomeProjects, stopPublicCollection, stopCalendarHolidays, stopOrganization, stopPoll);
     };
 
     const listeners = frames.map((frame) => {

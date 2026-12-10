@@ -362,10 +362,12 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
     // Hide every legacy header/menu before preparing the shared navigation.
     // Old page templates sometimes keep a second menu outside their header.
     currentHeaders.forEach((legacyHeader) => { legacyHeader.style.visibility = "hidden"; });
-    doc.querySelectorAll<HTMLElement>("body nav:not(main nav):not(header nav)").forEach((legacyMenu) => {
-      legacyMenu.style.visibility = "hidden";
-      legacyMenu.setAttribute("data-yp-legacy-menu", "true");
-    });
+    Array.from(doc.body.querySelectorAll<HTMLElement>("nav"))
+      .filter((legacyMenu) => !legacyMenu.closest("main") && !legacyMenu.closest("header"))
+      .forEach((legacyMenu) => {
+        legacyMenu.style.visibility = "hidden";
+        legacyMenu.setAttribute("data-yp-legacy-menu", "true");
+      });
     try {
       const response = await fetch(isMobile ? "/stitch/home/mobile.html" : "/stitch/home/desktop.html", { cache: "no-cache" });
       if (!response.ok) throw new Error("Unable to load the homepage header template");
@@ -410,6 +412,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
         typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve()
       ));
       header.style.visibility = "visible";
+      frame.style.opacity = "1";
       doc.documentElement.dataset.ypHomepageHeader = "true";
       applyCouncilIdentity(doc);
       connectHomeNavigation(doc);
@@ -422,6 +425,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       doc.querySelectorAll<HTMLElement>("header, nav[data-yp-legacy-menu]").forEach((element) => {
         element.style.visibility = "hidden";
       });
+      frame.style.opacity = "1";
       doc.documentElement.dataset.ypHomepageHeader = "error";
       console.error("Could not apply the shared homepage header:", error);
     }
@@ -459,6 +463,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
     addHomeButton(doc);
   };
   connectAll();
+  if (pageKey === "home") frame.style.opacity = "1";
   void installHomepageHeader();
   if (doc.body && !doc.body.dataset.ypObserverBound) {
     doc.body.dataset.ypObserverBound = "true";
@@ -1172,8 +1177,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
 
   return (
     <main className="min-h-screen w-full overflow-hidden bg-white">
-      <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="hidden h-[100dvh] w-full border-0 lg:block" />
-      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc} className="block h-[100dvh] w-full border-0 lg:hidden" />
+      <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="hidden h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:block" />
+      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc} className="block h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:hidden" />
     </main>
   );
 }

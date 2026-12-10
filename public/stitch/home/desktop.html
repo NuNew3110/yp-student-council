@@ -228,8 +228,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="relative aspect-[8/3] w-full rounded-xl overflow-hidden bg-light-surface-container-low border border-light-outline-variant">
           <div id="hero-slides" class="relative h-full min-h-0 grid grid-cols-1 lg:grid-cols-12 items-center">
             <!-- Slide 1 -->
-            <div class="hero-slide h-full lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 items-center transition-opacity duration-slide-transition ease-slide-transition">
-              <div class="lg:col-span-6 p-gutter-xl lg:p-section-sm flex flex-col gap-gutter-md">
+            <div class="hero-slide relative h-full lg:col-span-12 block transition-opacity duration-slide-transition ease-slide-transition">
+              <div class="absolute z-10 left-4 top-1/2 -translate-y-1/2 w-[46%] max-h-[90%] overflow-y-auto rounded-xl bg-white/90 p-4 lg:p-6 shadow-lg backdrop-blur-sm flex flex-col gap-gutter-sm">
                 <span class="inline-flex w-fit items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm" data-design-text-token="label-sm">
                   <span class="inline-block w-2 h-2 rounded-full bg-light-primary"></span>
                   ปีการศึกษา 2569 • เปิดใช้งานแล้ว
@@ -249,14 +249,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   </button>
                 </div>
               </div>
-              <div class="lg:col-span-6 h-full min-h-0">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDfCaAgz-Id8j9ZRheB4cWmPt6yuj0RNmBgRwta9yUO2Q7fK1T3opuAQJNw74o7Rp0DI27q2rHiwmMtB3N-UhyeSDdaHlSfkyyX1L_tQu2yFEH1XuyWHkU5yxr3m8bHDQ7BePrSnAt91lzh50PkGIZxmg1BySQliB08CV-GdNJVCX1_zzcbD-1-8tdNA0Lv__Sl1uQZYxN2r87u5SYZwMnWmNFEazPmt44hVB-saG24pa4B4-GhsPcw" alt="คณะกรรมการสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์ร่วมวางแผนงาน" class="w-full h-full object-cover">
+              <div class="absolute inset-0 w-full h-full">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDfCaAgz-Id8j9ZRheB4cWmPt6yuj0RNmBgRwta9yUO2Q7fK1T3opuAQJNw74o7Rp0DI27q2rHiwmMtB3N-UhyeSDdaHlSfkyyX1L_tQu2yFEH1XuyWHkU5yxr3m8bHDQ7BePrSnAt91lzh50PkGIZxmg1BySQliB08CV-GdNJVCX1_zzcbD-1-8tdNA0Lv__Sl1uQZYxN2r87u5SYZwMnWmNFEazPmt44hVB-saG24pa4B4-GhsPcw" alt="คณะกรรมการสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์ร่วมวางแผนงาน" class="block w-full h-full object-contain">
               </div>
             </div>
 
             <!-- Slide 2 (Hidden by default) -->
-            <div class="hero-slide hidden h-full lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 items-center transition-opacity duration-slide-transition ease-slide-transition">
-              <div class="lg:col-span-6 p-gutter-xl lg:p-section-sm flex flex-col gap-gutter-md">
+            <div class="hero-slide hidden relative h-full lg:col-span-12 block transition-opacity duration-slide-transition ease-slide-transition">
+              <div class="absolute z-10 left-4 top-1/2 -translate-y-1/2 w-[46%] max-h-[90%] overflow-y-auto rounded-xl bg-white/90 p-4 lg:p-6 shadow-lg backdrop-blur-sm flex flex-col gap-gutter-sm">
                 <span class="inline-flex w-fit items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">
                   กิจกรรมเด่น • มกราคม 2570
                 </span>
@@ -272,8 +272,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   </button>
                 </div>
               </div>
-              <div class="lg:col-span-6 h-full min-h-0">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDoCIz5r-G8JIeLNwKvKwepdDR2sbYqnbOayQtuWPOPfPQMIYAZ9NCKlOgOpQjEh2g8XH-ZI73zzaIPXWpkGdg8ekSyqMyGqTaS-btKSdkcbsUNO7fRd5Ycp2G2Poijash_SKYCuCo8Ec9R6bT2pKUcn69eHxQXFVYom4P307ld_KT9rTxZYGwJ6BuUOJTS0rmPRX8Vde0AyvoRE7D3YQ-H0nsB0-YQl7zNWhhXgRkNibZG2_S64bD5Rw" alt="บรรยากาศงานกีฬาสีสัมพันธ์โรงเรียนย่านตาขาวรัฐชนูปถัมภ์" class="w-full h-full object-cover">
+              <div class="absolute inset-0 w-full h-full">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDoCIz5r-G8JIeLNwKvKwepdDR2sbYqnbOayQtuWPOPfPQMIYAZ9NCKlOgOpQjEh2g8XH-ZI73zzaIPXWpkGdg8ekSyqMyGqTaS-btKSdkcbsUNO7fRd5Ycp2G2Poijash_SKYCuCo8Ec9R6bT2pKUcn69eHxQXFVYom4P307ld_KT9rTxZYGwJ6BuUOJTS0rmPRX8Vde0AyvoRE7D3YQ-H0nsB0-YQl7zNWhhXgRkNibZG2_S64bD5Rw" alt="บรรยากาศงานกีฬาสีสัมพันธ์โรงเรียนย่านตาขาวรัฐชนูปถัมภ์" class="block w-full h-full object-contain">
               </div>
             </div>
           </div>

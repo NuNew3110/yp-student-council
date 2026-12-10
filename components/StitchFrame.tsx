@@ -1028,7 +1028,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  if(button){button.disabled=true;button.textContent="ระบบลงคะแนนอยู่ระหว่างพัฒนา";}
  if(message)message.textContent="แสดงผลคะแนนรวมเท่านั้น ยังไม่เปิดรับการลงคะแนนจริง";
 }
-type PublicRow = { id:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; };
+type PublicRow = { id:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; sortOrder?:number; };
 const publicPageConfig: Record<string,{collection:string;selector:string}> = {
  "project-tracking":{collection:"projects",selector:"article.project-card"},
  "past-activities":{collection:"news",selector:'article[data-component-id="card-past"]'},

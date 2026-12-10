@@ -3,11 +3,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Y.P. Student Council | สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์",
-    template: "%s | Y.P. Student Council"
+    default: "SCYP STUDENT COUNCIL | สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์",
+    template: "%s | SCYP STUDENT COUNCIL"
   },
   description: "ศูนย์กลางข่าวสาร กิจกรรม นโยบาย ผลงาน และช่องทางการมีส่วนร่วมของสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์",
-  applicationName: "Y.P. Student Council"
+  applicationName: "SCYP STUDENT COUNCIL"
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -8,7 +8,7 @@ type Candidate = {
   date: string; title: string; category: "observance";
   sourceName: string; sourceUrl: string; verificationNote: string;
 };
-type Holiday = Candidate & { id: string; status: "pending" | "approved" | "rejected"; visible?: boolean; createdAt?: unknown };
+type Holiday = Candidate & { id: string; status: "pending" | "approved" | "rejected"; visible?: boolean; createdAt?: unknown; origin?: "source" | "manual"; adminOverride?: boolean; sourceSyncedAt?: unknown };
 type SyncResult = { generatedAt: string; candidates: Candidate[]; sourceChecks: {name:string;url:string;reachable:boolean;status:number|null}[]; notice: string };
 
 export default function AdminHolidayManager() {
@@ -65,7 +65,7 @@ export default function AdminHolidayManager() {
     setSaving(item.id); setError("");
     try {
       await updateDoc(doc(db, "calendarHolidays", item.id), {
-        status, visible: status === "approved", updatedAt: serverTimestamp(),
+        status, visible: status === "approved", adminOverride: true, adminUpdatedAt: serverTimestamp(), updatedAt: serverTimestamp(),
       });
       setNotice(status === "approved" ? "อนุมัติและเผยแพร่ลงปฏิทินแล้ว" : status === "rejected" ? "ทำเครื่องหมายไม่ใช้รายการนี้แล้ว" : "ยกเลิกการเผยแพร่แล้ว");
     } catch (e) { setError(e instanceof Error ? e.message : "อัปเดตสถานะไม่สำเร็จ"); }
@@ -93,7 +93,7 @@ export default function AdminHolidayManager() {
       <div className="grid gap-2 md:grid-cols-2">{suggestions.map(item => {
         const exists = rows.some(row => row.date === item.date && row.title === item.title);
         return <article key={item.date + item.title} className="rounded-xl border border-[#eee6ef] p-3">
-          <div className="text-xs text-[#817584]">{item.date}</div><h4 className="mt-1 font-semibold text-[#211C8A]">{item.title}</h4>
+          <div className="text-xs text-[#817584]">{item.date}{item.origin === "source" ? " · ซิงก์อัตโนมัติ" : " · เพิ่มเอง"}</div><h4 className="mt-1 font-semibold text-[#211C8A]">{item.title}</h4>
           <p className="mt-1 text-xs leading-5 text-[#756879]">{item.verificationNote}</p>
           <a className="mt-2 inline-block text-xs text-[#94007D] underline" href={item.sourceUrl} target="_blank" rel="noreferrer">แหล่งข้อมูล: {item.sourceName}</a>
           <button disabled={exists || saving === item.date + item.title} onClick={() => addSuggestion(item)} className="mt-3 min-h-9 w-full rounded-lg border border-[#e7dce8] px-3 text-xs font-semibold text-[#211C8A] disabled:opacity-50">{exists ? "มีรายการแล้ว" : saving === item.date + item.title ? "กำลังเพิ่ม..." : "เพิ่มเข้ารอตรวจทาน"}</button>
@@ -108,7 +108,7 @@ export default function AdminHolidayManager() {
 
     <section className="rounded-2xl border border-[#eee6ef] bg-white p-5">
       <h3 className="mb-3 font-bold text-[#211C8A]">เผยแพร่แล้ว ({approved.length})</h3>
-      {approved.length === 0 ? <p className="text-sm text-[#817584]">ยังไม่มีวันสำคัญที่อนุมัติ</p> : <div className="grid gap-2 md:grid-cols-2">{approved.map(item => <article key={item.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#faf7fc] p-3"><div><div className="text-xs text-[#817584]">{item.date}</div><div className="text-sm font-semibold text-[#211C8A]">{item.title}</div></div><button disabled={!!saving} onClick={() => changeStatus(item,"pending")} className="shrink-0 rounded-lg border border-[#e7dce8] px-3 py-2 text-xs font-semibold text-[#6c6070]">ถอดออก</button></article>)}</div>}
+      {approved.length === 0 ? <p className="text-sm text-[#817584]">ยังไม่มีวันสำคัญที่อนุมัติ</p> : <div className="grid gap-2 md:grid-cols-2">{approved.map(item => <article key={item.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#faf7fc] p-3"><div><div className="text-xs text-[#817584]">{item.date}{item.origin === "source" ? " · ซิงก์อัตโนมัติ" : " · เพิ่มเอง"}</div><div className="text-sm font-semibold text-[#211C8A]">{item.title}</div></div><button disabled={!!saving} onClick={() => changeStatus(item,"pending")} className="shrink-0 rounded-lg border border-[#e7dce8] px-3 py-2 text-xs font-semibold text-[#6c6070]">ถอดออก</button></article>)}</div>}
     </section>
   </div>;
 }

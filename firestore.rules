@@ -78,6 +78,11 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /faqCategories/{categoryId} {
+      allow read: if isAdmin() || resource.data.get("visible", false) == true;
+      allow create, update, delete: if isAdmin();
+    }
+
     match /organizationGroups/{groupId} {
       allow read: if isAdmin() || resource.data.get("visible", false) == true;
       allow create, update, delete: if isAdmin();

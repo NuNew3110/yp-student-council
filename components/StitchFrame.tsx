@@ -281,8 +281,7 @@ function resolvePublicImageUrl(value: string | undefined, doc: Document): string
 }
 
 function renderHomeNews(doc: Document, items: HomeNews[]) {
-  const yearSelect = doc.querySelector<HTMLSelectElement>("#year-select");
-  const selectedYear = yearSelect?.value || "2569";
+  const selectedYear = "2569";
   const visible = items
     .filter((item) => item.type === "กิจกรรม" && (item.academicYear || "2569") === selectedYear)
     .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || ""))
@@ -447,8 +446,7 @@ function createAnnouncementSlider(doc: Document, items: HomeNews[], heightClass:
 }
 
 function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
-  const yearSelect = doc.querySelector<HTMLSelectElement>("#year-select");
-  const selectedYear = yearSelect?.value || "2569";
+  const selectedYear = "2569";
   const announcements = items
     .filter((item) => item.type !== "กิจกรรม"
       && (item.academicYear || "2569") === selectedYear
@@ -499,8 +497,7 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
 }
 
 function renderHomeProjects(doc: Document, items: HomeProject[]) {
-  const yearSelect = doc.querySelector<HTMLSelectElement>("#year-select");
-  const selectedYear = yearSelect?.value || "2569";
+  const selectedYear = "2569";
   const visible = items.filter((item) => (item.academicYear || "2569") === selectedYear)
     .sort((a, b) => (b.progress || 0) - (a.progress || 0)).slice(0, 2);
   const section = doc.querySelector<HTMLElement>("section#projects");
@@ -588,15 +585,6 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  if(button){button.disabled=true;button.textContent="ระบบลงคะแนนอยู่ระหว่างพัฒนา";}
  if(message)message.textContent="แสดงผลคะแนนรวมเท่านั้น ยังไม่เปิดรับการลงคะแนนจริง";
 }
-function bindHomeYearSelector(doc: Document, render: () => void) {
-  const selector = doc.querySelector<HTMLSelectElement>("#year-select");
-  if (selector && selector.dataset.ypYearBound !== "true") {
-    selector.dataset.ypYearBound = "true";
-    selector.addEventListener("change", render);
-  }
-}
-
-
 type PublicRow = { id:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; startTime?:string; endTime?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; };
 const publicPageConfig: Record<string,{collection:string;selector:string}> = {
  "project-tracking":{collection:"projects",selector:"article.project-card"},
@@ -698,13 +686,11 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           renderHomeAnnouncement(frameDoc, items);
           renderHomeNews(frameDoc, items);
         };
-        bindHomeYearSelector(frameDoc, render);
         render();
       }) : () => {};
       const stopHomeProjects = pageKey === "home" ? onSnapshot(query(collection(firestore, "projects"), where("visible", "==", true)), (snapshot) => {
         const items = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as HomeProject));
         const render = () => renderHomeProjects(frameDoc, items);
-        bindHomeYearSelector(frameDoc, render);
         render();
       }) : () => {};
       const pageConfig = publicPageConfig[pageKey];

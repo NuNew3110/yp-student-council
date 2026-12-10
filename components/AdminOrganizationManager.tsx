@@ -27,7 +27,7 @@ export default function AdminOrganizationManager(){
  const [items,setItems]=useState<Member[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [year,setYear]=useState("2569"),[query,setQuery]=useState(""),[open,setOpen]=useState(false),[editing,setEditing]=useState<string|null>(null),[saving,setSaving]=useState(false),[form,setForm]=useState(blank);
  useEffect(()=>{if(!db){setError("ยังไม่ได้เชื่อมต่อ Firebase");setLoading(false);return;}return onSnapshot(collection(db,"organizationMembers"),s=>{const rows=s.docs.map(d=>({id:d.id,...d.data()} as Member));rows.sort((a,b)=>allPositions.indexOf(a.position)-allPositions.indexOf(b.position));setItems(rows);setLoading(false);setError("");},e=>{setError(e.message);setLoading(false);});},[]);
- useEffect(()=>{if(academicYears.length&&year==="2569")setYear(academicYears[0]);},[academicYears,year]);
+ useEffect(()=>{if(academicYears.length)setYear(current=>current==="2569"?academicYears[0]:current);},[academicYears]);
  const yearItems=useMemo(()=>items.filter(x=>(x.academicYear||"2569")===year).sort((a,b)=>allPositions.indexOf(a.position)-allPositions.indexOf(b.position)),[items,year]);
  const visible=useMemo(()=>yearItems.filter(x=>(x.fullName||"").concat(" ",x.position," ",x.department||"").toLowerCase().includes(query.toLowerCase())),[yearItems,query]);
  const usedPositions=new Set(yearItems.filter(x=>x.id!==editing).map(x=>x.position));

@@ -23,7 +23,7 @@ export default function AdminProjectsManager(){
  const [filter,setFilter]=useState("ทั้งหมด"),[query,setQuery]=useState(""),[year,setYear]=useState("2569");
  const [open,setOpen]=useState(false),[saving,setSaving]=useState(false),[editing,setEditing]=useState<string|null>(null);
  const [form,setForm]=useState(blank);
- useEffect(()=>{if(academicYears.length&&year==="2569")setYear(academicYears[0]);},[academicYears,year]);
+ useEffect(()=>{if(academicYears.length)setYear(current=>current==="2569"?academicYears[0]:current);},[academicYears]);
  useEffect(()=>{if(!db){setError("ยังไม่ได้เชื่อมต่อ Firebase");setLoading(false);return;}
   return onSnapshot(collection(db,"projects"),snap=>{setItems(snap.docs.map(d=>({id:d.id,...d.data()} as Project)));setLoading(false);setError("");},e=>{setError(e.message);setLoading(false);});
  },[]);

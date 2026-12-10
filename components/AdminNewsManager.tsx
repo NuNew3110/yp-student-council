@@ -66,7 +66,7 @@ export default function AdminNewsManager() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [editorOpen, setEditorOpen] = useState(false);
-  useEffect(() => { if (academicYears.length && yearFilter === "2569") setYearFilter(academicYears[0]); }, [academicYears, yearFilter]);
+  useEffect(() => { if (academicYears.length) setYearFilter(current => current === "2569" ? academicYears[0] : current); }, [academicYears]);
 
   useEffect(() => {
     if (!db) {

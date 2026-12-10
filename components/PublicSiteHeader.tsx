@@ -28,7 +28,7 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+      <header className="hidden lg:block sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
         <div className="max-w-[1200px] mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
           <Link href="/" aria-label="กลับหน้าหลัก" className="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
             <img

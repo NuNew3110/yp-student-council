@@ -1185,7 +1185,7 @@ function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoli
       number.className = "text-xs sm:text-sm font-semibold tabular-nums " + (inMonth ? "text-[#34283a]" : "text-[#b8aeba]");
       number.textContent = String(date.getUTCDate());
       cell.appendChild(number);
-      const markers = cellHolidays.map((holiday) => ({ title: holiday.title, kind: "holiday" }))
+      const markers = cellHolidays.map((holiday) => ({ title: holiday.title, kind: "holiday", color: "#211C8A" }))
         .concat(cellEvents.map((item) => ({ title: item.row.title || "กิจกรรม", kind: "event" })));
       markers.slice(0, 3).forEach((marker) => {
         const chip = doc.createElement("span");

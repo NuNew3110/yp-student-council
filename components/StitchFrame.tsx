@@ -146,14 +146,19 @@ function installSharedMotionStyles(doc: Document) {
       content: "";
       position: absolute;
       z-index: 2;
-      left: 0;
-      right: 0;
-      bottom: -1px;
-      height: 3px;
-      background: linear-gradient(90deg, #94007D, #D946EF, #211C8A, #94007D);
-      background-size: 200% 100%;
-      animation: ypGradientFlow 9s linear infinite;
+      left: 8%;
+      right: 8%;
+      bottom: -7px;
+      height: 14px;
+      background: radial-gradient(ellipse at center, rgba(217, 54, 217, .34) 0%, rgba(148, 0, 125, .2) 38%, rgba(33, 28, 138, .08) 66%, transparent 78%);
+      filter: blur(8px);
+      opacity: .9;
       pointer-events: none;
+      animation: ypHeaderAura 5s ease-in-out infinite;
+    }
+    @keyframes ypHeaderAura {
+      0%, 100% { opacity: .58; transform: scaleX(.94); }
+      50% { opacity: 1; transform: scaleX(1); }
     }
     main > section {
       animation: ypSectionEnter .65s cubic-bezier(.22, 1, .36, 1) both;

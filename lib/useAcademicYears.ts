@@ -8,7 +8,7 @@ export function useAcademicYears() {
   useEffect(() => {
     if (!db) return;
     return onSnapshot(collection(db, "academicYears"), snapshot => {
-      const values = snapshot.docs.map(item => String(item.data().academicYear || "")).filter(year => /^25\\d{2}$/.test(year));
+      const values = snapshot.docs.map(item => String(item.data().academicYear || "")).filter(year => /^25\d{2}$/.test(year));
       const unique = Array.from(new Set(values)).sort((a, b) => Number(b) - Number(a));
       setYears(unique.length ? unique : ["2569"]);
     });

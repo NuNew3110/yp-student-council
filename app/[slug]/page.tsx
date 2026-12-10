@@ -83,7 +83,7 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
       </section>
       <footer className="border-t border-[#f0eaf2] bg-[#fcf9fc]">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-sm text-[#716b7c] sm:flex-row sm:justify-between">
-          <span>SCYP STUDENT COUNCIL · โรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
+          <span>SCYP STUDENT COUNCIL · สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
           <Link href="/" className="font-bold text-[#94007d]">กลับหน้าหลัก</Link>
         </div>
       </footer>

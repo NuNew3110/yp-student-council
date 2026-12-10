@@ -1038,12 +1038,16 @@ const publicPageConfig: Record<string,{collection:string;selector:string}> = {
  calendar:{collection:"events",selector:"aside article"},
  faq:{collection:"faqs",selector:"details"},
 };
-function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[]) {
+function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availableYears:string[] = []) {
  const config=publicPageConfig[pageKey]; if(!config)return;
  const template=doc.querySelector<HTMLElement>(config.selector); if(!template)return;
- const yearSelect=doc.querySelector<HTMLSelectElement>("#year-select, #past-year-select");
- const year=yearSelect?.value;
- const visible=rows.filter(x=>!year||!x.academicYear||x.academicYear===year)
+ const yearSelect=doc.querySelector<HTMLSelectElement>("#year-select, #past-year-select, [data-yp-year-select]");
+ const years=Array.from(new Set([...availableYears,...rows.map(x=>String(x.academicYear||""))].filter(x=>/^25\d{2}$/.test(x)))).sort((a,b)=>Number(b)-Number(a));
+ let selector=yearSelect;
+ if(!selector&&years.length){const host=template.parentElement?.parentElement||template.parentElement;if(host){const wrap=doc.createElement("div");wrap.className="mb-5 flex flex-wrap items-center justify-end gap-2";const label=doc.createElement("label");label.className="text-sm font-semibold";label.textContent="เลือกปีการศึกษา";selector=doc.createElement("select");selector.dataset.ypYearSelect="true";selector.className="rounded-xl border border-[#e7dce8] bg-white px-3 py-2 text-sm";label.appendChild(selector);wrap.appendChild(label);host.insertBefore(wrap,template.parentElement);}}
+ if(selector){const current=selector.value;selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));selector.value=years.includes(current)?current:(years[0]||"");if(!selector.dataset.ypYearBound){selector.dataset.ypYearBound="true";selector.addEventListener("change",()=>renderPublicCards(doc,pageKey,rows,availableYears));}}
+ const year=selector?.value||years[0]||"";
+ const visible=rows.filter(x=>!year||String(x.academicYear||"")===year)
    .sort((a,b)=>(b.eventDate||"").localeCompare(a.eventDate||"")).slice(0, pageKey==="faq"?30:12);
  const parent=template.parentElement; if(!parent)return;
  parent.querySelectorAll("[data-yp-public-row]").forEach(x=>x.remove());
@@ -1319,6 +1323,9 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         render();
       }) : () => {};
       const pageConfig = publicPageConfig[pageKey];
+      let publicRows:PublicRow[]=[];let publicYears:string[]=[];
+      const renderPageRows=()=>{if(pageKey!=="calendar"&&pageConfig)renderPublicCards(frameDoc,pageKey,publicRows,publicYears);};
+      const stopAcademicYears=onSnapshot(collection(firestore,"academicYears"),snapshot=>{publicYears=snapshot.docs.map(item=>String(item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));renderPageRows();});
       const stopPublicCollection = pageConfig ? onSnapshot(query(collection(firestore, pageConfig.collection), where("visible", "==", true)), (snapshot) => {
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
         if (pageKey === "calendar") {
@@ -1331,7 +1338,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           ));
 
         } else {
-          renderPublicCards(frameDoc,pageKey,rows);
+          renderPublicCards(frameDoc,pageKey,rows,publicYears);
         }
       }, (error) => {
         if (pageKey === "calendar") {
@@ -1397,7 +1404,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      cleanups.push(stopBranding, stopText, stopContact, stopHomeNews, stopHomeProjects, stopPublicCollection, stopCalendarHolidays, stopOrganization, stopPoll);
+      cleanups.push(stopBranding, stopText, stopContact, stopHomeNews, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopCalendarHolidays, stopOrganization, stopPoll);
     };
 
     const listeners = frames.map((frame) => {

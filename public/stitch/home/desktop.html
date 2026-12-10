@@ -155,22 +155,68 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     @keyframes marqueeLeft {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-50%, 0, 0); }
     }
     @keyframes marqueeRight {
-      0% { transform: translateX(-50%); }
-      100% { transform: translateX(0); }
+      from { transform: translate3d(-50%, 0, 0); }
+      to { transform: translate3d(0, 0, 0); }
     }
-    .marquee-track-left {
-      display: flex;
-      width: max-content;
-      animation: marqueeLeft 38s linear infinite;
+    .marquee-row {
+      overflow-x: clip;
+      overflow-y: visible;
+      padding-block: 12px;
+      margin-block: -12px;
     }
+    .marquee-track-left,
     .marquee-track-right {
       display: flex;
       width: max-content;
-      animation: marqueeRight 42s linear infinite;
+      will-change: transform;
+    }
+    .marquee-group {
+      display: flex;
+      flex: none;
+      gap: 24px;
+      padding-right: 24px;
+    }
+    .marquee-track-left { animation: marqueeLeft 42s linear infinite; }
+    .marquee-track-right { animation: marqueeRight 46s linear infinite; }
+    .marquee-group > a {
+      transition: transform .24s ease, box-shadow .24s ease, background-color .24s ease, border-color .24s ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .marquee-group > a:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 28px rgba(33, 28, 138, .13), 0 0 18px rgba(217, 54, 217, .12);
+        position: relative;
+        z-index: 2;
+      }
+    }
+    #hero-slides .hero-slide {
+      grid-area: 1 / 1;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate3d(18px, 0, 0);
+      transition: opacity .72s cubic-bezier(.22, 1, .36, 1), transform .72s cubic-bezier(.22, 1, .36, 1), visibility .72s;
+      pointer-events: none;
+    }
+    #hero-slides .hero-slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+      z-index: 1;
+    }
+    #hero-slides .hero-slide:not(.is-active) { display: flex; }
+    #hero-slides .hero-slide.is-active img { animation: heroImageReveal .9s cubic-bezier(.22, 1, .36, 1) both; }
+    @keyframes heroImageReveal {
+      from { opacity: .72; transform: scale(1.018); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #hero-slides .hero-slide,
+      #hero-slides .hero-slide.is-active img { transition: none; animation: none; transform: none; }
     }
     .marquee-row:hover .marquee-track-left,
     .marquee-row:hover .marquee-track-right,
@@ -222,7 +268,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="relative w-full rounded-xl overflow-hidden bg-light-surface-container-low border border-light-outline-variant">
           <div id="hero-slides" class="relative grid grid-cols-1">
             <!-- Slide 1 -->
-            <div class="hero-slide relative flex flex-col transition-opacity duration-slide-transition ease-slide-transition">
+            <div class="hero-slide is-active relative flex flex-col transition-opacity duration-slide-transition ease-slide-transition" aria-hidden="false">
               <div class="relative order-2 w-full p-5 lg:p-7 bg-light-surface flex flex-col gap-gutter-sm">
                 <span class="inline-flex w-fit items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm" data-design-text-token="label-sm">
                   <span class="inline-block w-2 h-2 rounded-full bg-light-primary"></span>
@@ -249,7 +295,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
 
             <!-- Slide 2 (Hidden by default) -->
-            <div class="hero-slide hidden relative flex flex-col transition-opacity duration-slide-transition ease-slide-transition">
+            <div class="hero-slide relative flex flex-col transition-opacity duration-slide-transition ease-slide-transition" aria-hidden="true">
               <div class="relative order-2 w-full p-5 lg:p-7 bg-light-surface flex flex-col gap-gutter-sm">
                 <span class="inline-flex w-fit items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">
                   กิจกรรมเด่น • มกราคม 2570
@@ -295,7 +341,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
           <div class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">สำรวจบริการของสภานักเรียน</span>
-            <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">เข้าถึงทุกเรื่องในโรงเรียนได้ง่ายขึ้น</h2>
+            <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">เข้าถึงทุกเรื่องในสภานักเรียนได้ง่ายขึ้น</h2>
           </div>
           <button type="button" onclick="toggleAllCategories()" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
             <span data-design-text-token="label-lg">ดูครบทั้ง 13 หมวดหมู่</span>
@@ -694,23 +740,69 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     document.querySelectorAll('header nav a[href="#categories"]').forEach((link) => link.remove());
 
     let currentSlide = 0;
-    const slides = document.querySelectorAll('.hero-slide');
-    const dots = document.querySelectorAll('.slide-dot');
+    const slides = Array.from(document.querySelectorAll('.hero-slide'));
+    const dots = Array.from(document.querySelectorAll('.slide-dot'));
+    let heroTimer = null;
+    const heroSection = document.querySelector('[aria-label="แบนเนอร์ประชาสัมพันธ์"]');
 
     function showSlide(index) {
+      if (!slides.length) return;
       currentSlide = (index + slides.length) % slides.length;
-      slides.forEach((s, i) => {
-        s.classList.toggle('hidden', i !== currentSlide);
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('is-active', i === currentSlide);
+        slide.setAttribute('aria-hidden', String(i !== currentSlide));
       });
-      dots.forEach((d, i) => {
-        d.classList.toggle('w-8', i === currentSlide);
-        d.classList.toggle('bg-light-primary', i === currentSlide);
-        d.classList.toggle('w-2.5', i !== currentSlide);
-        d.classList.toggle('bg-light-outline-variant', i !== currentSlide);
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('w-8', i === currentSlide);
+        dot.classList.toggle('bg-light-primary', i === currentSlide);
+        dot.classList.toggle('w-2.5', i !== currentSlide);
+        dot.classList.toggle('bg-light-outline-variant', i !== currentSlide);
+        dot.setAttribute('aria-pressed', String(i === currentSlide));
       });
     }
     function nextSlide() { showSlide(currentSlide + 1); }
     function prevSlide() { showSlide(currentSlide - 1); }
+    function startHeroRotation() {
+      if (heroTimer || slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      heroTimer = window.setInterval(nextSlide, 6500);
+    }
+    function stopHeroRotation() {
+      if (!heroTimer) return;
+      window.clearInterval(heroTimer);
+      heroTimer = null;
+    }
+    showSlide(0);
+    startHeroRotation();
+    heroSection?.addEventListener('mouseenter', stopHeroRotation);
+    heroSection?.addEventListener('mouseleave', startHeroRotation);
+    heroSection?.addEventListener('focusin', stopHeroRotation);
+    heroSection?.addEventListener('focusout', startHeroRotation);
+
+    // Rebuild each marquee as two exactly equal groups so the loop has no jump.
+    document.querySelectorAll('.marquee-track-left, .marquee-track-right').forEach((track) => {
+      const cards = Array.from(track.children).filter((node) => {
+        const el = node;
+        return el instanceof HTMLElement && !el.hasAttribute('aria-hidden');
+      });
+      if (!cards.length) return;
+      track.replaceChildren();
+      const firstGroup = document.createElement('div');
+      const secondGroup = document.createElement('div');
+      firstGroup.className = 'marquee-group';
+      secondGroup.className = 'marquee-group';
+      cards.forEach((card) => firstGroup.appendChild(card));
+      Array.from(firstGroup.children).forEach((card) => {
+        const clone = card.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        clone.setAttribute('tabindex', '-1');
+        clone.querySelectorAll('a, button, input, select, textarea, [tabindex]').forEach((focusable) => {
+          focusable.setAttribute('tabindex', '-1');
+        });
+        secondGroup.appendChild(clone);
+      });
+      track.append(firstGroup, secondGroup);
+    });
+
     function toggleAllCategories() {
       document.getElementById('all-categories-panel').classList.toggle('hidden');
     }

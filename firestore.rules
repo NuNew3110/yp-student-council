@@ -122,6 +122,12 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    match /calendarHolidays/{holidayId} {
+      // Public calendar can read only items explicitly approved by an administrator.
+      allow read: if isAdmin() || resource.data.get("status", "") == "approved";
+      allow create, update, delete: if isAdmin();
+    }
+
     match /auditLogs/{logId} {
       allow read: if isAdmin();
       allow create: if isAdmin();

@@ -137,11 +137,9 @@ export default function AdminNewsManager() {
     setError("");
     setNotice("");
     try {
-      const publishAtTimestamp: Timestamp | null = null;
       const payload = {
         ...form,
         title: form.title.trim(),
-        publishAtTimestamp,
         visible: form.status === "published",
         publishedAt: form.status === "published" ? serverTimestamp() : null,
         updatedAt: serverTimestamp(),

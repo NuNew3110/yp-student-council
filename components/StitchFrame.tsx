@@ -1187,7 +1187,7 @@ function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoli
       number.textContent = String(date.getUTCDate());
       cell.appendChild(number);
       const markers = cellHolidays.map((holiday) => ({ title: holiday.title, kind: "holiday", color: "#211C8A" }))
-        .concat(cellEvents.map((item) => ({ title: item.row.title || "กิจกรรม", kind: "event" })));
+        .concat(cellEvents.map((item) => ({ title: item.row.title || "กิจกรรม", kind: "event", color: calendarEventColor(item.row.id) })));
       markers.slice(0, 3).forEach((marker) => {
         const chip = doc.createElement("span");
         chip.className = "block truncate rounded px-1 py-0.5 text-[9px] leading-3 sm:text-[10px]";
@@ -1316,6 +1316,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
         if (pageKey === "calendar") {
           const calendarDoc = frameDoc as CalendarDocument;
+          const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
+          if (errorNode) errorNode.textContent = "";
           renderCalendar(frameDoc, rows, calendarDoc.__ypCalendarHolidays || []);
           if (!calendarDoc.__ypHolidayLoadStarted) {
             calendarDoc.__ypHolidayLoadStarted = true;
@@ -1326,6 +1328,13 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           }
         } else {
           renderPublicCards(frameDoc,pageKey,rows);
+        }
+      }, (error) => {
+        if (pageKey === "calendar") {
+          const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
+          if (errorNode) errorNode.textContent = "โหลดกิจกรรมไม่สำเร็จ: " + error.message;
+        } else {
+          console.error("Public content subscription failed:", pageKey, error);
         }
       }) : () => {};
       const stopOrganization = pageKey==="organization" ? onSnapshot(query(collection(firestore,"organizationMembers"),where("visible","==",true)),snapshot=>{

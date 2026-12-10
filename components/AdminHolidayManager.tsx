@@ -6,7 +6,7 @@ import { db } from "@/lib/firebase";
 
 type Candidate = {
   date: string; title: string; category: "observance";
-  sourceName: string; sourceUrl: string; verificationNote: string;
+  sourceName: string; sourceUrl: string; verificationNote: string; origin?: "source" | "manual";
 };
 type Holiday = Candidate & { id: string; status: "pending" | "approved" | "rejected"; visible?: boolean; createdAt?: unknown; origin?: "source" | "manual"; adminOverride?: boolean; sourceSyncedAt?: unknown };
 type SyncResult = { generatedAt: string; candidates: Candidate[]; sourceChecks: {name:string;url:string;reachable:boolean;status:number|null}[]; notice: string };

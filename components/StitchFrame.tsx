@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import { collection, doc, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
+const CURRENT_ACADEMIC_YEAR = "2569";
+
 const routeByAnchor: Record<string, string> = {
   activities: "/activities", all: "/activities", announcements: "/announcements", news: "/announcements", projects: "/project-tracking",
   voting: "/online-voting", organization: "/organization", contact: "/contact",
@@ -59,6 +61,7 @@ function applyCouncilIdentity(doc: Document) {
   if (!doc.body) return;
   const replacements: [string, string][] = [
     ["Y.P. Student Council", "SCYP STUDENT COUNCIL"],
+    ["รุ่นปีล่าสุด", `สภานักเรียน ปีการศึกษา ${CURRENT_ACADEMIC_YEAR}`],
     ["สภานักเรียน ร.ร.ย่านตาขาวรัฐชนูปถัมภ์", "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"],
     ["สภานักเรียน ร.ร.ย่านตาขาวฯ", "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"],
     ["คณะกรรมการสภานักเรียน โรงเรียนย่านตาขาวรัฐชนูปถัมภ์", "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"],
@@ -76,6 +79,16 @@ function applyCouncilIdentity(doc: Document) {
     for (const [from, to] of replacements) value = value.split(from).join(to);
     if (value !== node.nodeValue) node.nodeValue = value;
   }
+  // Mobile templates show only the year number beneath the council name.
+  // Normalize that label to the same council identity used on desktop.
+  doc.querySelectorAll<HTMLElement>("header span.font-mono").forEach((label) => {
+    if (label.textContent?.trim() !== CURRENT_ACADEMIC_YEAR) return;
+    label.textContent = `สภานักเรียน ปีการศึกษา ${CURRENT_ACADEMIC_YEAR}`;
+    label.style.fontFamily = "'Noto Sans Thai', sans-serif";
+    label.style.fontSize = "10px";
+    label.style.lineHeight = "1.25";
+    label.style.whiteSpace = "normal";
+  });
 }
 
 function connectNavigation(frame: HTMLIFrameElement) {
@@ -311,7 +324,7 @@ function formatActivitySchedule(item: HomeNews) {
 }
 
 function renderHomeNews(doc: Document, items: HomeNews[]) {
-  const selectedYear = "2569";
+  const selectedYear = CURRENT_ACADEMIC_YEAR;
   const now = new Date();
   const visible = items
     .filter((item) => {

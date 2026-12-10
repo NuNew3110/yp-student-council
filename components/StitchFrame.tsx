@@ -131,21 +131,8 @@ function installPageReveal(doc: Document) {
     doc.body.style.transition = "opacity 720ms cubic-bezier(.22, 1, .36, 1)";
     doc.body.style.willChange = "opacity";
 
-    const waitForImages = Promise.all(Array.from(doc.images)
-      .filter((image) => image.loading !== "lazy")
-      .map((image) => {
-        if (image.complete) {
-          return typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve();
-        }
-        return new Promise<void>((resolve) => {
-          const finish = () => resolve();
-          image.addEventListener("load", finish, { once: true });
-          image.addEventListener("error", finish, { once: true });
-        }).then(() => typeof image.decode === "function" ? image.decode().catch(() => undefined) : undefined);
-      }));
-
-    const waitForFonts = doc.fonts?.ready ?? Promise.resolve();
-    void Promise.all([waitForImages, waitForFonts]).then(() => {
+    // Never block the page on remote image requests.
+    const revealPage = () => {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (!doc.body) return;
         doc.body.style.opacity = "1";
@@ -153,7 +140,9 @@ function installPageReveal(doc: Document) {
           doc.body?.style.removeProperty("will-change");
         }, { once: true });
       }));
-    });
+    };
+    void (doc.fonts?.ready ?? Promise.resolve()).then(revealPage);
+    doc.defaultView?.setTimeout(revealPage, 1200);
   }
 
   if (doc.documentElement.dataset.ypScrollRevealInstalled === "true") {
@@ -179,16 +168,8 @@ function installPageReveal(doc: Document) {
       element.dataset.ypRevealState = "revealing";
       observer.unobserve(element);
 
-      const imagesReady = Promise.all(Array.from(element.querySelectorAll<HTMLImageElement>("img"))
-        .map((image) => {
-          if (image.complete) return typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve();
-          return new Promise<void>((resolve) => {
-            const finish = () => resolve();
-            image.addEventListener("load", finish, { once: true });
-            image.addEventListener("error", finish, { once: true });
-          }).then(() => typeof image.decode === "function" ? image.decode().catch(() => undefined) : undefined);
-        }));
-      void Promise.all([imagesReady, doc.fonts?.ready ?? Promise.resolve()]).then(() => {
+      // A stalled image must not keep a card invisible.
+      void (doc.fonts?.ready ?? Promise.resolve()).then(() => {
         if (!element.isConnected) return;
         requestAnimationFrame(() => {
           element.classList.add("yp-revealed");
@@ -1083,10 +1064,16 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[]) {
   if(p)p.textContent=row.summary||row.description||row.answer||row.content||[row.location,row.startTime&&row.endTime?row.startTime+"–"+row.endTime:row.startTime].filter(Boolean).join(" • ")||"";
   const img=card.querySelector<HTMLImageElement>("img");
   const imageUrl=row.coverImage||row.imageUrl;
-  if(img){if(imageUrl&&/^https:\/\//i.test(imageUrl))img.src=imageUrl;else if(pageKey!=="project-tracking")img.remove();}
+  const resolvedImageUrl=resolvePublicImageUrl(imageUrl,doc);
+  if(img){if(resolvedImageUrl){img.src=resolvedImageUrl;img.loading="lazy";}else if(pageKey!=="project-tracking")img.remove();}
   const anchor=card.querySelector<HTMLAnchorElement>("a[href]");
   const url=row.driveUrl||row.link||row.evidenceUrl;
-  if(anchor&&url&&/^https:\/\//i.test(url))anchor.href=url;
+  if(anchor){
+   let safeUrl="";
+   try{const parsed=new URL(String(url||""),doc.baseURI);if(parsed.protocol==="https:")safeUrl=parsed.href;}catch{}
+   if(safeUrl){anchor.href=safeUrl;anchor.target="_blank";anchor.rel="noopener noreferrer";anchor.removeAttribute("aria-disabled");anchor.classList.remove("pointer-events-none","opacity-50");}
+   else if(pageKey==="gallery"){anchor.removeAttribute("href");anchor.setAttribute("aria-disabled","true");anchor.classList.add("pointer-events-none","opacity-50");}
+  }
   const date=card.querySelector<HTMLElement>(".font-mono, time");
   if(date&&row.eventDate)date.textContent=formatThaiDate(row.eventDate);
   const badge=card.querySelector<HTMLElement>("[data-status],.badge-status");

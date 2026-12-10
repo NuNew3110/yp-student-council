@@ -39,7 +39,7 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
               <span className="hidden text-xs text-[#716b7c] sm:block">สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
             </span>
           </Link>
-          <nav aria-label="เมนูหลัก" className="hidden items-center gap-6 lg:flex">
+          <nav aria-label="เมนูหลัก" className="hidden items-center gap-6 xl:flex">
             <Link href="/" className="text-sm font-semibold text-[#716b7c] hover:text-[#94007d]">หน้าหลัก</Link>
             <Link href="/activities" className={isActivities ? "text-sm font-bold text-[#94007d]" : "text-sm font-semibold text-[#716b7c] hover:text-[#94007d]"}>กิจกรรม</Link>
             <Link href="/project-tracking" className="text-sm font-semibold text-[#716b7c] hover:text-[#94007d]">ติดตามโครงการ</Link>
@@ -47,9 +47,9 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
             <Link href="/#categories" className="text-sm font-semibold text-[#716b7c] hover:text-[#94007d]">หมวดหมู่ทั้งหมด</Link>
           </nav>
           <div className="flex shrink-0 items-center gap-2">
-            <span className="hidden rounded-full border border-[#e6dce4] bg-[#faf7fc] px-3 py-1.5 text-xs font-semibold text-[#211c8a] sm:inline-flex">รุ่นปีล่าสุด</span>
+            <span className="inline-flex max-w-[150px] whitespace-normal rounded-full border border-[#e6dce4] bg-[#faf7fc] px-2.5 py-1.5 text-center text-[10px] font-semibold leading-tight text-[#211c8a] sm:max-w-none sm:px-3 sm:text-xs">สภานักเรียน ปีการศึกษา 2569</span>
             <Link href="/contact" className="hidden rounded-full bg-[#94007d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#7b0068] sm:inline-flex">ช่องทางติดต่อ</Link>
-            <details className="relative lg:hidden">
+            <details className="relative xl:hidden">
               <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full border border-[#e6dce4] bg-[#faf7fc] text-xl text-[#211c8a]" aria-label="เปิดเมนู">☰</summary>
               <nav aria-label="เมนูมือถือ" className="absolute right-0 top-11 z-50 grid w-56 gap-1 rounded-2xl border border-[#e6dce4] bg-white p-2 shadow-xl">
                 <Link href="/" className="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#55414d] hover:bg-[#faf7fc]">หน้าหลัก</Link>

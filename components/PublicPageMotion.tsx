@@ -82,14 +82,29 @@ export default function PublicPageMotion() {
         }), { rootMargin: "0px 0px 72px 0px", threshold: 0.06 })
       : null;
 
-    targets.forEach((element) => {
-      if (observer) observer.observe(element);
-      else reveal(element);
+    const observeNewTargets = (root: ParentNode) => {
+      const candidates = Array.from(root.querySelectorAll<HTMLElement>(
+        "main > section, main article, main [class*='rounded-3xl'], main details"
+      ));
+      candidates.forEach((element) => {
+        if (element.dataset.scypMotionObserved === "true") return;
+        element.dataset.scypMotionObserved = "true";
+        if (observer) observer.observe(element);
+        else reveal(element);
+      });
+    };
+    observeNewTargets(document);
+    const mutationObserver = new MutationObserver((records) => {
+      records.forEach((record) => record.addedNodes.forEach((node) => {
+        if (node instanceof HTMLElement) observeNewTargets(node);
+      }));
     });
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
 
     return () => {
       disposed = true;
       observer?.disconnect();
+      mutationObserver.disconnect();
       body.style.opacity = previousOpacity;
       body.style.transition = previousTransition;
     };

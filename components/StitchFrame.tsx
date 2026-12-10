@@ -256,7 +256,7 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
 }
 
 
-type HomeNews = { id: string; title?: string; type?: string; featured?: boolean; summary?: string; content?: string; coverImage?: string; eventDate?: string; link?: string; academicYear?: string; status?: string; visible?: boolean };
+type HomeNews = { id: string; title?: string; type?: string; featured?: boolean; summary?: string; content?: string; coverImage?: string; eventDate?: string; eventEndDate?: string; startTime?: string; endTime?: string; link?: string; academicYear?: string; status?: string; visible?: boolean };
 type HomeProject = { id: string; title?: string; description?: string; owner?: string; department?: string; progress?: number; status?: string; academicYear?: string; visible?: boolean };
 
 function formatThaiDate(value?: string) {

@@ -163,10 +163,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       to { transform: translate3d(0, 0, 0); }
     }
     .marquee-row {
-      overflow-x: clip;
-      overflow-y: visible;
-      padding-block: 12px;
-      margin-block: -12px;
+      overflow: hidden;
+      padding-block: 20px;
+      margin-block: -8px;
     }
     .marquee-track-left,
     .marquee-track-right {

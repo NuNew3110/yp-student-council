@@ -280,21 +280,70 @@ function resolvePublicImageUrl(value: string | undefined, doc: Document): string
   }
 }
 
+function activityBoundary(dateValue: string, timeValue?: string, endOfDay = false) {
+  const [year, month, day] = dateValue.split("-").map(Number);
+  const [hour = endOfDay ? 23 : 0, minute = endOfDay ? 59 : 0] = (timeValue || "").split(":").map(Number);
+  return new Date(year, month - 1, day, hour, minute, endOfDay && !timeValue ? 59 : 0);
+}
+
+function formatActivitySchedule(item: HomeNews) {
+  if (!item.eventDate) return "";
+  const endDate = item.eventEndDate || item.eventDate;
+  const dateLabel = endDate === item.eventDate
+    ? formatThaiDate(item.eventDate)
+    : formatThaiDate(item.eventDate) + " – " + formatThaiDate(endDate);
+  const timeLabel = item.startTime
+    ? item.startTime + (item.endTime ? " – " + item.endTime : " น.")
+    : item.endTime ? "สิ้นสุด " + item.endTime + " น." : "";
+  return [dateLabel, timeLabel].filter(Boolean).join(" • ");
+}
+
 function renderHomeNews(doc: Document, items: HomeNews[]) {
   const selectedYear = "2569";
+  const now = new Date();
   const visible = items
-    .filter((item) => item.type === "กิจกรรม" && (item.academicYear || "2569") === selectedYear)
-    .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || ""))
-    .slice(0, 2);
+    .filter((item) => {
+      if (item.type !== "กิจกรรม" || (item.academicYear || "2569") !== selectedYear || !item.eventDate) return false;
+      const startAt = activityBoundary(item.eventDate, item.startTime);
+      const endAt = activityBoundary(item.eventEndDate || item.eventDate, item.endTime, !item.endTime);
+      return !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt.getTime() >= now.getTime();
+    })
+    .sort((a, b) => activityBoundary(a.eventDate || "9999-12-31", a.startTime).getTime()
+      - activityBoundary(b.eventDate || "9999-12-31", b.startTime).getTime());
 
   const section = doc.querySelector<HTMLElement>("section#activities");
   if (!section) return;
 
-  // Desktop uses a grid; the Stitch mobile layout places its single card
-  // directly inside the section. Use the same rendering pipeline for both.
-  const container = section.querySelector<HTMLElement>(".grid") || section;
+  let container = section.querySelector<HTMLElement>("[data-yp-activity-track], .grid");
+  if (!container) {
+    container = doc.createElement("div");
+    container.dataset.ypActivityTrack = "true";
+    const heading = section.querySelector("h2");
+    const firstCard = section.querySelector<HTMLElement>("article");
+    if (firstCard) {
+      firstCard.before(container);
+      container.appendChild(firstCard);
+    } else if (heading) {
+      heading.after(container);
+    } else {
+      section.appendChild(container);
+    }
+  }
   const template = container.querySelector<HTMLElement>("article");
   if (!template) return;
+
+  const isMobile = !!doc.defaultView?.matchMedia("(max-width: 767px)").matches;
+  container.style.display = "flex";
+  container.style.flexWrap = "nowrap";
+  container.style.gap = "16px";
+  container.style.width = "100%";
+  container.style.overflowX = "auto";
+  container.style.overflowY = "hidden";
+  container.style.scrollSnapType = "x mandatory";
+  container.style.overscrollBehaviorX = "contain";
+  container.style.paddingBottom = "10px";
+  container.style.scrollbarWidth = "thin";
+  container.style.webkitOverflowScrolling = "touch";
 
   container.querySelectorAll("[data-yp-dynamic-news], [data-yp-news-empty]").forEach((node) => node.remove());
   Array.from(container.querySelectorAll<HTMLElement>("article")).forEach((node) => {
@@ -306,7 +355,7 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
     const empty = doc.createElement("p");
     empty.dataset.ypNewsEmpty = "true";
     empty.className = "rounded-xl border border-dashed border-light-outline-variant p-6 text-center text-sm text-light-on-surface-variant";
-    empty.textContent = "ยังไม่มีกิจกรรมที่เผยแพร่ในปีการศึกษานี้";
+    empty.textContent = "ยังไม่มีกิจกรรมที่กำลังจะจัดหรือกำลังดำเนินอยู่";
     container.appendChild(empty);
     return;
   }
@@ -315,6 +364,10 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
     const card = template.cloneNode(true) as HTMLElement;
     card.dataset.ypDynamicNews = "true";
     card.style.display = "";
+    card.style.flex = isMobile ? "0 0 min(86vw, 360px)" : "0 0 min(42vw, 420px)";
+    card.style.maxWidth = "100%";
+    card.style.scrollSnapAlign = "start";
+    card.style.height = "auto";
 
     const image = card.querySelector<HTMLImageElement>("img");
     const imageUrl = resolvePublicImageUrl(item.coverImage, doc);
@@ -330,9 +383,17 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
 
     const spans = Array.from(card.querySelectorAll<HTMLElement>("span"));
     const badge = spans.find((node) => /เปิดรับ|ดำเนิน|กิจกรรม|ประกาศ|ข่าว/.test(node.textContent || ""));
-    if (badge) badge.textContent = "กิจกรรม";
-    const dateNode = spans.find((node) => /\d{1,2}\s*(ธ\.ค\.|ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.)/.test(node.textContent || ""));
-    if (dateNode) dateNode.textContent = formatThaiDate(item.eventDate);
+    const startAt = activityBoundary(item.eventDate || "9999-12-31", item.startTime);
+    const endAt = activityBoundary(item.eventEndDate || item.eventDate || "9999-12-31", item.endTime, !item.endTime);
+    const isOngoing = now.getTime() >= startAt.getTime() && now.getTime() <= endAt.getTime();
+    if (badge) {
+      badge.textContent = isOngoing ? "กำลังจัดกิจกรรม" : "เร็ว ๆ นี้";
+      if (isOngoing) {
+        badge.classList.add("bg-success-container", "text-on-success-container");
+      }
+    }
+    const dateNode = spans.find((node) => /\\d{1,2}\\s*(ธ\\.ค\\.|ม\\.ค\\.|ก\\.พ\\.|มี\\.ค\\.|เม\\.ย\\.|พ\\.ค\\.|มิ\\.ย\\.|ก\\.ค\\.|ส\\.ค\\.|ก\\.ย\\.|ต\\.ค\\.|พ\\.ย\\.)/.test(node.textContent || ""));
+    if (dateNode) dateNode.textContent = formatActivitySchedule(item);
 
     const heading = card.querySelector<HTMLElement>("h3");
     if (heading) heading.textContent = item.title || "กิจกรรม";
@@ -342,9 +403,7 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
     const button = card.querySelector<HTMLAnchorElement>("a[href],button");
     const safeLink = item.link?.trim() && /^https:\/\//i.test(item.link.trim()) ? item.link.trim() : undefined;
     if (safeLink) {
-      const link = button?.tagName === "A"
-        ? button as HTMLAnchorElement
-        : doc.createElement("a");
+      const link = button?.tagName === "A" ? button as HTMLAnchorElement : doc.createElement("a");
       link.href = safeLink;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
@@ -363,7 +422,6 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
     container.appendChild(card);
   });
 }
-
 
 function createAnnouncementSlider(doc: Document, items: HomeNews[], heightClass: string) {
   const slider = doc.createElement("div");

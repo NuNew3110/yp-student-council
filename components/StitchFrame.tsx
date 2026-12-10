@@ -829,8 +829,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
 
   return (
     <main className="min-h-screen w-full overflow-hidden bg-white">
-      <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="hidden h-[100dvh] w-full border-0 md:block" />
-      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc} className="block h-[100dvh] w-full border-0 md:hidden" />
+      <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="hidden h-[100dvh] w-full border-0 lg:block" />
+      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc} className="block h-[100dvh] w-full border-0 lg:hidden" />
     </main>
   );
 }

@@ -23,6 +23,10 @@ type NewsItem = {
   publishAt?: string;
   link?: string;
   academicYear?: string;
+  eventDate?: string;
+  eventEndDate?: string;
+  startTime?: string;
+  endTime?: string;
   status?: "draft" | "published" | "scheduled";
   updatedAt?: { toDate?: () => Date } | string;
 };
@@ -34,6 +38,10 @@ const emptyForm = {
   coverImage: "",
   link: "",
   academicYear: "2569",
+  eventDate: "",
+  eventEndDate: "",
+  startTime: "",
+  endTime: "",
   status: "draft" as "draft" | "published",
 };
 
@@ -123,6 +131,10 @@ export default function AdminNewsManager() {
       coverImage: item.coverImage || "",
       link: item.link || "",
       academicYear: item.academicYear || "2569",
+      eventDate: item.eventDate || "",
+      eventEndDate: item.eventEndDate || "",
+      startTime: item.startTime || "",
+      endTime: item.endTime || "",
       status: item.status === "published" ? "published" : "draft",
     });
     setEditorOpen(true);
@@ -141,6 +153,7 @@ export default function AdminNewsManager() {
         ...form,
         title: form.title.trim(),
         content: form.content.trim(),
+        eventEndDate: form.eventEndDate || form.eventDate,
         visible: form.status === "published",
         publishedAt: form.status === "published" ? serverTimestamp() : null,
         updatedAt: serverTimestamp(),
@@ -280,6 +293,25 @@ export default function AdminNewsManager() {
               <label className={labelClass}>ประเภท
                 <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className={inputClass}><option>ประกาศ</option><option>กิจกรรม</option></select>
               </label>
+              {form.type === "กิจกรรม" && (
+                <div className="grid gap-3 rounded-xl border border-[#eee6ef] bg-[#fdfafd] p-4 sm:col-span-2 sm:grid-cols-2">
+                  <p className="text-sm font-semibold text-[#211C8A] sm:col-span-2">กำหนดวันและเวลาจัดกิจกรรม</p>
+                  <label className={labelClass}>วันที่เริ่มกิจกรรม *
+                    <input required type="date" value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value, eventEndDate: form.eventEndDate && form.eventEndDate < e.target.value ? e.target.value : form.eventEndDate })} className={inputClass} />
+                  </label>
+                  <label className={labelClass}>วันที่สิ้นสุดกิจกรรม
+                    <input type="date" min={form.eventDate || undefined} value={form.eventEndDate} onChange={(e) => setForm({ ...form, eventEndDate: e.target.value })} className={inputClass} />
+                    <span className="text-xs font-normal text-[#817584]">หากจัดวันเดียว ไม่ต้องระบุวันที่สิ้นสุด</span>
+                  </label>
+                  <label className={labelClass}>เวลาเริ่มกิจกรรม
+                    <input type="time" value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} className={inputClass} />
+                  </label>
+                  <label className={labelClass}>เวลาสิ้นสุดกิจกรรม
+                    <input type="time" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} className={inputClass} />
+                  </label>
+                  <p className="text-xs font-normal text-[#817584] sm:col-span-2">ระบบจะเรียงกิจกรรมตามวันเริ่มต้น แสดงระหว่างจัดกิจกรรม และซ่อนเมื่อสิ้นสุดแล้ว</p>
+                </div>
+              )}
               <label className={labelClass}>ปีการศึกษา
                 <select value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })} className={inputClass}>{["2569", "2568", "2567", "2566", "2565"].map((year) => <option key={year}>{year}</option>)}</select>
               </label>

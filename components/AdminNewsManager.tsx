@@ -145,6 +145,20 @@ export default function AdminNewsManager() {
   async function saveNews(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!db || !form.title.trim()) return;
+    if (form.type === "กิจกรรม") {
+      if (!form.eventDate) {
+        setError("กรุณาระบุวันที่เริ่มกิจกรรม");
+        return;
+      }
+      if (form.eventEndDate && form.eventEndDate < form.eventDate) {
+        setError("วันที่สิ้นสุดต้องไม่อยู่ก่อนวันที่เริ่มกิจกรรม");
+        return;
+      }
+      if (form.eventDate === (form.eventEndDate || form.eventDate) && form.startTime && form.endTime && form.endTime <= form.startTime) {
+        setError("เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่มกิจกรรม");
+        return;
+      }
+    }
     setSaving(true);
     setError("");
     setNotice("");
@@ -259,6 +273,12 @@ export default function AdminNewsManager() {
                     <span className="text-xs text-[#817584]">{item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ"} · ปีการศึกษา {item.academicYear || "2569"}</span>
                   </div>
                   <h3 className="font-semibold text-[#2e2532]">{item.title}</h3>
+                  {item.type === "กิจกรรม" && item.eventDate && (
+                    <p className="mt-1 text-xs text-[#817584]">
+                      {item.eventDate}{item.eventEndDate && item.eventEndDate !== item.eventDate ? " – " + item.eventEndDate : ""}
+                      {item.startTime ? " · " + item.startTime : ""}{item.endTime ? " – " + item.endTime : ""}
+                    </p>
+                  )}
                   {item.status === "scheduled" && item.publishAt && <p className="mt-1 text-xs font-medium text-blue-700">กำหนดเผยแพร่: {item.publishAt.replace("T", " ") } (เวลาไทย)</p>}
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">

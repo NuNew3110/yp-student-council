@@ -9,7 +9,7 @@ function unescapeIcs(value: string) {
 }
 
 function parseIcsDate(value: string) {
-  const match = value.match(/^(\\d{4})(\\d{2})(\\d{2})/);
+  const match = value.match(/^(\d{4})(\d{2})(\d{2})/);
   return match ? match[1] + "-" + match[2] + "-" + match[3] : "";
 }
 
@@ -45,7 +45,7 @@ export async function GET() {
       { next: { revalidate: 21600 }, headers: { Accept: "text/calendar" } }
     );
     if (response.ok) {
-      const raw = (await response.text()).replace(/\\r?\\n[ \\t]/g, "");
+      const raw = (await response.text()).replace(/\r?\n[ \t]/g, "");
       for (const block of raw.split("BEGIN:VEVENT").slice(1)) {
         const event = block.split("END:VEVENT")[0] || "";
         const dateLine = event.match(/^DTSTART(?:;[^:]*)?:(.+)$/m);

@@ -427,9 +427,36 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
   if (desktopSlides) {
     const previous = desktopSlides.querySelector<HTMLElement>("[data-yp-announcement-slider]") as (HTMLElement & { __ypTimer?: number }) | null;
     if (previous?.__ypTimer && doc.defaultView) doc.defaultView.clearInterval(previous.__ypTimer);
-    desktopSlides.className = "relative mx-auto w-full max-w-[1600px]";
+    // Expand the entire desktop hero section, not only the inner slider.
+    // The original Stitch section was capped at 1200px and the slider sat in
+    // a 480px-minimum grid, which prevented a true 1600 x 600 banner.
+    const heroSection = desktopSlides.closest<HTMLElement>("section");
+    if (heroSection) {
+      heroSection.style.maxWidth = "1600px";
+      heroSection.style.width = "100%";
+      heroSection.style.paddingLeft = "0";
+      heroSection.style.paddingRight = "0";
+    }
+    const heroFrame = desktopSlides.parentElement as HTMLElement | null;
+    if (heroFrame) {
+      heroFrame.style.width = "100%";
+      heroFrame.style.maxWidth = "1600px";
+      heroFrame.style.overflow = "hidden";
+    }
+    desktopSlides.className = "relative mx-auto w-full";
+    desktopSlides.style.display = "block";
+    desktopSlides.style.minHeight = "0";
+    desktopSlides.style.height = "auto";
+    desktopSlides.style.gridTemplateColumns = "none";
     desktopSlides.replaceChildren(createAnnouncementSlider(doc, announcements, "aspect-[8/3] max-h-[600px]"));
-    const heroSection = desktopSlides.closest("section");
+    const banner = desktopSlides.querySelector<HTMLElement>("[data-yp-announcement-slider]");
+    if (banner) {
+      banner.style.width = "100%";
+      banner.style.maxWidth = "1600px";
+      banner.style.aspectRatio = "8 / 3";
+      banner.style.height = "auto";
+      banner.style.maxHeight = "600px";
+    }
     heroSection?.querySelectorAll<HTMLElement>(".slide-dot, button[onclick*='prevSlide'], button[onclick*='nextSlide'], button[onclick*='showSlide']").forEach((button) => button.remove());
   }
 

@@ -336,6 +336,7 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
       }
     } else {
       button?.remove();
+      card.querySelector("footer")?.remove();
     }
     container.appendChild(card);
   });

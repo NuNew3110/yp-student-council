@@ -318,18 +318,22 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
     if (paragraphs[0]) paragraphs[0].textContent = item.summary || item.content || "";
 
     const button = card.querySelector<HTMLAnchorElement>("a[href],button");
-    const safeLink = item.link && /^https:\/\//i.test(item.link) ? item.link : undefined;
-    if (button && button.tagName === "A") {
-      if (safeLink) (button as HTMLAnchorElement).href = safeLink;
-      else button.remove();
-    } else if (button && safeLink) {
-      const link = doc.createElement("a");
+    const safeLink = item.link?.trim() && /^https:\/\//i.test(item.link.trim()) ? item.link.trim() : undefined;
+    if (safeLink) {
+      const link = button?.tagName === "A"
+        ? button as HTMLAnchorElement
+        : doc.createElement("a");
       link.href = safeLink;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.className = button.className;
-      link.textContent = "ดูรายละเอียด";
-      button.replaceWith(link);
+      link.textContent = "ดูรายละเอียดกิจกรรม";
+      if (button && button !== link) {
+        link.className = button.className;
+        button.replaceWith(link);
+      } else if (!button) {
+        link.className = "inline-flex items-center justify-center rounded-full bg-light-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90";
+        card.appendChild(link);
+      }
     } else {
       button?.remove();
     }
@@ -423,8 +427,8 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
   if (desktopSlides) {
     const previous = desktopSlides.querySelector<HTMLElement>("[data-yp-announcement-slider]") as (HTMLElement & { __ypTimer?: number }) | null;
     if (previous?.__ypTimer && doc.defaultView) doc.defaultView.clearInterval(previous.__ypTimer);
-    desktopSlides.className = "relative w-full min-h-[480px]";
-    desktopSlides.replaceChildren(createAnnouncementSlider(doc, announcements, "h-[480px]"));
+    desktopSlides.className = "relative mx-auto w-full max-w-[1600px]";
+    desktopSlides.replaceChildren(createAnnouncementSlider(doc, announcements, "aspect-[8/3] max-h-[600px]"));
     const heroSection = desktopSlides.closest("section");
     heroSection?.querySelectorAll<HTMLElement>(".slide-dot, button[onclick*='prevSlide'], button[onclick*='nextSlide'], button[onclick*='showSlide']").forEach((button) => button.remove());
   }

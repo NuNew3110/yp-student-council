@@ -224,6 +224,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
   };
 
   const connectAll = () => {
+    ensureSharedFooter(doc);
     applyCouncilIdentity(doc);
     connectHomeNavigation(doc);
     setActiveNavigation();

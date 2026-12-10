@@ -168,6 +168,10 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       if (!sourceHeader) throw new Error("Homepage header template is missing");
       const currentHeader = doc.querySelector("header");
       const header = doc.importNode(sourceHeader, true);
+      // Use the council's uploaded logo as the reliable default on every shared header.
+      // The Firestore branding listener can still replace it with a newer configured logo.
+      const councilLogo = header.querySelector<HTMLImageElement>('img[alt*="ตราสภานักเรียน"]');
+      if (councilLogo) councilLogo.src = "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
       if (currentHeader) currentHeader.replaceWith(header);
       else doc.body.insertBefore(header, doc.body.firstChild);
 
@@ -300,11 +304,10 @@ function applyBranding(doc: Document, raw: Branding | undefined) {
     } catch { /* Skip elements whose computed style is unavailable. */ }
   });
 
-  if (branding.logoUrl) {
-    doc.querySelectorAll<HTMLImageElement>('img[alt*="ตราสภานักเรียน"]').forEach((image) => {
-      if (image.src !== branding.logoUrl) image.src = branding.logoUrl!;
-    });
-  }
+  const councilLogoUrl = branding.logoUrl?.trim() || "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
+  doc.querySelectorAll<HTMLImageElement>('img[alt*="ตราสภานักเรียน"]').forEach((image) => {
+    if (image.getAttribute("src") !== councilLogoUrl) image.src = councilLogoUrl;
+  });
   let themeMeta = doc.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!themeMeta) {
     themeMeta = doc.createElement("meta");

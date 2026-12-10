@@ -1255,7 +1255,7 @@ function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoli
       const type = doc.createElement("span");
       type.className = "mt-1 inline-block text-[10px] font-semibold";
       type.style.color = item.color;
-      type.textContent = item.kind === "holiday" ? "วันสำคัญ / วันหยุดประเทศไทย" : "กิจกรรมโรงเรียน";
+      type.textContent = item.kind === "holiday" ? "วันสำคัญ / วันหยุด / เทศกาล" : "กิจกรรมโรงเรียน";
       content.append(heading, detail, type);
       card.append(dateBox, content);
       list.appendChild(card);

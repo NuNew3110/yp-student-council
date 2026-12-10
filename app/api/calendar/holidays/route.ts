@@ -36,7 +36,7 @@ function annualDays(year: number): CalendarDay[] {
 export async function GET() {
   const currentYear = new Date().getUTCFullYear();
   const specialDays = Array.from({ length: 6 }, (_, index) => annualDays(currentYear - 1 + index)).flat();
-  let publicHolidays: CalendarDay[] = [];
+  const publicHolidays: CalendarDay[] = [];
   let sourceAvailable = false;
 
   try {

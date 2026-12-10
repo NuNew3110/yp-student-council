@@ -288,16 +288,26 @@ function activityBoundary(dateValue: string, timeValue?: string, endOfDay = fals
   return new Date(year, month - 1, day, hour, minute, endOfDay && !timeValue ? 59 : 0);
 }
 
+function formatCompactActivityDate(value?: string) {
+  if (!value) return "";
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return value;
+  const buddhistYear = (Number(match[1]) + 543) % 100;
+  return `${match[3]}/${match[2]}/${String(buddhistYear).padStart(2, "0")}`;
+}
+
 function formatActivitySchedule(item: HomeNews) {
   if (!item.eventDate) return "";
   const endDate = item.eventEndDate || item.eventDate;
   const dateLabel = endDate === item.eventDate
-    ? formatThaiDate(item.eventDate)
-    : formatThaiDate(item.eventDate) + " – " + formatThaiDate(endDate);
-  const timeLabel = item.startTime
-    ? item.startTime + (item.endTime ? " – " + item.endTime : " น.")
-    : item.endTime ? "สิ้นสุด " + item.endTime + " น." : "";
-  return [dateLabel, timeLabel].filter(Boolean).join(" • ");
+    ? formatCompactActivityDate(item.eventDate)
+    : formatCompactActivityDate(item.eventDate) + " - " + formatCompactActivityDate(endDate);
+  const timeLabel = item.startTime && item.endTime
+    ? item.startTime + " - " + item.endTime + " น."
+    : item.startTime
+      ? "เริ่ม " + item.startTime + " น."
+      : item.endTime ? "สิ้นสุด " + item.endTime + " น." : "";
+  return "กิจกรรมเริ่ม " + dateLabel + (timeLabel ? " • " + timeLabel : "");
 }
 
 function renderHomeNews(doc: Document, items: HomeNews[]) {
@@ -398,17 +408,26 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
     const isOngoing = now.getTime() >= startAt.getTime() && now.getTime() <= endAt.getTime();
     if (badge) {
       badge.textContent = isOngoing ? "กำลังจัดกิจกรรม" : "เร็ว ๆ นี้";
+      badge.classList.add("whitespace-nowrap", "shrink-0");
       if (isOngoing) {
         badge.classList.add("bg-success-container", "text-on-success-container");
       }
     }
     const dateNode = spans.find((node) => /\d{1,2}\s*(ธ\.ค\.|ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.)/.test(node.textContent || ""));
-    if (dateNode) dateNode.textContent = formatActivitySchedule(item);
+    dateNode?.remove();
 
     const heading = card.querySelector<HTMLElement>("h3");
     if (heading) heading.textContent = item.title || "กิจกรรม";
     const paragraphs = Array.from(card.querySelectorAll<HTMLElement>("p"));
     if (paragraphs[0]) paragraphs[0].textContent = item.summary || item.content || "";
+    const scheduleText = formatActivitySchedule(item);
+    if (scheduleText) {
+      const scheduleNode = doc.createElement("p");
+      scheduleNode.textContent = scheduleText;
+      scheduleNode.className = "mt-3 text-xs font-medium text-light-on-surface-variant";
+      if (paragraphs[0]) paragraphs[0].after(scheduleNode);
+      else heading?.after(scheduleNode);
+    }
 
     const button = card.querySelector<HTMLAnchorElement>("a[href],button");
     const safeLink = item.link?.trim() && /^https:\/\//i.test(item.link.trim()) ? item.link.trim() : undefined;

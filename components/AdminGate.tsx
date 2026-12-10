@@ -72,10 +72,10 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
         <h1 className="mt-2 text-2xl font-extrabold text-[#211C8A]">เข้าสู่ระบบผู้ดูแล</h1>
         <p className="mt-3 text-sm leading-6 text-[#716b7c]">พื้นที่นี้สำหรับคณะกรรมการสภานักเรียนที่ได้รับอนุญาตเท่านั้น</p>
 
-        {!isFirebaseConfigured ? (
-          <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-            ยังไม่ได้ตั้งค่า Firebase กรุณาเพิ่มค่าตัวแปร NEXT_PUBLIC_FIREBASE ในไฟล์ .env.local ตามคู่มือ docs/firebase-setup.md ก่อน
-          </div>
+       {!isFirebaseConfigured ? (
+  <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+    ยังไม่ได้ตั้งค่า Firebase โปรดตรวจสอบตัวแปร NEXT_PUBLIC_FIREBASE_* ใน .env.local
+  </div>
         ) : state === "loading" || state === "checking" ? (
           <p className="mt-6 rounded-xl bg-[#faf6fb] p-4 text-sm text-[#716b7c]">กำลังตรวจสอบบัญชีและสิทธิ์...</p>
         ) : state === "denied" ? (

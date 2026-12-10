@@ -106,23 +106,66 @@ async function findOrCreateRootFolder() {
   return folder.id;
 }
 
+const maxImageSize = 10 * 1024 * 1024;
+const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
 export async function uploadImage(file: File, folderKey: string) {
   const folderName = allowedFolders[folderKey];
   if (!folderName) throw new Error("ไม่พบหมวดจัดเก็บภาพที่กำหนด");
-  const rootFolderId = await findOrCreateRootFolder();
-  const folderId = await findOrCreateFolder(folderName, rootFolderId);
-  const boundary = `ypcouncil_${crypto.randomUUID().replace(/-/g, "")}`;
-  const metadata = { name: `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`, mimeType: file.type, parents: [folderId] };
-  const prefix = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: ${file.type}\r\n\r\n`;
-  const suffix = `\r\n--${boundary}--`;
-  const bytes = await file.arrayBuffer();
-  const body = new Blob([prefix, bytes, suffix]);
-  const response = await driveRequest("files?uploadType=multipart&fields=id,name,mimeType,size", {
-    method: "POST",
-    headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
-    body,
-  });
-  return await response.json() as { id: string; name: string; mimeType: string; size?: string };
+  if (!allowedMimeTypes.includes(file.type)) {
+    throw new Error("รองรับเฉพาะไฟล์ JPG, PNG, WebP และ GIF");
+  }
+  if (file.size > maxImageSize) {
+    throw new Error("ไฟล์ภาพต้องมีขนาดไม่เกิน 10 MB");
+  }
+
+  const rootId = await findOrCreateRootFolder();
+  const folderId = await findOrCreateFolder(folderName, rootId);
+  const token = await getAccessToken();
+
+  const boundary = `yp-boundary-${crypto.randomUUID()}`;
+  const metadata = {
+    name: file.name || `upload-${Date.now()}`,
+    parents: [folderId],
+  };
+  const fileBuffer = Buffer.from(await file.arrayBuffer());
+
+  const body = Buffer.concat([
+    Buffer.from(
+      `--${boundary}\r\n` +
+        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+        `${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\n` +
+        `Content-Type: ${file.type}\r\n\r\n`,
+    ),
+    fileBuffer,
+    Buffer.from(`\r\n--${boundary}--`),
+  ]);
+
+  const response = await fetch(
+    "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,size",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": `multipart/related; boundary=${boundary}`,
+      },
+      body: new Uint8Array(body),
+      cache: "no-store",
+    },
+  );
+
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Google Drive ตอบกลับไม่สำเร็จ (${response.status}): ${detail.slice(0, 500)}`);
+  }
+
+  return (await response.json()) as {
+    id: string;
+    name: string;
+    mimeType: string;
+    size?: string;
+  };
 }
 
 export async function getDriveImage(fileId: string) {

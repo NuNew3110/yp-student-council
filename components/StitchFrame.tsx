@@ -158,9 +158,10 @@ function installPageReveal(doc: Document) {
   }
 
   doc.documentElement.dataset.ypScrollRevealInstalled = "true";
-  const view = doc.defaultView as (Window & { __ypRevealObserver?: IntersectionObserver }) | null;
-  if (!view || !("IntersectionObserver" in view)) return;
-  const observer = new view.IntersectionObserver((entries) => {
+  const view = doc.defaultView as (Window & { __ypRevealObserver?: IntersectionObserver; IntersectionObserver?: typeof IntersectionObserver }) | null;
+  const Observer = view?.IntersectionObserver;
+  if (!view || !Observer) return;
+  const observer = new Observer((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       const element = entry.target as HTMLElement;

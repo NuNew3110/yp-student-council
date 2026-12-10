@@ -621,9 +621,20 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
 type HomeNews = { id: string; title?: string; type?: string; featured?: boolean; summary?: string; content?: string; coverImage?: string; eventDate?: string; eventEndDate?: string; startTime?: string; endTime?: string; link?: string; academicYear?: string; status?: string; visible?: boolean };
 type HomeProject = { id: string; title?: string; description?: string; owner?: string; department?: string; progress?: number; status?: string; academicYear?: string; visible?: boolean };
 
+function normalizeStoredDate(value: string): string {
+  const match = value.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  if (!match) return value;
+  const year = Number(match[1]);
+  // Some admin/browser date inputs may persist a Buddhist Era year.
+  // JavaScript Date and Intl expect Gregorian years, so convert only those values.
+  const gregorianYear = year >= 2400 ? year - 543 : year;
+  return `${String(gregorianYear).padStart(4, "0")}-${match[2]}-${match[3]}`;
+}
+
 function formatThaiDate(value?: string) {
   if (!value) return "";
-  const date = new Date(value + (value.length === 10 ? "T00:00:00" : ""));
+  const normalized = normalizeStoredDate(value);
+  const date = new Date(normalized + (normalized.length === 10 ? "T00:00:00" : ""));
   return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", year: "numeric" }).format(date);
 }
 
@@ -643,7 +654,7 @@ function resolvePublicImageUrl(value: string | undefined, doc: Document): string
 }
 
 function activityBoundary(dateValue: string, timeValue?: string, endOfDay = false) {
-  const [year, month, day] = dateValue.split("-").map(Number);
+  const [year, month, day] = normalizeStoredDate(dateValue).split("-").map(Number);
   const timeParts = timeValue ? timeValue.split(":").map(Number) : [];
   const hour = timeParts[0] ?? (endOfDay ? 23 : 0);
   const minute = timeParts[1] ?? (endOfDay ? 59 : 0);
@@ -654,7 +665,8 @@ function formatCompactActivityDate(value?: string) {
   if (!value) return "";
   const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) return value;
-  const buddhistYear = (Number(match[1]) + 543) % 100;
+  const storedYear = Number(match[1]);
+  const buddhistYear = (storedYear >= 2400 ? storedYear : storedYear + 543) % 100;
   return `${match[3]}/${match[2]}/${String(buddhistYear).padStart(2, "0")}`;
 }
 

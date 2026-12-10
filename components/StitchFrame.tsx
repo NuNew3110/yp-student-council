@@ -1104,6 +1104,167 @@ function renderOrganization(doc:Document,rows:PublicRow[]){
  const selector=doc.querySelector<HTMLSelectElement>("#archive-year-select");
  if(selector&&!selector.dataset.ypOrgBound){selector.dataset.ypOrgBound="true";selector.addEventListener("change",()=>renderOrganization(doc,rows));}
 }
+
+type CalendarHoliday = { date: string; title: string };
+type CalendarDocument = Document & {
+  __ypCalendarMonth?: string;
+  __ypCalendarRows?: PublicRow[];
+  __ypCalendarHolidays?: CalendarHoliday[];
+  __ypCalendarBound?: boolean;
+  __ypHolidayLoadStarted?: boolean;
+};
+
+function calendarDate(value?: string) {
+  if (!value) return "";
+  const normalized = normalizeStoredDate(String(value).slice(0, 10));
+  return /^\d{4}-\d{2}-\d{2}$/.test(normalized) ? normalized : "";
+}
+
+function calendarThaiDate(value: string, includeYear = true) {
+  const parts = value.split("-").map(Number);
+  return new Intl.DateTimeFormat("th-TH", {
+    day: "numeric",
+    month: "short",
+    ...(includeYear ? { year: "numeric" } : {}),
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])));
+}
+
+function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoliday[]) {
+  const state = doc as CalendarDocument;
+  state.__ypCalendarRows = rows;
+  state.__ypCalendarHolidays = holidays;
+  if (!state.__ypCalendarMonth) {
+    const now = new Date();
+    state.__ypCalendarMonth = String(now.getFullYear()) + "-" + String(now.getMonth() + 1).padStart(2, "0");
+  }
+  const monthValue = state.__ypCalendarMonth;
+  const parts = monthValue.split("-").map(Number);
+  const year = parts[0], month = parts[1];
+  if (!year || !month) return;
+  const monthDate = new Date(Date.UTC(year, month - 1, 1));
+  const monthLabel = new Intl.DateTimeFormat("th-TH", { month: "long", year: "numeric", timeZone: "UTC" }).format(monthDate);
+  const title = doc.querySelector<HTMLElement>("[data-calendar-title]");
+  if (title) title.textContent = "ปฏิทินกิจกรรม " + monthLabel;
+  doc.querySelectorAll<HTMLElement>("[data-calendar-month]").forEach((node) => { node.textContent = monthLabel; });
+  doc.querySelectorAll<HTMLElement>("[data-calendar-schedule-title]").forEach((node) => { node.textContent = "กำหนดการสำคัญใน" + monthLabel; });
+
+  const monthStart = year + "-" + String(month).padStart(2, "0") + "-01";
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const firstWeekday = monthDate.getUTCDay();
+  const cellCount = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+  const monthEnd = year + "-" + String(month).padStart(2, "0") + "-" + String(daysInMonth).padStart(2, "0");
+  const events = rows.filter((row) => row.visible !== false && !!row.title).map((row) => {
+    const start = calendarDate(row.eventDate);
+    const end = calendarDate(row.eventEndDate) || start;
+    return { row, start, end };
+  }).filter((item) => item.start && item.end && item.end >= item.start && item.end >= monthStart && item.start <= monthEnd);
+  const monthHolidays = holidays.filter((item) => item.date >= monthStart && item.date <= monthEnd);
+  const today = new Date();
+  const todayKey = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+
+  doc.querySelectorAll<HTMLElement>("[data-calendar-grid]").forEach((grid) => {
+    grid.replaceChildren();
+    for (let index = 0; index < cellCount; index += 1) {
+      const date = new Date(Date.UTC(year, month - 1, index - firstWeekday + 1));
+      const key = date.getUTCFullYear() + "-" + String(date.getUTCMonth() + 1).padStart(2, "0") + "-" + String(date.getUTCDate()).padStart(2, "0");
+      const inMonth = date.getUTCMonth() === month - 1;
+      const cellEvents = inMonth ? events.filter((item) => item.start <= key && item.end >= key) : [];
+      const cellHolidays = inMonth ? monthHolidays.filter((item) => item.date === key) : [];
+      const cell = doc.createElement("div");
+      cell.className = "min-h-[76px] sm:min-h-[92px] min-w-0 rounded-lg border p-1.5 flex flex-col gap-1 " +
+        (inMonth ? "border-[#eee6ef] bg-white " : "border-transparent bg-[#faf7fc] text-[#b8aeba] ") +
+        (key === todayKey ? "ring-2 ring-[#94007D] ring-inset" : "");
+      const number = doc.createElement("span");
+      number.className = "text-xs sm:text-sm font-semibold tabular-nums " + (inMonth ? "text-[#34283a]" : "text-[#b8aeba]");
+      number.textContent = String(date.getUTCDate());
+      cell.appendChild(number);
+      const markers = cellHolidays.map((holiday) => ({ title: holiday.title, kind: "holiday" }))
+        .concat(cellEvents.map((item) => ({ title: item.row.title || "กิจกรรม", kind: "event" })));
+      markers.slice(0, 3).forEach((marker) => {
+        const chip = doc.createElement("span");
+        chip.className = marker.kind === "holiday"
+          ? "block truncate rounded px-1 py-0.5 text-[9px] leading-3 sm:text-[10px] bg-[#211C8A]/10 text-[#211C8A]"
+          : "block truncate rounded px-1 py-0.5 text-[9px] leading-3 sm:text-[10px] bg-[#94007D]/10 text-[#94007D]";
+        chip.textContent = marker.title;
+        chip.title = marker.title;
+        cell.appendChild(chip);
+      });
+      if (markers.length > 3) {
+        const more = doc.createElement("span");
+        more.className = "text-[9px] text-[#756879]";
+        more.textContent = "+" + (markers.length - 3) + " รายการ";
+        cell.appendChild(more);
+      }
+      grid.appendChild(cell);
+    }
+  });
+
+  const scheduleItems = events.map((item) => ({
+    date: item.start < monthStart ? monthStart : item.start,
+    title: item.row.title || "กิจกรรม",
+    detail: [
+      item.start !== item.end ? calendarThaiDate(item.start) + " – " + calendarThaiDate(item.end) : calendarThaiDate(item.start),
+      item.row.startTime && item.row.endTime ? item.row.startTime + "–" + item.row.endTime + " น." : item.row.startTime ? item.row.startTime + " น." : "",
+      item.row.location || "",
+      item.row.description || "",
+    ].filter(Boolean).join(" · "),
+    kind: "event",
+  })).concat(monthHolidays.map((holiday) => ({
+    date: holiday.date, title: holiday.title, detail: calendarThaiDate(holiday.date), kind: "holiday",
+  }))).sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
+
+  doc.querySelectorAll<HTMLElement>("[data-calendar-schedule]").forEach((list) => {
+    list.replaceChildren();
+    if (!scheduleItems.length) {
+      const empty = doc.createElement("p");
+      empty.className = "rounded-xl border border-dashed border-[#dfd0e1] p-5 text-center text-sm text-[#817584]";
+      empty.textContent = "ไม่มีรายการในเดือนนี้";
+      list.appendChild(empty);
+      return;
+    }
+    scheduleItems.forEach((item) => {
+      const card = doc.createElement("article");
+      card.className = "rounded-xl border border-[#eee6ef] bg-[#faf7fc] p-3 flex items-start gap-3";
+      const dateBox = doc.createElement("div");
+      dateBox.className = item.kind === "holiday" ? "w-14 shrink-0 rounded-lg bg-[#211C8A] px-2 py-2 text-center text-white" : "w-14 shrink-0 rounded-lg bg-[#94007D] px-2 py-2 text-center text-white";
+      const day = doc.createElement("span");
+      day.className = "block text-xl font-bold leading-none tabular-nums";
+      day.textContent = String(Number(item.date.slice(8, 10)));
+      const monthText = doc.createElement("span");
+      monthText.className = "mt-1 block text-[11px]";
+      monthText.textContent = new Intl.DateTimeFormat("th-TH", { month: "short", timeZone: "UTC" }).format(new Date(item.date + "T00:00:00Z"));
+      dateBox.append(day, monthText);
+      const content = doc.createElement("div");
+      content.className = "min-w-0 flex-1";
+      const heading = doc.createElement("h3");
+      heading.className = "text-sm font-semibold text-[#211C8A]";
+      heading.textContent = item.title;
+      const detail = doc.createElement("p");
+      detail.className = "mt-1 text-xs leading-5 text-[#756879]";
+      detail.textContent = item.detail;
+      const type = doc.createElement("span");
+      type.className = item.kind === "holiday" ? "mt-1 inline-block text-[10px] font-semibold text-[#211C8A]" : "mt-1 inline-block text-[10px] font-semibold text-[#94007D]";
+      type.textContent = item.kind === "holiday" ? "วันสำคัญ / วันหยุดประเทศไทย" : "กิจกรรมโรงเรียน";
+      content.append(heading, detail, type);
+      card.append(dateBox, content);
+      list.appendChild(card);
+    });
+  });
+
+  if (!state.__ypCalendarBound) {
+    state.__ypCalendarBound = true;
+    const changeMonth = (amount: number) => {
+      const current = (state.__ypCalendarMonth || monthValue).split("-").map(Number);
+      const next = new Date(Date.UTC(current[0], current[1] - 1 + amount, 1));
+      state.__ypCalendarMonth = String(next.getUTCFullYear()) + "-" + String(next.getUTCMonth() + 1).padStart(2, "0");
+      renderCalendar(doc, state.__ypCalendarRows || [], state.__ypCalendarHolidays || []);
+    };
+    doc.querySelectorAll<HTMLElement>("[data-calendar-prev]").forEach((button) => button.addEventListener("click", () => changeMonth(-1)));
+    doc.querySelectorAll<HTMLElement>("[data-calendar-next]").forEach((button) => button.addEventListener("click", () => changeMonth(1)));
+  }
+}
+
 type Props = { desktopSrc: string; mobileSrc: string; title: string; pageKey: string };
 
 export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: Props) {
@@ -1143,7 +1304,19 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const pageConfig = publicPageConfig[pageKey];
       const stopPublicCollection = pageConfig ? onSnapshot(query(collection(firestore, pageConfig.collection), where("visible", "==", true)), (snapshot) => {
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
-        renderPublicCards(frameDoc,pageKey,rows);
+        if (pageKey === "calendar") {
+          const calendarDoc = frameDoc as CalendarDocument;
+          renderCalendar(frameDoc, rows, calendarDoc.__ypCalendarHolidays || []);
+          if (!calendarDoc.__ypHolidayLoadStarted) {
+            calendarDoc.__ypHolidayLoadStarted = true;
+            fetch("/api/calendar/holidays")
+              .then((response) => response.ok ? response.json() : Promise.reject(new Error("Holiday feed unavailable")))
+              .then((data: { holidays?: CalendarHoliday[] }) => renderCalendar(frameDoc, rows, Array.isArray(data.holidays) ? data.holidays : []))
+              .catch(() => renderCalendar(frameDoc, rows, []));
+          }
+        } else {
+          renderPublicCards(frameDoc,pageKey,rows);
+        }
       }) : () => {};
       const stopOrganization = pageKey==="organization" ? onSnapshot(query(collection(firestore,"organizationMembers"),where("visible","==",true)),snapshot=>{
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));

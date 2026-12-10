@@ -282,7 +282,9 @@ function resolvePublicImageUrl(value: string | undefined, doc: Document): string
 
 function activityBoundary(dateValue: string, timeValue?: string, endOfDay = false) {
   const [year, month, day] = dateValue.split("-").map(Number);
-  const [hour = endOfDay ? 23 : 0, minute = endOfDay ? 59 : 0] = (timeValue || "").split(":").map(Number);
+  const timeParts = timeValue ? timeValue.split(":").map(Number) : [];
+  const hour = timeParts[0] ?? (endOfDay ? 23 : 0);
+  const minute = timeParts[1] ?? (endOfDay ? 59 : 0);
   return new Date(year, month - 1, day, hour, minute, endOfDay && !timeValue ? 59 : 0);
 }
 
@@ -313,6 +315,14 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
 
   const section = doc.querySelector<HTMLElement>("section#activities");
   if (!section) return;
+  const activityState = section as HTMLElement & { __ypActivityItems?: HomeNews[]; __ypActivityTimer?: number };
+  activityState.__ypActivityItems = items;
+  const view = doc.defaultView;
+  if (view && !activityState.__ypActivityTimer) {
+    activityState.__ypActivityTimer = view.setInterval(() => {
+      renderHomeNews(doc, activityState.__ypActivityItems || []);
+    }, 60_000);
+  }
 
   let container = section.querySelector<HTMLElement>("[data-yp-activity-track], .grid");
   if (!container) {
@@ -392,7 +402,7 @@ function renderHomeNews(doc: Document, items: HomeNews[]) {
         badge.classList.add("bg-success-container", "text-on-success-container");
       }
     }
-    const dateNode = spans.find((node) => /\\d{1,2}\\s*(ธ\\.ค\\.|ม\\.ค\\.|ก\\.พ\\.|มี\\.ค\\.|เม\\.ย\\.|พ\\.ค\\.|มิ\\.ย\\.|ก\\.ค\\.|ส\\.ค\\.|ก\\.ย\\.|ต\\.ค\\.|พ\\.ย\\.)/.test(node.textContent || ""));
+    const dateNode = spans.find((node) => /\d{1,2}\s*(ธ\.ค\.|ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.)/.test(node.textContent || ""));
     if (dateNode) dateNode.textContent = formatActivitySchedule(item);
 
     const heading = card.querySelector<HTMLElement>("h3");

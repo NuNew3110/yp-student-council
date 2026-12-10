@@ -8,7 +8,6 @@ import {
   doc,
   onSnapshot,
   serverTimestamp,
-  Timestamp,
   updateDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -42,7 +41,7 @@ const emptyForm = {
   publishAt: "",
   link: "",
   academicYear: "2569",
-  status: "draft" as "draft" | "published" | "scheduled",
+  status: "draft" as "draft" | "published",
 };
 
 const statusLabels = {
@@ -135,7 +134,7 @@ export default function AdminNewsManager() {
       publishAt: item.publishAt || "",
       link: item.link || "",
       academicYear: item.academicYear || "2569",
-      status: item.status || "draft",
+      status: item.status === "published" ? "published" : "draft",
     });
     setEditorOpen(true);
     setError("");
@@ -153,22 +152,7 @@ export default function AdminNewsManager() {
     setError("");
     setNotice("");
     try {
-      let publishAtTimestamp: Timestamp | null = null;
-      if (form.status === "scheduled") {
-        if (!form.publishAt) {
-          setError("กรุณากำหนดวันและเวลาเผยแพร่ก่อนตั้งเวลา");
-          setSaving(false);
-          return;
-        }
-        // datetime-local has no timezone; interpret the selected time as Thailand time (UTC+7).
-        const scheduledDate = new Date(`${form.publishAt}:00+07:00`);
-        if (Number.isNaN(scheduledDate.getTime()) || scheduledDate.getTime() <= Date.now()) {
-          setError("เวลาเผยแพร่ต้องเป็นเวลาในอนาคต");
-          setSaving(false);
-          return;
-        }
-        publishAtTimestamp = Timestamp.fromDate(scheduledDate);
-      }
+      const publishAtTimestamp: Timestamp | null = null;
       const payload = {
         ...form,
         title: form.title.trim(),
@@ -345,7 +329,7 @@ export default function AdminNewsManager() {
               </label>
               <label className={`${labelClass} sm:col-span-2`}>สถานะ
                 <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as typeof form.status })} className={inputClass}>
-                  <option value="draft">ฉบับร่าง</option><option value="published">เผยแพร่แล้ว</option><option value="scheduled">ตั้งเวลาเผยแพร่ (ต้องกำหนดวันและเวลาก่อน)</option>
+                  <option value="draft">ฉบับร่าง</option><option value="published">เผยแพร่แล้ว</option>
                 </select>
               </label>
             </div>

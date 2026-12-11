@@ -14,7 +14,7 @@ export function useActiveAcademicYear() {
       doc(db, "settings", "global"),
       (snapshot) => {
         const configuredYear = String(snapshot.data()?.activeAcademicYear || "");
-        setYear(/^25\\d{2}$/.test(configuredYear) ? configuredYear : "");
+        setYear(/^25\d{2}$/.test(configuredYear) ? configuredYear : "");
       },
       () => setYear(""),
     );

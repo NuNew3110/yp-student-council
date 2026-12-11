@@ -189,55 +189,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </nav>
 
     <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
-      <section class="flex flex-col gap-gutter-xs">
-        <span class="inline-flex w-fit px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">กำลังเปิดลงคะแนน • 842 คน</span>
-        <h1 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">ระบบโหวตออนไลน์</h1>
-        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ยืนยันตัวตนด้วยรหัสนักเรียน 5 หลัก (1 คน / 1 สิทธิ์)</p>
-      </section>
-
-      <!-- Student Verification Card -->
-      <section class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
-        <label for="student-id-mobile" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">รหัสนักเรียน (5 หลัก)</label>
-        <input id="student-id-mobile" type="text" inputmode="numeric" maxlength="5" placeholder="เช่น 65432" class="rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2.5 font-mono text-mono-md">
-        <label for="classroom-mobile" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">ระดับชั้น / ห้อง</label>
-        <select id="classroom-mobile" class="rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md">
-          <option>ม.4/1</option>
-          <option>ม.5/1</option>
-          <option>ม.6/1</option>
-        </select>
-      </section>
-
-      <!-- Poll Options -->
       <section class="flex flex-col gap-gutter-sm">
-        <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">โหวตธีมงานกีฬาสีสัมพันธ์ 2569</h2>
-
-        <label class="rounded-xl bg-light-surface border-2 border-light-primary p-gutter-md flex items-start gap-gutter-sm cursor-pointer">
-          <input type="radio" name="theme-vote" checked class="mt-1 text-light-primary focus:ring-light-primary">
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">1. Green &amp; Clean Sport</span>
-            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ขบวนพาเหรดรักษ์โลก ใช้วัสดุรีไซเคิล 100%</span>
-          </div>
-        </label>
-
-        <label class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md flex items-start gap-gutter-sm cursor-pointer">
-          <input type="radio" name="theme-vote" class="mt-1 text-light-primary focus:ring-light-primary">
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">2. Retro Y.P. 90s</span>
-            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ธีมย้อนยุคสีสันสดใส เพลงฮิตยุค 90</span>
-          </div>
-        </label>
-
-        <label class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md flex items-start gap-gutter-sm cursor-pointer">
-          <input type="radio" name="theme-vote" class="mt-1 text-light-primary focus:ring-light-primary">
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">3. Future Neon Cyber</span>
-            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">กีฬาแห่งอนาคต ผสานแสงสีและเทคโนโลยี</span>
-          </div>
-        </label>
-
-        <button type="button" onclick="document.getElementById(&#39;vote-success&#39;).classList.remove(&#39;hidden&#39;)" class="w-full py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg mt-2" data-design-text-token="label-lg">ยืนยันการลงคะแนน</button>
-        <p id="vote-success" class="hidden rounded-lg bg-success-container text-on-success-container p-gutter-md font-label text-label-lg text-center">บันทึกคะแนนโหวตของท่านเรียบร้อยแล้ว</p>
+        <span class="inline-flex w-fit px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm" id="poll-status">กำลังโหลดสถานะโหวต</span>
+        <h1 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">ระบบโหวตออนไลน์</h1>
+        <div id="voter-auth-panel" class="flex flex-col gap-3 rounded-xl border border-light-outline-variant bg-success-container p-gutter-md text-on-success-container">
+          <span id="voter-auth-status" class="font-label text-label-sm">กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียน</span>
+          <button id="voter-signin-btn" type="button" class="w-full rounded-full bg-white px-4 py-3 font-label text-label-md text-light-secondary">เข้าสู่ระบบด้วย Google</button>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant">1 บัญชีอีเมลโรงเรียน ใช้สิทธิ์ได้ 1 ครั้งต่อ 1 หัวข้อ และระบบไม่เปิดเผยคำตอบรายบุคคล</p>
       </section>
+
+      <div class="rounded-xl bg-light-surface-variant border border-light-outline-variant p-gutter-md flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-light-primary" aria-hidden="true">lock</span>
+        <p class="font-body text-body-sm text-light-on-surface">การลงคะแนนจะบันทึกผ่านระบบที่ตรวจสอบสิทธิ์จากเซิร์ฟเวอร์ และไม่เก็บตัวเลือกไว้ในประวัติรายบุคคล</p>
+      </div>
+
+      <section id="vote-form" class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="active-poll-title" class="font-title text-title-lg text-light-on-surface">กำลังโหลดหัวข้อโหวต</h2>
+          <span id="poll-end-at" class="font-label text-label-sm text-light-on-surface-variant"></span>
+        </div>
+        <p id="active-poll-description" class="font-body text-body-md text-light-on-surface-variant">กรุณาเลือก 1 ตัวเลือกที่ต้องการ</p>
+        <div data-vote-submit-row class="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-sm">
+          <span id="vote-status-msg" class="font-label text-label-sm text-light-on-surface-variant">เลือกหัวข้อที่เปิดรับโหวต</span>
+          <button id="submit-vote-btn" type="button" class="w-full rounded-full bg-light-primary px-5 py-3 font-label text-label-lg text-light-on-primary disabled:opacity-40">ยืนยันการลงคะแนน</button>
+        </div>
+      </section>
+
+      <aside class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-title text-title-lg text-light-on-surface">ผลคะแนนรวมปัจจุบัน</h2>
+          <span id="total-votes" class="font-mono text-mono-md text-light-secondary">0 คนโหวต</span>
+        </div>
+        <div id="vote-results-list" class="flex flex-col gap-gutter-md"></div>
+        <div class="border-t border-light-outline-variant pt-gutter-sm text-xs text-light-on-surface-variant">อัปเดตแบบเรียลไทม์ · แสดงเฉพาะผลคะแนนรวม</div>
+      </aside>
     </main>
 
     <!-- Mobile Footer -->

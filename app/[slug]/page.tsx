@@ -53,18 +53,6 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
           <PublicNewsList type="ประกาศ" />
         ) : (
           <>
-            <div className="grid gap-4 md:grid-cols-3">
-              {[
-                ["เสนอไอเดีย", "แบ่งปันแนวคิดหรือกิจกรรมที่อยากให้เกิดขึ้น"],
-                ["แสดงความคิดเห็น", "สะท้อนมุมมองต่อการทำงานของสภานักเรียน"],
-                ["แจ้งปัญหา", "แจ้งเรื่องที่ต้องการให้สภาช่วยประสานงาน"]
-              ].map(([heading, detail]) => (
-                <div key={heading} className="rounded-3xl border border-[#f0eaf2] p-7">
-                  <h2 className="font-extrabold text-[#13087d]">{heading}</h2>
-                  <p className="mt-3 text-sm leading-7 text-[#716b7c]">{detail}</p>
-                </div>
-              ))}
-            </div>
             <PublicFeedbackForm />
           </>
         )}

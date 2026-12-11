@@ -565,6 +565,9 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
       }
       card.style.position = "relative";
       cardLink.href = url.trim();
+      // Social platforms block iframe embedding; always open them in a new tab.
+      cardLink.target = "_blank";
+      cardLink.rel = "noopener noreferrer";
       cardLink.setAttribute("aria-label", "เปิด " + name);
       cardLink.setAttribute("title", "เปิด " + name);
       cardLink.style.cssText = "position:absolute;inset:0;z-index:5;display:block;border-radius:inherit;background:transparent;cursor:pointer";
@@ -574,7 +577,11 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
 
     const buttonLink = Array.from(card.querySelectorAll<HTMLAnchorElement>("a[href]"))
       .find((anchor) => anchor !== cardLink && !anchor.hasAttribute("data-yp-contact-link"));
-    if (url && buttonLink) buttonLink.href = url;
+    if (url && buttonLink) {
+      buttonLink.href = url;
+      buttonLink.target = "_blank";
+      buttonLink.rel = "noopener noreferrer";
+    }
   };
   updateSocial("Instagram", contact.instagramUrl, contact.instagramHandle);
   updateSocial("Facebook", contact.facebookUrl, contact.facebookName);

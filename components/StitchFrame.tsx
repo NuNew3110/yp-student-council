@@ -1126,8 +1126,8 @@ function updateVotingAuthUI(doc: Document, user: User | null) {
 function parseClientPollDate(value: unknown): number | null {
  if (typeof value !== "string" || !value.trim()) return null;
  const raw = value.trim();
- const hasTimezone = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(raw);
- const normalized = hasTimezone ? raw : /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(raw) ? raw + ":00+07:00" : raw;
+ const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+ const normalized = hasTimezone ? raw : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw) ? raw + ":00+07:00" : raw;
  const date = new Date(normalized);
  return Number.isNaN(date.getTime()) ? null : date.getTime();
 }
@@ -1681,6 +1681,16 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
         renderOrganization(frameDoc,rows,publicYears);
       }) : () => {};
+      const stopFaqCategories = pageKey === "faq" ? onSnapshot(
+        query(collection(firestore, "faqCategories"), where("visible", "==", true)),
+        snapshot => {
+          faqCategories = snapshot.docs
+            .map(item => ({ id: item.id, title: String(item.data().title || ""), sortOrder: Number(item.data().sortOrder) || 0 }))
+            .filter(item => item.title)
+            .sort((a,b) => a.sortOrder - b.sortOrder);
+          renderFaq(frameDoc, publicRows, faqCategories);
+        },
+      ) : () => {};
       const stopPoll = pageKey==="online-voting" ? onSnapshot(query(collection(firestore,"polls"),where("status","==","open")),snapshot=>{
         const polls=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow)).filter(p=>p.visible!==false);
         renderVotingHub(frameDoc,polls);

@@ -1438,6 +1438,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       let publicRows:PublicRow[]=[];let projectRows:PublicRow[]=[];let publicYears:string[]=[];
       const renderPageRows=()=>{
         if(pageKey!=="calendar"&&pageConfig)renderPublicCards(frameDoc,pageKey,publicRows,publicYears);
+        if(pageKey==="organization")renderOrganization(frameDoc,publicRows,publicYears);
         if(pageKey==="policies")renderPublicCards(frameDoc,"project-tracking",projectRows,publicYears);
       };
       const stopAcademicYears=onSnapshot(collection(firestore,"academicYears"),snapshot=>{publicYears=snapshot.docs.map(item=>String(item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));renderPageRows();});

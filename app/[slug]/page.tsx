@@ -15,7 +15,7 @@ const stitchPages: Record<string, { title: string; folder: string }> = {
   calendar: { title: "ปฏิทินกิจกรรม", folder: "calendar" },
   "past-activities": { title: "กิจกรรมที่ผ่านมา", folder: "past-activities" },
   gallery: { title: "คลังภาพ", folder: "gallery" },
-  policies: { title: "นโยบายและแผนงาน ปีการศึกษา 2569 และความคืบหน้าการดำเนินงาน", folder: "policies" },
+  policies: { title: "นโยบายและแผนงาน", folder: "policies" },
   achievements: { title: "ผลงานสภานักเรียน", folder: "achievements" },
   faq: { title: "คำถามที่พบบ่อย", folder: "faq" }
 };

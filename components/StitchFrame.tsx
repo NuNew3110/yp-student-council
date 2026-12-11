@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
 import { getFunctions, httpsCallable } from "firebase/functions";
-import { collection, doc, onSnapshot, query, where } from "firebase/firestore";
+import { collection, doc, onSnapshot, or, query, where } from "firebase/firestore";
 import { auth, db, firebaseApp, googleProvider } from "@/lib/firebase";
 
 const CURRENT_ACADEMIC_YEAR = "2569";
@@ -1655,7 +1655,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         if(pageKey==="organization")renderOrganization(frameDoc,publicRows,publicYears);
       };
       const stopAcademicYears=onSnapshot(collection(firestore,"academicYears"),snapshot=>{publicYears=snapshot.docs.map(item=>String(item.id||item.data().year||item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));renderPageRows();});
-      const publicSource = pageConfig ? (pageKey==="past-activities" ? collection(firestore,pageConfig.collection) : query(collection(firestore,pageConfig.collection),where("visible","==",true))) : null;
+      const publicSource = pageConfig ? (pageKey==="past-activities" ? query(collection(firestore,pageConfig.collection),or(where("status","==","published"),where("visible","==",true))) : query(collection(firestore,pageConfig.collection),where("visible","==",true))) : null;
       const stopPublicCollection = publicSource ? onSnapshot(publicSource, (snapshot) => {
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));publicRows=pageKey==="past-activities"?rows.filter(row=>row.status==="published"||row.visible===true||(row.visible===undefined&&!row.status)).map(row=>({...row,visible:true})):rows;
         if (pageKey === "calendar") {

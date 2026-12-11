@@ -3,21 +3,23 @@ import { useEffect,useMemo,useState,type FormEvent } from "react";
 import { addDoc,collection,deleteDoc,doc,onSnapshot,serverTimestamp,updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAcademicYears } from "@/lib/useAcademicYears";
+import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 type Poll={id:string;title:string;description?:string;options?:string[];counts?:Record<string,number>;voteCount?:number;startAt?:string;endAt?:string;academicYear?:string;status?:string};
 const blank={title:"",description:"",options:["",""],startAt:"",endAt:"",academicYear:"",status:"draft"};
 const input="min-h-11 w-full rounded-xl border border-[#e7dce8] bg-white px-3.5 text-sm outline-none focus:border-[#94007D]";
 const label="grid gap-1.5 text-sm font-medium text-[#34283a]";
 export default function AdminVotingManager(){
  const academicYears=useAcademicYears();
+ const activeAcademicYear=useActiveAcademicYear();
  const [items,setItems]=useState<Poll[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [query,setQuery]=useState(""),[year,setYear]=useState(""),[open,setOpen]=useState(false),[editing,setEditing]=useState<string|null>(null),[saving,setSaving]=useState(false),[form,setForm]=useState(blank);
- useEffect(()=>{if(academicYears.length&&!academicYears.includes(year))setYear(academicYears[0]);},[academicYears,year]);
+ useEffect(()=>{if(activeAcademicYear&&academicYears.includes(activeAcademicYear))setYear(activeAcademicYear);else if(academicYears.length&&!academicYears.includes(year))setYear(academicYears[0]);},[academicYears,activeAcademicYear,year]);
  const yearOptions=academicYears;
  const formYearOptions=Array.from(new Set([form.academicYear,...yearOptions].filter(Boolean)));
  useEffect(()=>{if(!db){setError("ยังไม่ได้เชื่อมต่อ Firebase");setLoading(false);return;}return onSnapshot(collection(db,"polls"),s=>{setItems(s.docs.map(d=>({id:d.id,...d.data()} as Poll)));setLoading(false);setError("");},e=>{setError(e.message);setLoading(false);});},[]);
  const filtered=useMemo(()=>items.filter(x=>(x.academicYear||"")===year&&(x.title||"").toLowerCase().includes(query.toLowerCase())),[items,year,query]);
  function create(){setEditing(null);setForm({...blank,academicYear:year});setOpen(true);setError("");setNotice("");}
- function edit(x:Poll){setEditing(x.id);setForm({title:x.title||"",description:x.description||"",options:x.options?.length?x.options:["",""],startAt:x.startAt||"",endAt:x.endAt||"",academicYear:x.academicYear||academicYears[0]||"",status:x.status||"draft"});setOpen(true);setError("");setNotice("");}
+ function edit(x:Poll){setEditing(x.id);setForm({title:x.title||"",description:x.description||"",options:x.options?.length?x.options:["",""],startAt:x.startAt||"",endAt:x.endAt||"",academicYear:x.academicYear||activeAcademicYear||academicYears[0]||"",status:x.status||"draft"});setOpen(true);setError("");setNotice("");}
  async function save(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!db)return;if(!form.academicYear){setError("กรุณาเลือกปีการศึกษา");return;}const options=form.options.map(x=>x.trim()).filter(Boolean);if(options.length<2){setError("ต้องมีตัวเลือกอย่างน้อย 2 ตัวเลือก");return;}const current=items.find(item=>item.id===editing);const currentVotes=Number(current?.voteCount)||Object.values(current?.counts||{}).reduce((sum,value)=>sum+(Number(value)||0),0);if(current&&currentVotes>0&&JSON.stringify(options)!==JSON.stringify(current.options||[])){setError("หัวข้อนี้มีคะแนนแล้ว จึงไม่สามารถเปลี่ยนตัวเลือกได้ เพื่อรักษาประวัติผลคะแนน");return;}if(form.startAt&&form.endAt&&new Date(form.endAt)<=new Date(form.startAt)){setError("เวลาปิดรับคะแนนต้องอยู่หลังเวลาเริ่มต้น");return;}setSaving(true);setError("");try{const payload={...form,options,counts:editing?undefined:{},visible:form.status==="open",updatedAt:serverTimestamp()};if(editing){const {counts,...update}=payload;await updateDoc(doc(db,"polls",editing),update);}else await addDoc(collection(db,"polls"),{...payload,counts:{},createdAt:serverTimestamp()});setNotice(editing?"แก้ไขหัวข้อโหวตแล้ว":"สร้างหัวข้อโหวตแล้ว");setOpen(false);setEditing(null);setForm(blank);}catch(e){setError(e instanceof Error?e.message:"บันทึกโพลไม่สำเร็จ");}finally{setSaving(false);}}
  async function setStatus(x:Poll,status:"open"|"closed"|"draft"){if(!db)return;try{await updateDoc(doc(db,"polls",x.id),{status,visible:status==="open",updatedAt:serverTimestamp()});setNotice(status==="open"?"เปิดรับโหวตแล้ว":status==="closed"?"ปิดรับโหวตแล้ว":"เปลี่ยนเป็นฉบับร่างแล้ว");}catch(e){setError(e instanceof Error?e.message:"เปลี่ยนสถานะไม่สำเร็จ");}}
  async function remove(x:Poll){if(!db)return;const total=Number(x.voteCount)||Object.values(x.counts||{}).reduce((sum,value)=>sum+(Number(value)||0),0);if(total>0){setError("หัวข้อที่มีคะแนนแล้วไม่สามารถลบได้ กรุณาปิดรับโหวตเพื่อเก็บประวัติ");return;}if(!window.confirm("ยืนยันลบหัวข้อโหวตนี้หรือไม่?"))return;try{await deleteDoc(doc(db,"polls",x.id));setNotice("ลบหัวข้อโหวตแล้ว");}catch(e){setError(e instanceof Error?e.message:"ลบไม่สำเร็จ");}}

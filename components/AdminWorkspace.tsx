@@ -5,6 +5,7 @@ import { Archive, Contact, LayoutDashboard, MessageSquare, Newspaper, PanelsTopL
 import { doc, onSnapshot } from "firebase/firestore";
 import Link from "next/link";
 import { db } from "@/lib/firebase";
+import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 import AdminDashboardManager from "@/components/AdminDashboardManager";
 import AdminNewsManager from "@/components/AdminNewsManager";
 import AdminVotingManager from "@/components/AdminVotingManager";
@@ -34,14 +35,7 @@ const sections: { id: Section; label: string; short: string; description: string
 export default function AdminWorkspace({ section }: { section: Section }) {
   const [active, setActive] = useState<Section>(section);
   useEffect(() => setActive(section), [section]);
-  const [academicYear, setAcademicYear] = useState("2569");
-  useEffect(() => {
-    if (!db) return;
-    return onSnapshot(doc(db, "settings", "global"), (snapshot) => {
-      const year = snapshot.data()?.activeAcademicYear;
-      if (year) setAcademicYear(String(year));
-    });
-  }, []);
+  const academicYear = useActiveAcademicYear();
   const current = sections.find((item) => item.id === active) ?? sections[0];
 
   return (

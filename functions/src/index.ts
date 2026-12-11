@@ -2,6 +2,8 @@ import { initializeApp, getApps } from "firebase-admin/app";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import { onSchedule } from "firebase-functions/v2/scheduler";
+import { onCall, HttpsError } from "firebase-functions/v2/https";
+import { FieldValue } from "firebase-admin/firestore";
 
 if (getApps().length === 0) initializeApp();
 
@@ -427,5 +429,117 @@ export const syncCalendarHolidays = onSchedule(
       kapookOk,
       googleOk,
     });
+  },
+);
+
+
+function parseBangkokDateTime(value: unknown): Date | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const raw = value.trim();
+  const hasTimezone = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(raw);
+  const normalized = hasTimezone
+    ? raw
+    : /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(raw)
+      ? `${raw}:00+07:00`
+      : /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$/.test(raw)
+        ? `${raw}+07:00`
+        : raw;
+  const parsed = new Date(normalized);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+/**
+ * Accepts one vote from one verified school Google account per poll.
+ * The voter record intentionally stores no selected option; only aggregate
+ * counts are public, so individual choices cannot be read back.
+ */
+export const castVote = onCall(
+  { region: "asia-southeast1", maxInstances: 20 },
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน");
+    }
+
+    const email = String(request.auth.token.email || "").trim().toLowerCase();
+    if (
+      request.auth.token.email_verified !== true ||
+      !email.endsWith("@yantarath.ac.th")
+    ) {
+      throw new HttpsError(
+        "permission-denied",
+        "ระบบนี้อนุญาตเฉพาะบัญชีอีเมลโรงเรียนที่ยืนยันแล้ว (@yantarath.ac.th)",
+      );
+    }
+
+    const pollId = typeof request.data?.pollId === "string" ? request.data.pollId.trim() : "";
+    const optionIndex = request.data?.optionIndex;
+    if (
+      !/^[A-Za-z0-9_-]{1,150}$/.test(pollId) ||
+      !Number.isInteger(optionIndex) ||
+      optionIndex < 0 ||
+      optionIndex > 7
+    ) {
+      throw new HttpsError("invalid-argument", "ข้อมูลการลงคะแนนไม่ถูกต้อง");
+    }
+
+    const pollRef = db.collection("polls").doc(pollId);
+    const voterRef = pollRef.collection("voters").doc(request.auth.uid);
+    const now = new Date();
+
+    await db.runTransaction(async (transaction) => {
+      const pollSnapshot = await transaction.get(pollRef);
+      if (!pollSnapshot.exists) {
+        throw new HttpsError("not-found", "ไม่พบหัวข้อโหวตนี้");
+      }
+
+      const poll = pollSnapshot.data() || {};
+      if (poll.status !== "open" || poll.visible === false) {
+        throw new HttpsError("failed-precondition", "หัวข้อนี้ไม่ได้เปิดรับคะแนน");
+      }
+
+      const startAt = parseBangkokDateTime(poll.startAt);
+      const endAt = parseBangkokDateTime(poll.endAt);
+      if (poll.startAt && !startAt) {
+        throw new HttpsError("failed-precondition", "เวลาเริ่มรับคะแนนของหัวข้อนี้ไม่ถูกต้อง");
+      }
+      if (poll.endAt && !endAt) {
+        throw new HttpsError("failed-precondition", "เวลาปิดรับคะแนนของหัวข้อนี้ไม่ถูกต้อง");
+      }
+      if (startAt && now < startAt) {
+        throw new HttpsError("failed-precondition", "ยังไม่ถึงเวลาเปิดรับคะแนน");
+      }
+      if (endAt && now >= endAt) {
+        throw new HttpsError("failed-precondition", "หมดเวลารับคะแนนแล้ว");
+      }
+
+      const options = Array.isArray(poll.options) ? poll.options : [];
+      if (optionIndex >= options.length || options.length < 2) {
+        throw new HttpsError("invalid-argument", "ไม่พบตัวเลือกที่เลือก");
+      }
+
+      const voterSnapshot = await transaction.get(voterRef);
+      if (voterSnapshot.exists) {
+        throw new HttpsError("already-exists", "บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว");
+      }
+
+      const counts =
+        poll.counts && typeof poll.counts === "object" && !Array.isArray(poll.counts)
+          ? { ...poll.counts }
+          : {};
+      const countKey = String(optionIndex);
+      counts[countKey] = (Number(counts[countKey]) || 0) + 1;
+
+      // Do not save the selected option or email in the voter record.
+      transaction.create(voterRef, {
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      transaction.update(pollRef, {
+        counts,
+        voteCount: (Number(poll.voteCount) || 0) + 1,
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+    });
+
+    return { ok: true };
   },
 );

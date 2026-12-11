@@ -70,7 +70,7 @@ function applyCouncilIdentity(doc: Document, academicYear = doc.documentElement.
   if (!doc.body) return;
   const replacements: [string, string][] = [
     ["Y.P. Student Council", "SCYP STUDENT COUNCIL"],
-    ["รุ่นปีล่าสุด", `สภานักเรียน ปีการศึกษา ${academicYear}`],
+    ...(academicYear ? [["รุ่นปีล่าสุด", "สภานักเรียน ปีการศึกษา " + academicYear] as [string, string]] : []),
     ["สภานักเรียน ร.ร.ย่านตาขาวรัฐชนูปถัมภ์", "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"],
     ["สภานักเรียน ร.ร.ย่านตาขาวฯ", "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"],
     ["คณะกรรมการสภานักเรียน โรงเรียนย่านตาขาวรัฐชนูปถัมภ์", "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"],
@@ -99,7 +99,7 @@ function applyCouncilIdentity(doc: Document, academicYear = doc.documentElement.
   // Mobile templates show only the year number beneath the council name.
   // Normalize that label to the same council identity used on desktop.
   doc.querySelectorAll<HTMLElement>("header span.font-mono").forEach((label) => {
-    if (!/^25\d{2}$/.test(label.textContent?.trim() || "")) return;
+    if (!academicYear || !ACADEMIC_YEAR_PATTERN.test(label.textContent?.trim() || "")) return;
     label.textContent = `สภานักเรียน ปีการศึกษา ${academicYear}`;
     label.style.fontFamily = "'Noto Sans Thai', sans-serif";
     label.style.fontSize = "10px";
@@ -718,12 +718,13 @@ function renderHomeNews(doc: Document, items: HomeNews[], selectedYear = "") {
 
   const section = doc.querySelector<HTMLElement>("section#activities");
   if (!section) return;
-  const activityState = section as HTMLElement & { __ypActivityItems?: HomeNews[]; __ypActivityTimer?: number };
+  const activityState = section as HTMLElement & { __ypActivityItems?: HomeNews[]; __ypActivityYear?: string; __ypActivityTimer?: number };
   activityState.__ypActivityItems = items;
+  activityState.__ypActivityYear = selectedYear;
   const view = doc.defaultView;
   if (view && !activityState.__ypActivityTimer) {
     activityState.__ypActivityTimer = view.setInterval(() => {
-      renderHomeNews(doc, activityState.__ypActivityItems || [], selectedYear);
+      renderHomeNews(doc, activityState.__ypActivityItems || [], activityState.__ypActivityYear || "");
     }, 60_000);
   }
 
@@ -929,7 +930,7 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[], selectedYear =
   if (!selectedYear) return;
   const announcements = items
     .filter((item) => item.type !== "กิจกรรม"
-      && (item.academicYear || "2569") === selectedYear
+      && (item.academicYear || selectedYear) === selectedYear
       && !!resolvePublicImageUrl(item.coverImage, doc))
     .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || ""));
   const desktopSlides = doc.querySelector<HTMLElement>("#hero-slides");
@@ -1158,7 +1159,7 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
   const title=doc.createElement("strong");title.className="block text-base text-[#211C8A]";title.textContent=poll.title||"หัวข้อโหวต";
   const desc=doc.createElement("span");desc.className="mt-2 block text-sm text-[#756879]";desc.textContent=poll.description||"ร่วมแสดงความคิดเห็นผ่านการลงคะแนน";
   const year=doc.createElement("span");year.className="mt-3 block text-xs text-[#817584]";year.textContent="ปีการศึกษา "+(poll.academicYear||activeAcademicYear||"");
-  card.append(title,desc,year);card.addEventListener("click",()=>{(doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId=poll.id;renderVotingHub(doc,polls);});cards.appendChild(card);
+  card.append(title,desc,year);card.addEventListener("click",()=>{(doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId=poll.id;renderVotingHub(doc,polls,activeAcademicYear);});cards.appendChild(card);
  });
  if(!polls.length){const empty=doc.createElement("p");empty.className="rounded-xl border border-dashed p-5 text-sm text-[#817584]";empty.textContent="ขณะนี้ยังไม่มีหัวข้อที่เปิดรับโหวต";cards.appendChild(empty);}
  renderActivePoll(doc,polls.find(p=>p.id===selectedId));
@@ -1668,7 +1669,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           return;
         }
         if(pageKey==="faq")renderFaq(frameDoc,publicRows,faqCategories);else if(pageKey!=="calendar"&&pageConfig)renderPublicCards(frameDoc,pageKey,publicRows,publicYears,activeAcademicYear);
-        if(pageKey==="organization")renderOrganization(frameDoc,publicRows,publicYears);
+        if(pageKey==="organization")renderOrganization(frameDoc,publicRows,publicYears,activeAcademicYear);
       };
       const stopActiveAcademicYear = onSnapshot(doc(firestore,"settings","global"),snapshot=>{
         const configuredYear=String(snapshot.data()?.activeAcademicYear||"");

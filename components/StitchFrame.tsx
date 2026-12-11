@@ -1094,14 +1094,15 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
  const template=doc.querySelector<HTMLElement>(config.selector); if(!template)return;
  const yearSelect=doc.querySelector<HTMLSelectElement>("#year-select, #past-year-select, [data-yp-year-select]");
  const supportsAcademicYear=["policies","achievements","past-activities","gallery","project-tracking"].includes(pageKey);
- const years=supportsAcademicYear?Array.from(new Set((pageKey==="past-activities"?rows.filter(x=>x.type==="กิจกรรม"):rows).map(x=>String(x.academicYear||"")))).filter(x=>/^25\d{2}$/.test(x)).sort((a,b)=>Number(b)-Number(a)):[];
+ const years=supportsAcademicYear?(pageKey==="past-activities"?Array.from(new Set(availableYears.filter(x=>/^25\d{2}$/.test(x)))):Array.from(new Set(rows.map(x=>String(x.academicYear||"")))).filter(x=>/^25\d{2}$/.test(x))).sort((a,b)=>Number(b)-Number(a)):[];
  let selector=yearSelect;
- if(!selector&&years.length){const host=template.parentElement?.parentElement||template.parentElement;if(host){const wrap=doc.createElement("div");wrap.className="mb-5 flex flex-wrap items-center justify-end gap-2";const label=doc.createElement("label");label.className="text-sm font-semibold";label.textContent="เลือกปีการศึกษา";selector=doc.createElement("select");selector.dataset.ypYearSelect="true";selector.className="rounded-xl border border-[#e7dce8] bg-white px-3 py-2 text-sm";label.appendChild(selector);wrap.appendChild(label);host.insertBefore(wrap,template.parentElement);}}
+ if(!selector&&years.length){const host=template.parentElement?.parentElement||template.parentElement;if(host){const wrap=doc.createElement("div");wrap.className="mb-5 flex flex-wrap items-center justify-end gap-2";const label=doc.createElement("label");label.className="text-sm font-semibold";label.textContent="ดูตามปีการศึกษา";selector=doc.createElement("select");selector.dataset.ypYearSelect="true";selector.className="rounded-xl border border-[#e7dce8] bg-white px-3 py-2 text-sm";label.appendChild(selector);wrap.appendChild(label);host.insertBefore(wrap,template.parentElement);}}
  if(selector){const current=selector.value;selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));selector.value=years.includes(current)?current:(years[0]||"");if(!selector.dataset.ypYearBound){selector.dataset.ypYearBound="true";selector.addEventListener("change",()=>renderPublicCards(doc,pageKey,rows,availableYears));}if(pageKey==="past-activities"){const wrap=selector.closest<HTMLElement>("label")?.parentElement||selector.parentElement; selector.style.display="none";if(selector.dataset.ypYearSelect==="true"&&wrap)wrap.style.display="none"; let archive=doc.querySelector<HTMLElement>("[data-yp-year-archive]");if(!archive){archive=doc.createElement("div");archive.dataset.ypYearArchive="true";archive.className="mb-5 flex flex-wrap gap-3";const host=template.parentElement?.parentElement;if(host&&template.parentElement)host.insertBefore(archive,template.parentElement);}archive.replaceChildren();years.forEach(y=>{const button=doc.createElement("button");button.type="button";button.textContent="ปีการศึกษา "+y;button.className="rounded-xl border px-4 py-3 text-sm font-semibold";button.style.borderColor=y===selector!.value?"#94007D":"#eaddea";button.style.background=y===selector!.value?"#FFECF5":"#FFFFFF";button.style.color=y===selector!.value?"#94007D":"#55465b";button.addEventListener("click",()=>{selector!.value=y;renderPublicCards(doc,pageKey,rows,availableYears);});archive!.appendChild(button);});}}
  const year=selector?.value||years[0]||"";
- const yearRows=rows.filter(x=>x.visible!==false&&(pageKey!=="past-activities"||x.type==="กิจกรรม")&&(!year||!x.academicYear||String(x.academicYear)===year));
+ const yearRows=rows.filter(x=>x.visible!==false&&(pageKey!=="past-activities"||x.type==="กิจกรรม")&&(!year||(pageKey==="past-activities"?String(x.academicYear||availableYears[0]||"")===year:!x.academicYear||String(x.academicYear)===year)));
  const visible=yearRows
-   .sort((a,b)=>pageKey==="faq"?(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0):(b.eventDate||"").localeCompare(a.eventDate||"")).slice(0,pageKey==="faq"?30:12);
+   .sort((a,b)=>pageKey==="faq"?(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0):(b.eventDate||"").localeCompare(a.eventDate||"")).slice(0,pageKey==="faq"?30:pageKey==="past-activities"?Number.MAX_SAFE_INTEGER:12);
+ if(pageKey==="past-activities"){const heading=doc.getElementById("past-title");if(heading)heading.textContent=year?"กิจกรรมที่ผ่านมา ปีการศึกษา "+year:"กิจกรรมที่ผ่านมา";}
  if(pageKey==="project-tracking"){
   const allTab=Array.from(doc.querySelectorAll<HTMLButtonElement>(".filter-tab")).find(button=>/ทั้งหมด/.test(button.textContent||""));
   if(allTab)allTab.textContent="ทั้งหมด ("+yearRows.length+")";
@@ -1462,8 +1463,9 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         if(pageKey==="organization")renderOrganization(frameDoc,publicRows,publicYears);
       };
       const stopAcademicYears=onSnapshot(collection(firestore,"academicYears"),snapshot=>{publicYears=snapshot.docs.map(item=>String(item.id||item.data().year||item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));renderPageRows();});
-      const stopPublicCollection = pageConfig ? onSnapshot(query(collection(firestore, pageConfig.collection), where("visible", "==", true)), (snapshot) => {
-        const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));publicRows=rows;
+      const publicSource = pageConfig ? (pageKey==="past-activities" ? collection(firestore,pageConfig.collection) : query(collection(firestore,pageConfig.collection),where("visible","==",true))) : null;
+      const stopPublicCollection = publicSource ? onSnapshot(publicSource, (snapshot) => {
+        const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));publicRows=pageKey==="past-activities"?rows.filter(row=>row.visible!==false&&row.status!=="draft"):rows;
         if (pageKey === "calendar") {
           const calendarDoc = frameDoc as CalendarDocument;
           const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");

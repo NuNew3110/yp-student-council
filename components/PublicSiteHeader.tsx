@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 
 const FALLBACK_COUNCIL_LOGO = "https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj";
 
@@ -12,6 +13,7 @@ type PublicPage = "activities" | "announcements" | "feedback";
 export default function PublicSiteHeader({ activePage }: { activePage: PublicPage }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoUrl, setLogoUrl] = useState(FALLBACK_COUNCIL_LOGO);
+  const academicYear = useActiveAcademicYear();
   const desktopActive = activePage === "feedback" ? "categories" : "activities";
   const mobileActive = activePage === "feedback" ? "feedback" : "activities";
 
@@ -69,7 +71,7 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
           </nav>
 
           <div className="scyp-home-header-actions">
-            <span className="scyp-home-year-pill">สภานักเรียน ปีการศึกษา 2569</span>
+            <span className="scyp-home-year-pill">สภานักเรียน{academicYear ? " ปีการศึกษา " + academicYear : ""}</span>
             <Link href="/contact" className="scyp-home-contact">
               <svg viewBox="0 0 24 24" aria-hidden="true" className="scyp-contact-icon">
                 <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -89,7 +91,7 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
           />
           <span className="scyp-mobile-brand-copy">
             <span className="scyp-mobile-brand-title">Y.P. Council</span>
-            <span className="scyp-mobile-brand-year">สภานักเรียน ปีการศึกษา 2569</span>
+            <span className="scyp-mobile-brand-year">สภานักเรียน{academicYear ? " ปีการศึกษา " + academicYear : ""}</span>
           </span>
         </div>
         <div className="scyp-mobile-actions">
@@ -103,10 +105,8 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
       <nav id="mobile-menu" aria-label="เมนูมือถือ" className={`scyp-mobile-menu ${menuOpen ? "is-open" : ""}`}>
         <div className="scyp-mobile-year-row">
           <span>ปีการศึกษา</span>
-          <select defaultValue="2569" aria-label="เลือกปีการศึกษา">
-            <option value="2569">2569 (ปัจจุบัน)</option>
-            <option value="2568">2568</option>
-            <option value="2567">2567</option>
+          <select value={academicYear} disabled aria-label="ปีการศึกษาที่เปิดใช้งาน">
+            <option value={academicYear}>{academicYear || "กำลังโหลด..."}</option>
           </select>
         </div>
         <div className="scyp-mobile-menu-grid">

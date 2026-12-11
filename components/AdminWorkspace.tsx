@@ -36,6 +36,7 @@ const sections: { id: Section; label: string; short: string; description: string
 
 export default function AdminWorkspace({ section }: { section: Section }) {
   const [active, setActive] = useState<Section>(section);
+  useEffect(() => setActive(section), [section]);
   const [academicYear, setAcademicYear] = useState("2569");
   useEffect(() => {
     if (!db) return;
@@ -74,10 +75,10 @@ export default function AdminWorkspace({ section }: { section: Section }) {
           <p className="px-3 pb-3 pt-2 text-[11px] font-bold tracking-wider text-[#988c9b]">เมนูจัดการ</p>
           <nav className="grid gap-1">
             {sections.map((item, index) => (
-              <button key={item.id} onClick={() => setActive(item.id)} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === item.id ? "bg-[#FFECF5] font-bold text-[#94007D]" : "text-[#655a6b] hover:bg-[#faf6fb]"}`}>
+              <Link key={item.id} href={`/admin/${item.id}`} onClick={() => setActive(item.id)} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === item.id ? "bg-[#FFECF5] font-bold text-[#94007D]" : "text-[#655a6b] hover:bg-[#faf6fb]"}`}>
                 <span className="grid size-7 place-items-center rounded-lg bg-[#f6f0f7] text-xs font-bold">{String(index + 1).padStart(2, "0")}</span>
                 {item.label}
-              </button>
+              </Link>
             ))}
           </nav>
           <div className="mt-auto rounded-xl bg-[#faf6fb] p-3 text-xs leading-5 text-[#817584]">
@@ -111,9 +112,9 @@ export default function AdminWorkspace({ section }: { section: Section }) {
 
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[#eee6ef] bg-white/95 px-2 py-2 backdrop-blur lg:hidden">
         {sections.map((item) => (
-          <button key={item.id} onClick={() => setActive(item.id)} className={`rounded-lg px-1 py-2 text-[11px] font-semibold ${active === item.id ? "bg-[#FFECF5] text-[#94007D]" : "text-[#766a7a]"}`}>
+          <Link key={item.id} href={`/admin/${item.id}`} onClick={() => setActive(item.id)} className={`rounded-lg px-1 py-2 text-center text-[11px] font-semibold ${active === item.id ? "bg-[#FFECF5] text-[#94007D]" : "text-[#766a7a]"}`}>
             {item.short}
-          </button>
+          </Link>
         ))}
       </nav>
     </div>

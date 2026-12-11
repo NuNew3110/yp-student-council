@@ -1172,7 +1172,8 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
  });
 }
 function renderOrganization(doc:Document,rows:PublicRow[]){
- const selector=doc.querySelector<HTMLSelectElement>("#archive-year-select");
+ let selector=doc.querySelector<HTMLSelectElement>("#archive-year-select");
+ if(!selector){selector=doc.createElement("select");selector.id="archive-year-select";selector.hidden=true;doc.body.appendChild(selector);}
  const years=Array.from(new Set(rows.filter(x=>x.visible!==false).map(x=>String(x.academicYear||"2569")))).filter(y=>/^25\d{2}$/.test(y)).sort((a,b)=>Number(b)-Number(a));
  if(selector){const previous=selector.value;selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));selector.value=years.includes(previous)?previous:(years[0]||"");selector.style.display="none";const wrapper=selector.closest<HTMLElement>("label")?.parentElement;if(wrapper)wrapper.style.display="none";}
  const year=selector?.value||years[0]||"";

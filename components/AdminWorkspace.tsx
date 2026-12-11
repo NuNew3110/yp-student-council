@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Archive, CalendarDays, Contact, FolderKanban, LayoutDashboard, MessageSquare, Newspaper, PanelsTopLeft, Palette, Type, Users, Vote } from "lucide-react";
 import { doc, onSnapshot } from "firebase/firestore";
 import Link from "next/link";
 import { db } from "@/lib/firebase";
@@ -19,19 +20,19 @@ import AdminHolidayManager from "@/components/AdminHolidayManager";
 
 type Section = "dashboard" | "news" | "projects" | "voting" | "organization" | "pages" | "text-editor" | "branding" | "contact" | "feedback" | "archive" | "holidays";
 
-const sections: { id: Section; label: string; short: string; description: string }[] = [
-  { id: "dashboard", label: "ภาพรวมระบบ", short: "ภาพรวม", description: "ติดตามสถานะข้อมูลและงานที่ต้องดำเนินการจากฐานข้อมูลจริง" },
-  { id: "news", label: "ประกาศและกิจกรรม", short: "ประกาศ/กิจกรรม", description: "สร้าง แก้ไข และกำหนดเวลาเผยแพร่ประกาศและกิจกรรม" },
-  { id: "projects", label: "โครงการและความคืบหน้า", short: "โครงการ", description: "จัดการโครงการ ผู้รับผิดชอบ งบประมาณ และความคืบหน้า" },
-  { id: "voting", label: "จัดการระบบโหวต", short: "โหวต", description: "สร้างหัวข้อ กำหนดตัวเลือก และควบคุมช่วงเวลาโหวต" },
-  { id: "organization", label: "โครงสร้างและสมาชิก", short: "สมาชิก", description: "จัดการทำเนียบกรรมการแยกตามตำแหน่ง ฝ่าย และปีการศึกษา" },
-  { id: "pages", label: "นโยบาย คลังภาพ ปฏิทิน FAQ", short: "เนื้อหา", description: "จัดการอัลบั้ม ปฏิทิน นโยบาย ผลงาน และคำถามที่พบบ่อย" },
-  { id: "text-editor", label: "แก้ไขข้อความหน้าเว็บไซต์", short: "ข้อความ", description: "แก้ไขข้อความที่แสดงบนหน้าเว็บไซต์ โดยไม่ต้องแก้ไขโค้ดหรือเปลี่ยนรูปแบบหน้าเว็บ" },
-  { id: "branding", label: "ตราและโทนสีเว็บไซต์", short: "ธีมเว็บ", description: "จัดการตราสัญลักษณ์และชุดสีประจำเว็บไซต์" },
-  { id: "contact", label: "ช่องทางติดต่อ", short: "ติดต่อ", description: "จัดการลิงก์โซเชียล อีเมล สถานที่ และเวลาทำการ" },
-  { id: "feedback", label: "ข้อเสนอแนะนักเรียน", short: "ข้อเสนอแนะ", description: "ตรวจสอบ รับเรื่อง มอบหมาย และติดตามการตอบกลับ" },
-  { id: "archive", label: "ปีการศึกษาและสำรองข้อมูล", short: "คลังข้อมูล", description: "ตั้งค่าปีการศึกษา จัดการผู้ดูแล และสำรองข้อมูล" },
-  { id: "holidays", label: "ตรวจทานวันสำคัญ", short: "วันสำคัญ", description: "ตรวจแหล่งข้อมูล เพิ่มข้อเสนอ และอนุมัติวันสำคัญก่อนเผยแพร่ลงปฏิทิน" },
+const sections = [
+  { id: "dashboard", icon: LayoutDashboard, label: "ภาพรวมระบบ", short: "ภาพรวม", description: "ติดตามสถานะข้อมูลและงานที่ต้องดำเนินการจากฐานข้อมูลจริง" },
+  { id: "news", icon: Newspaper, label: "ประกาศและกิจกรรม", short: "ประกาศ/กิจกรรม", description: "สร้าง แก้ไข และกำหนดเวลาเผยแพร่ประกาศและกิจกรรม" },
+  { id: "projects", icon: FolderKanban, label: "โครงการและความคืบหน้า", short: "โครงการ", description: "จัดการโครงการ ผู้รับผิดชอบ งบประมาณ และความคืบหน้า" },
+  { id: "voting", icon: Vote, label: "จัดการระบบโหวต", short: "โหวต", description: "สร้างหัวข้อ กำหนดตัวเลือก และควบคุมช่วงเวลาโหวต" },
+  { id: "organization", icon: Users, label: "โครงสร้างและสมาชิก", short: "สมาชิก", description: "จัดการทำเนียบกรรมการแยกตามตำแหน่ง ฝ่าย และปีการศึกษา" },
+  { id: "pages", icon: PanelsTopLeft, label: "นโยบาย คลังภาพ ปฏิทิน FAQ", short: "เนื้อหา", description: "จัดการอัลบั้ม ปฏิทิน นโยบาย ผลงาน และคำถามที่พบบ่อย" },
+  { id: "text-editor", icon: Type, label: "แก้ไขข้อความหน้าเว็บไซต์", short: "ข้อความ", description: "แก้ไขข้อความที่แสดงบนหน้าเว็บไซต์ โดยไม่ต้องแก้ไขโค้ดหรือเปลี่ยนรูปแบบหน้าเว็บ" },
+  { id: "branding", icon: Palette, label: "ตราและโทนสีเว็บไซต์", short: "ธีมเว็บ", description: "จัดการตราสัญลักษณ์และชุดสีประจำเว็บไซต์" },
+  { id: "contact", icon: Contact, label: "ช่องทางติดต่อ", short: "ติดต่อ", description: "จัดการลิงก์โซเชียล อีเมล สถานที่ และเวลาทำการ" },
+  { id: "feedback", icon: MessageSquare, label: "ข้อเสนอแนะนักเรียน", short: "ข้อเสนอแนะ", description: "ตรวจสอบ รับเรื่อง มอบหมาย และติดตามการตอบกลับ" },
+  { id: "archive", icon: Archive, label: "ปีการศึกษาและสำรองข้อมูล", short: "คลังข้อมูล", description: "ตั้งค่าปีการศึกษา จัดการผู้ดูแล และสำรองข้อมูล" },
+  { id: "holidays", icon: CalendarDays, label: "ตรวจทานวันสำคัญ", short: "วันสำคัญ", description: "ตรวจแหล่งข้อมูล เพิ่มข้อเสนอ และอนุมัติวันสำคัญก่อนเผยแพร่ลงปฏิทิน" },
 ];
 
 export default function AdminWorkspace({ section }: { section: Section }) {
@@ -71,13 +72,14 @@ export default function AdminWorkspace({ section }: { section: Section }) {
       </header>
 
       <div className="mx-auto flex max-w-[1600px]">
-        <aside className="sticky top-[68px] hidden h-[calc(100dvh-68px)] w-[250px] shrink-0 flex-col border-r border-[#eee6ef] bg-white p-4 lg:flex">
+        <aside className="sticky top-[68px] hidden h-[calc(100dvh-68px)] w-[250px] shrink-0 flex-col overflow-hidden border-r border-[#eee6ef] bg-white p-4 lg:flex">
           <p className="px-3 pb-3 pt-2 text-[11px] font-bold tracking-wider text-[#988c9b]">เมนูจัดการ</p>
-          <nav className="grid gap-1">
+          <nav aria-label="เมนูจัดการ" className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1 pb-3" style={{ scrollbarWidth: "thin", scrollbarColor: "#d8bfd8 transparent" }}>
             {sections.map((item, index) => (
               <Link key={item.id} href={`/admin/${item.id}`} onClick={() => setActive(item.id)} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === item.id ? "bg-[#FFECF5] font-bold text-[#94007D]" : "text-[#655a6b] hover:bg-[#faf6fb]"}`}>
-                <span className="grid size-7 place-items-center rounded-lg bg-[#f6f0f7] text-xs font-bold">{String(index + 1).padStart(2, "0")}</span>
-                {item.label}
+                <span className={`grid size-9 shrink-0 place-items-center rounded-xl transition ${active === item.id ? "bg-white text-[#94007D] shadow-sm" : "bg-[#f6f0f7] text-[#766a7a]"}`}><item.icon size={18} strokeWidth={2} /></span>
+                <span className="min-w-0 flex-1 leading-5">{item.label}</span>
+                <span className={`text-[10px] font-bold tabular-nums ${active === item.id ? "text-[#94007D]/60" : "text-[#a99dab]"}`}>{String(index + 1).padStart(2, "0")}</span>
               </Link>
             ))}
           </nav>

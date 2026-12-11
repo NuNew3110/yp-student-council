@@ -535,7 +535,7 @@ export const castVote = onCall(
       });
       transaction.update(pollRef, {
         counts,
-        voteCount: (Number(poll.voteCount) || 0) + 1,
+        voteCount: Object.values(counts).reduce((sum, value) => sum + (Number(value) || 0), 0),
         updatedAt: FieldValue.serverTimestamp(),
       });
     });

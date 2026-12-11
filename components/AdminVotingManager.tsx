@@ -4,12 +4,13 @@ import { addDoc,collection,deleteDoc,doc,onSnapshot,serverTimestamp,updateDoc } 
 import { db } from "@/lib/firebase";
 import { useAcademicYears } from "@/lib/useAcademicYears";
 type Poll={id:string;title:string;description?:string;options?:string[];counts?:Record<string,number>;voteCount?:number;startAt?:string;endAt?:string;academicYear?:string;status?:string};
-const blank={title:"",description:"",options:["",""],startAt:"",endAt:"",academicYear:"2569",status:"draft"};
+const blank={title:"",description:"",options:["",""],startAt:"",endAt:"",academicYear:"",status:"draft"};
 const input="min-h-11 w-full rounded-xl border border-[#e7dce8] bg-white px-3.5 text-sm outline-none focus:border-[#94007D]";
 const label="grid gap-1.5 text-sm font-medium text-[#34283a]";
 export default function AdminVotingManager(){
  const [items,setItems]=useState<Poll[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const [query,setQuery]=useState(""),[year,setYear]=useState("2569"),[open,setOpen]=useState(false),[editing,setEditing]=useState<string|null>(null),[saving,setSaving]=useState(false),[form,setForm]=useState(blank);\n useEffect(()=>{if(academicYears.length&&!academicYears.includes(year))setYear(academicYears[0]);},[academicYears,year]);\n const yearOptions=academicYears.length?academicYears:[year];\n const formYearOptions=Array.from(new Set([form.academicYear,...yearOptions].filter(Boolean)));
+ const [query,setQuery]=useState(""),[year,setYear]=useState("2569"),[open,setOpen]=useState(false),[editing,setEditing]=useState<string|null>(null),[saving,setSaving]=useState(false),[form,setForm]=useState(blank);
+ useEffect(()=>{if(academicYears.length&&!academicYears.includes(year))setYear(academicYears[0]);},[academicYears,year]);\n const yearOptions=academicYears.length?academicYears:[year];\n const formYearOptions=Array.from(new Set([form.academicYear,...yearOptions].filter(Boolean)));
  useEffect(()=>{if(!db){setError("ยังไม่ได้เชื่อมต่อ Firebase");setLoading(false);return;}return onSnapshot(collection(db,"polls"),s=>{setItems(s.docs.map(d=>({id:d.id,...d.data()} as Poll)));setLoading(false);setError("");},e=>{setError(e.message);setLoading(false);});},[]);
  const filtered=useMemo(()=>items.filter(x=>(x.academicYear||"2569")===year&&(x.title||"").toLowerCase().includes(query.toLowerCase())),[items,year,query]);
  function create(){setEditing(null);setForm({...blank,academicYear:year});setOpen(true);setError("");setNotice("");}

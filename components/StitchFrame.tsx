@@ -1696,7 +1696,6 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         if(pageKey==="policies"){
           const heading=frameDoc.querySelector<HTMLElement>("main h1");
           if(heading) heading.textContent="นโยบายและแผนงาน ปีการศึกษา "+activeAcademicYear+" และความคืบหน้าการดำเนินงาน";
-          renderPageRows();
         }
         if(pageKey==="home"){
           if(homeNewsItems.length){

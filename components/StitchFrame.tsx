@@ -1242,7 +1242,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     await castVote({pollId:poll.id,optionIndex:Number(selected.value)});
     votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
     if(message)message.textContent="บันทึกคะแนนเรียบร้อยแล้ว ขอบคุณที่ใช้สิทธิ์";
-    button.textContent="ใช้สิทธิ์แล้ว";
+    button.disabled=true;button.textContent="ใช้สิทธิ์แล้ว";
    }catch(error){
     const code=(error as {code?:string})?.code||"";
     if(code.includes("already-exists"))votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
@@ -1254,7 +1254,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  if(message)message.textContent=hasVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้แล้ว":auth?.currentUser?"เลือกตัวเลือกที่ต้องการแล้วกดยืนยันคะแนน":"เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน";
 }
 
-type PublicRow = { id:string; type?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; sortOrder?:number; };
+type PublicRow = { id:string; type?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; sortOrder?:number; };
 const publicPageConfig: Record<string,{collection:string;selector:string}> = {
  "project-tracking":{collection:"projects",selector:"article.project-card"},
  "past-activities":{collection:"news",selector:'article[data-component-id="card-past"]'},

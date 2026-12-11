@@ -23,9 +23,6 @@ export async function GET() {
       sourceName: item.sources.length > 1
         ? "Kapook Calendar + Google Calendar"
         : fromKapook ? "Kapook Calendar" : "Google Calendar",
-      sourceUrl: fromKapook
-        ? "https://calendar.kapook.com/" + (Number(item.date.slice(0, 4)) + 543) + "/important"
-        : "https://calendar.google.com/calendar/ical/th.th%23holiday%40group.v.calendar.google.com/public/basic.ics",
       verificationNote: fromKapook
         ? "นำเข้าจากรายการวันสำคัญของ Kapook โดยใช้เป็นแหล่งข้อมูลหลัก"
         : "รายการเสริมจาก Google Calendar ซึ่งไม่มีใน Kapook",
@@ -36,14 +33,14 @@ export async function GET() {
 
   const sourceChecks = [
     {
+      id: "kapook",
       name: "Kapook Calendar — แหล่งข้อมูลหลัก",
-      url: "https://calendar.kapook.com/" + (year + 543) + "/important",
       reachable: result.kapookAvailable,
       status: result.kapookAvailable ? 200 : null,
     },
     {
+      id: "google",
       name: "Google Calendar — แหล่งข้อมูลเสริม",
-      url: "https://calendar.google.com/calendar/ical/th.th%23holiday%40group.v.calendar.google.com/public/basic.ics",
       reachable: result.googleAvailable,
       status: result.googleStatus,
     },

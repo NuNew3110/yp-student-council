@@ -1332,7 +1332,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
    const policyHeading=card.querySelector<HTMLElement>("h2,h3,h4");if(policyHeading){policyHeading.textContent=title;policyHeading.style.fontSize="clamp(1.35rem, 2.4vw, 1.85rem)";policyHeading.style.lineHeight="1.4";policyHeading.style.fontWeight="700";policyHeading.style.color="#211C8A";}
    const description=card.querySelector<HTMLElement>("p");if(description){description.textContent=row.description||row.summary||row.content||"";description.style.fontSize="1rem";description.style.lineHeight="1.9";description.style.color="#65596a";}
    const policyImage=resolvedImageUrl?doc.createElement("img"):null;
-   if(policyImage){policyImage.src=resolvedImageUrl;policyImage.alt=title;policyImage.loading="lazy";policyImage.className="w-full max-h-[360px] rounded-xl object-cover";card.insertBefore(policyImage,top||card.firstChild);}
+   if(policyImage){policyImage.src=resolvedImageUrl!;policyImage.alt=title;policyImage.loading="lazy";policyImage.className="w-full max-h-[360px] rounded-xl object-cover";card.insertBefore(policyImage,top||card.firstChild);}
    const yearMeta=doc.createElement("span");yearMeta.className="text-xs text-[#8b7d90]";yearMeta.textContent=row.academicYear?"ปีการศึกษา "+row.academicYear:"";
    if(yearMeta.textContent)card.appendChild(yearMeta);
    const progress=Math.max(0,Math.min(100,Number(row.progress)||0));

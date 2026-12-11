@@ -1,6 +1,6 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -19,7 +19,16 @@ const app = isFirebaseConfigured
   : null;
 
 export const auth = app ? getAuth(app) : null;
-export const db = app ? getFirestore(app) : null;
+
+// Use long-polling in the browser to avoid realtime listener connections being
+// held up by restrictive proxies or network middleware. Keep the default
+// Firestore initialization on the server, where browser transport settings
+// are not applicable.
+export const db = app
+  ? typeof window !== "undefined"
+    ? initializeFirestore(app, { experimentalForceLongPolling: true })
+    : getFirestore(app)
+  : null;
 
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });

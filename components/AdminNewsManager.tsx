@@ -65,7 +65,7 @@ export default function AdminNewsManager() {
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ทั้งหมด");
-  const [typeFilter, setTypeFilter] = useState("ทั้งหมด");
+  const [typeFilter, setTypeFilter] = useState("ประกาศ");
   const [yearFilter, setYearFilter] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -246,9 +246,12 @@ export default function AdminNewsManager() {
         <div className="grid gap-3 md:grid-cols-[1fr_160px_180px_180px]">
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหาชื่อประกาศหรือกิจกรรม..." className={inputClass} />
           <div role="tablist" aria-label="ประเภทเนื้อหา" className="flex rounded-xl border border-[#e7dce8] bg-[#faf7fb] p-1">
-            {["ทั้งหมด", "ประกาศ", "กิจกรรม"].map((type) => {
-              const count = items.filter((item) => type === "ทั้งหมด" || (type === "กิจกรรม" ? item.type === "กิจกรรม" : item.type !== "กิจกรรม")).length;
-              return <button key={type} type="button" role="tab" aria-selected={typeFilter === type} onClick={() => setTypeFilter(type)} className={`min-h-10 flex-1 rounded-lg px-3 text-sm font-semibold transition ${typeFilter === type ? "bg-white text-[#94007D] shadow-sm" : "text-[#817584] hover:text-[#211C8A]"}`}>{type}<span className="ml-1.5 text-xs opacity-70">{count}</span></button>;
+            {(["ประกาศ", "กิจกรรม"] as const).map((type) => {
+              const count = items.filter((item) =>
+                (item.academicYear || activeAcademicYear) === yearFilter &&
+                (type === "กิจกรรม" ? item.type === "กิจกรรม" : item.type !== "กิจกรรม")
+              ).length;
+              return <button key={type} type="button" role="tab" aria-selected={typeFilter === type} onClick={() => setTypeFilter(type)} className={`min-h-10 flex-1 rounded-lg px-3 text-sm font-semibold transition ${typeFilter === type ? "bg-white text-[#94007D] shadow-sm" : "text-[#817584] hover:text-[#211C8A]"}`}>{type}<span className="ml-1.5 text-xs opacity-70">({count})</span></button>;
             })}
           </div>
           <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)} className={inputClass}>

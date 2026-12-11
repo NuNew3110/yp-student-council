@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import StitchFrame from "@/components/StitchFrame";
 import PublicSiteHeader from "@/components/PublicSiteHeader";
 import PublicFeedbackForm from "@/components/PublicFeedbackForm";
@@ -99,6 +99,7 @@ export function generateStaticParams() {
 
 export default async function SectionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (slug === "project-tracking" || slug === "projects") redirect("/policies");
   if (slug === "activities" || slug === "announcements" || slug === "feedback") return <MissingScreen type={slug} />;
   const page = stitchPages[slug];
   if (!page) notFound();

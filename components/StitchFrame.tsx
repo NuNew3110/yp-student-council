@@ -31,6 +31,13 @@ const defaultBranding = {
   accentColor: "#FFFFFF",
 };
 
+function navigateTopLevel(doc: Document, destination: string) {
+  const view = doc.defaultView;
+  if (!view) return;
+  // Public pages are rendered inside an iframe; route changes must leave the iframe.
+  (view.parent || view).location.assign(destination);
+}
+
 function connectHomeNavigation(doc: Document) {
   doc.querySelectorAll<HTMLImageElement>('img[alt*="ตราสภานักเรียน"]').forEach((logo) => {
     const target = logo.closest("a") ?? logo.parentElement;
@@ -40,7 +47,7 @@ function connectHomeNavigation(doc: Document) {
     target.setAttribute("title", "กลับสู่หน้าแรก");
     (target as HTMLElement).style.cursor = "pointer";
     target.addEventListener("click", (event) => {
-      event.preventDefault(); event.stopPropagation(); window.location.assign("/");
+      event.preventDefault(); event.stopPropagation(); navigateTopLevel(doc, "/");
     }, true);
   });
 }
@@ -53,7 +60,7 @@ function addHomeButton(doc: Document) {
   button.textContent = "⌂  กลับหน้าแรก";
   button.setAttribute("aria-label", "กลับสู่หน้าแรก SCYP STUDENT COUNCIL");
   button.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:2147483000;border:1px solid #e8c9e3;border-radius:999px;background:#ffffff;color:#4b155b;padding:10px 16px;font:600 13px/1.2 'Noto Sans Thai',sans-serif;box-shadow:0 4px 18px rgba(35,15,55,.14);cursor:pointer";
-  button.addEventListener("click", () => window.location.assign("/"));
+  button.addEventListener("click", () => navigateTopLevel(doc, "/"));
   doc.body.appendChild(button);
 }
 
@@ -427,9 +434,9 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
           if (pageKey === "home" && href === "#top") return;
           const destination = routeByAnchor[href.slice(1)];
           if (!destination) return;
-          event.preventDefault(); window.location.assign(destination); return;
+          event.preventDefault(); navigateTopLevel(doc, destination); return;
         }
-        event.preventDefault(); window.location.assign(href);
+        event.preventDefault(); navigateTopLevel(doc, href);
       });
     });
   };

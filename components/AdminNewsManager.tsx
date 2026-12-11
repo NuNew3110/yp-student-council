@@ -14,6 +14,7 @@ import { db } from "@/lib/firebase";
 import ImageUploadField from "@/components/ImageUploadField";
 import AdminLivePreview from "@/components/AdminLivePreview";
 import { useAcademicYears } from "@/lib/useAcademicYears";
+import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 
 type NewsItem = {
   id: string;
@@ -40,7 +41,7 @@ const emptyForm = {
   content: "",
   coverImage: "",
   link: "",
-  academicYear: "2569",
+  academicYear: "",
   eventDate: "",
   eventEndDate: "",
   startTime: "",
@@ -56,6 +57,7 @@ const statusLabels = {
 
 export default function AdminNewsManager() {
   const academicYears = useAcademicYears();
+  const activeAcademicYear = useActiveAcademicYear();
   const [items, setItems] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -64,11 +66,11 @@ export default function AdminNewsManager() {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ทั้งหมด");
   const [typeFilter, setTypeFilter] = useState("ทั้งหมด");
-  const [yearFilter, setYearFilter] = useState("2569");
+  const [yearFilter, setYearFilter] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [editorOpen, setEditorOpen] = useState(false);
-  useEffect(() => { if (academicYears.length) setYearFilter(current => current === "2569" ? academicYears[0] : current); }, [academicYears]);
+  useEffect(() => { if (activeAcademicYear) setYearFilter(activeAcademicYear); }, [activeAcademicYear]);
 
   useEffect(() => {
     if (!db) {
@@ -105,7 +107,7 @@ export default function AdminNewsManager() {
   const visibleItems = useMemo(
     () =>
       items.filter((item) => {
-        const matchesYear = (item.academicYear || "2569") === yearFilter;
+        const matchesYear = (item.academicYear || activeAcademicYear) === yearFilter;
         const normalizedType = item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ";
         const matchesType = typeFilter === "ทั้งหมด" || normalizedType === typeFilter;
         const matchesStatus =
@@ -116,7 +118,7 @@ export default function AdminNewsManager() {
           .includes(query.toLocaleLowerCase("th"));
         return matchesYear && matchesType && matchesStatus && matchesQuery;
       }),
-    [items, query, statusFilter, typeFilter, yearFilter],
+    [items, query, statusFilter, typeFilter, yearFilter, activeAcademicYear],
   );
 
   function openCreate() {
@@ -135,7 +137,7 @@ export default function AdminNewsManager() {
       content: item.content || "",
       coverImage: item.coverImage || "",
       link: item.link || "",
-      academicYear: item.academicYear || "2569",
+      academicYear: item.academicYear || activeAcademicYear,
       eventDate: item.eventDate || "",
       eventEndDate: item.eventEndDate || "",
       startTime: item.startTime || "",
@@ -282,7 +284,7 @@ export default function AdminNewsManager() {
                   <div className="min-w-0 flex-1">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${item.status === "published" ? "bg-emerald-50 text-emerald-700" : item.status === "scheduled" ? "bg-blue-50 text-blue-700" : "bg-amber-50 text-amber-700"}`}>{statusLabels[item.status || "draft"]}</span>
-                    <span className="text-xs text-[#817584]">{item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ"} · ปีการศึกษา {item.academicYear || "2569"}</span>
+                    <span className="text-xs text-[#817584]">{item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ"} · ปีการศึกษา {item.academicYear || activeAcademicYear}</span>
                   </div>
                   <h3 className="font-semibold text-[#2e2532]">{item.title}</h3>
                   {item.type === "กิจกรรม" && item.eventDate && (

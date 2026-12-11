@@ -1695,7 +1695,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         const polls=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow)).filter(p=>p.visible!==false);
         renderVotingHub(frameDoc,polls);
       }) : () => {};
-      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>updateVotingAuthUI(frameDoc,user)) : () => {};\n      const stopText = onSnapshot(overridesQuery, (snapshot) => {
+      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>updateVotingAuthUI(frameDoc,user)) : () => {};
+      const stopText = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>
           typeof item.originalText === "string" && typeof item.replacementText === "string"
         ) as TextOverride[];

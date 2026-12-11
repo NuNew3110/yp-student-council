@@ -205,6 +205,9 @@ export default function AdminNewsManager() {
       setEditorOpen(false);
       setEditingId(null);
       setForm(emptyForm);
+      // Switch the list to the type and academic year that were just saved.
+      setTypeFilter(form.type);
+      if (form.academicYear) setYearFilter(form.academicYear);
       setStatusFilter("ทั้งหมด");
       setQuery("");
     } catch (err) {

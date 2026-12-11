@@ -10,7 +10,9 @@ const label="grid gap-1.5 text-sm font-medium text-[#34283a]";
 export default function AdminVotingManager(){
  const [items,setItems]=useState<Poll[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [query,setQuery]=useState(""),[year,setYear]=useState("2569"),[open,setOpen]=useState(false),[editing,setEditing]=useState<string|null>(null),[saving,setSaving]=useState(false),[form,setForm]=useState(blank);
- useEffect(()=>{if(academicYears.length&&!academicYears.includes(year))setYear(academicYears[0]);},[academicYears,year]);\n const yearOptions=academicYears.length?academicYears:[year];\n const formYearOptions=Array.from(new Set([form.academicYear,...yearOptions].filter(Boolean)));
+ useEffect(()=>{if(academicYears.length&&!academicYears.includes(year))setYear(academicYears[0]);},[academicYears,year]);
+ const yearOptions=academicYears.length?academicYears:[year];
+ const formYearOptions=Array.from(new Set([form.academicYear,...yearOptions].filter(Boolean)));
  useEffect(()=>{if(!db){setError("ยังไม่ได้เชื่อมต่อ Firebase");setLoading(false);return;}return onSnapshot(collection(db,"polls"),s=>{setItems(s.docs.map(d=>({id:d.id,...d.data()} as Poll)));setLoading(false);setError("");},e=>{setError(e.message);setLoading(false);});},[]);
  const filtered=useMemo(()=>items.filter(x=>(x.academicYear||"2569")===year&&(x.title||"").toLowerCase().includes(query.toLowerCase())),[items,year,query]);
  function create(){setEditing(null);setForm({...blank,academicYear:year});setOpen(true);setError("");setNotice("");}

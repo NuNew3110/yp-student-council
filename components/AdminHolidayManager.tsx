@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { collection, doc, onSnapshot, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
-type Holiday = Candidate & { id: string; status: "pending" | "approved" | "rejected"; visible?: boolean; createdAt?: unknown; origin?: "source" | "manual"; adminOverride?: boolean; sourceSyncedAt?: unknown };
+type Holiday = { id: string; date: string; title: string; category?: string; sourceName?: string; sourceUrl?: string; verificationNote?: string; status: "pending" | "approved" | "rejected"; visible?: boolean; createdAt?: unknown; origin?: "source" | "manual"; adminOverride?: boolean; sourceSyncedAt?: unknown };
 type SyncResult = { generatedAt: string; candidates: unknown[]; sourceChecks: {name:string;url:string;reachable:boolean;status:number|null}[]; sourceCounts: {kapook:number;google:number;total:number}; notice: string };
 
 export default function AdminHolidayManager() {

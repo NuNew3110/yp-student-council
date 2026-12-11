@@ -545,3 +545,29 @@ export const castVote = onCall(
     return { ok: true };
   },
 );
+
+/**
+ * Returns only the signed-in student's own participation status for one poll.
+ * No selected option or other voter's information is ever returned.
+ */
+export const getVoteStatus = onCall(
+  { region: "asia-southeast1", maxInstances: 20 },
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนตรวจสอบสิทธิ์");
+    }
+    const email = String(request.auth.token.email || "").trim().toLowerCase();
+    if (request.auth.token.email_verified !== true || !email.endsWith("@yantarath.ac.th")) {
+      throw new HttpsError("permission-denied", "ระบบนี้อนุญาตเฉพาะบัญชีอีเมลโรงเรียนที่ยืนยันแล้ว (@yantarath.ac.th)");
+    }
+    const pollId = typeof request.data?.pollId === "string" ? request.data.pollId.trim() : "";
+    if (!/^[A-Za-z0-9_-]{1,150}$/.test(pollId)) {
+      throw new HttpsError("invalid-argument", "รหัสหัวข้อโหวตไม่ถูกต้อง");
+    }
+    const pollRef = db.collection("polls").doc(pollId);
+    const pollSnapshot = await pollRef.get();
+    if (!pollSnapshot.exists) throw new HttpsError("not-found", "ไม่พบหัวข้อโหวตนี้");
+    const voterSnapshot = await pollRef.collection("voters").doc(request.auth.uid).get();
+    return { hasVoted: voterSnapshot.exists };
+  },
+);

@@ -1142,7 +1142,8 @@ function renderVotingHub(doc:Document,polls:PublicRow[]){
  const cards=hub.querySelector<HTMLElement>("[data-yp-voting-cards]")!;cards.replaceChildren();
  let selectedId=(doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId;
  if(!polls.some(p=>p.id===selectedId))selectedId=polls[0]?.id;
- (doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId=selectedId;
+ (doc as Document & {__ypSelectedPollId?:string;__ypVotingPolls?:PublicRow[]}).__ypSelectedPollId=selectedId;
+ (doc as Document & {__ypVotingPolls?:PublicRow[]}).__ypVotingPolls=polls;
  polls.forEach(poll=>{
   const card=doc.createElement("button");card.type="button";card.className="rounded-2xl border p-5 text-left";card.style.borderColor=poll.id===selectedId?"#94007D":"#eaddea";card.style.background=poll.id===selectedId?"#fff5fb":"#fff";
   const title=doc.createElement("strong");title.className="block text-base text-[#211C8A]";title.textContent=poll.title||"หัวข้อโหวต";
@@ -1215,12 +1216,15 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  }
  const start=parseClientPollDate(poll.startAt),end=parseClientPollDate(poll.endAt),now=Date.now();
  const beforeStart=start!==null&&now<start,afterEnd=end!==null&&now>=end;
+ const votingState=doc as Document & {__ypVotedPollKeys?:string[]};
+ const voteKey=auth?.currentUser?auth.currentUser.uid+":"+poll.id:"";
+ const hasVoted=!!voteKey&&!!votingState.__ypVotedPollKeys?.includes(voteKey);
  if(status)status.textContent=beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"กำลังเปิดรับโหวต";
  if(endAt)endAt.textContent=end===null?"ไม่กำหนดเวลาปิด": "ปิดรับคะแนน: "+new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Bangkok"}).format(new Date(end));
  updateVotingAuthUI(doc,auth?.currentUser||null);
  if(button){
-  button.disabled=beforeStart||afterEnd||options.length<2;
-  button.textContent=beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"ยืนยันการลงคะแนน";
+  button.disabled=beforeStart||afterEnd||options.length<2||hasVoted;
+  button.textContent=hasVoted?"ใช้สิทธิ์แล้ว":beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"ยืนยันการลงคะแนน";
   button.onclick=async()=>{
    if(!auth||!firebaseApp){if(message)message.textContent="ระบบยืนยันตัวตนยังไม่พร้อมใช้งาน";return;}
    const selected=form?.querySelector<HTMLInputElement>('input[name="poll_theme"]:checked');
@@ -1236,16 +1240,18 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     }
     const castVote=httpsCallable(getFunctions(firebaseApp,"asia-southeast1"),"castVote");
     await castVote({pollId:poll.id,optionIndex:Number(selected.value)});
+    votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
     if(message)message.textContent="บันทึกคะแนนเรียบร้อยแล้ว ขอบคุณที่ใช้สิทธิ์";
-    button.textContent="บันทึกคะแนนแล้ว";
+    button.textContent="ใช้สิทธิ์แล้ว";
    }catch(error){
     const code=(error as {code?:string})?.code||"";
+    if(code.includes("already-exists"))votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
     if(message)message.textContent=code.includes("already-exists")?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว":error instanceof Error?error.message:"บันทึกคะแนนไม่สำเร็จ";
-    button.disabled=false;button.textContent="ยืนยันการลงคะแนน";
+    button.disabled=code.includes("already-exists");button.textContent=code.includes("already-exists")?"ใช้สิทธิ์แล้ว":"ยืนยันการลงคะแนน";
    }
   };
  }
- if(message)message.textContent=auth?.currentUser?"เลือกตัวเลือกที่ต้องการแล้วกดยืนยันคะแนน":"เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน";
+ if(message)message.textContent=hasVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้แล้ว":auth?.currentUser?"เลือกตัวเลือกที่ต้องการแล้วกดยืนยันคะแนน":"เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน";
 }
 
 type PublicRow = { id:string; type?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; sortOrder?:number; };
@@ -1698,7 +1704,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         const polls=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow)).filter(p=>p.visible!==false);
         renderVotingHub(frameDoc,polls);
       }) : () => {};
-      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>updateVotingAuthUI(frameDoc,user)) : () => {};
+      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>{updateVotingAuthUI(frameDoc,user);const state=frameDoc as Document & {__ypVotingPolls?:PublicRow[];__ypSelectedPollId?:string};renderActivePoll(frameDoc,(state.__ypVotingPolls||[]).find(p=>p.id===state.__ypSelectedPollId));}) : () => {};
       const stopText = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>
           typeof item.originalText === "string" && typeof item.replacementText === "string"

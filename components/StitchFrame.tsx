@@ -90,12 +90,29 @@ function applyCouncilIdentity(doc: Document, academicYear = doc.documentElement.
       const trimmed = value.trim();
       if (/^ปีการศึกษา\s+25\d{2}(?:\s*[•·].*)?$/.test(trimmed)) {
         value = value.replace(/ปีการศึกษา\s+25\d{2}/, "ปีการศึกษา " + academicYear);
+      } else if (/^สภานักเรียน ปีการศึกษา 25\d{2}$/.test(trimmed)) {
+        value = "สภานักเรียน ปีการศึกษา " + academicYear;
+      } else if (/^สรุปผลสำเร็จที่เป็นรูปธรรมตลอดปีการศึกษา 25\d{2}$/.test(trimmed)) {
+        value = value.replace(/ปีการศึกษา 25\d{2}$/, "ปีการศึกษา " + academicYear);
+      } else if (/^วิสัยทัศน์หลักของพรรคพลังย่านตาขาว ประจำปีการศึกษา 25\d{2}$/.test(trimmed)) {
+        value = value.replace(/ปีการศึกษา 25\d{2}$/, "ปีการศึกษา " + academicYear);
       } else if (/^Q[1-4]–Q[1-4]\s*\/\s*25\d{2}$/.test(trimmed)) {
         value = value.replace(/25\d{2}$/, academicYear);
       }
     }
     if (value !== node.nodeValue) node.nodeValue = value;
   }
+  if (academicYear) {
+    doc.querySelectorAll<HTMLSelectElement>("#mobile-menu select").forEach((selector) => {
+      const option = doc.createElement("option");
+      option.value = academicYear;
+      option.textContent = academicYear + " (ปัจจุบัน)";
+      selector.replaceChildren(option);
+      selector.value = academicYear;
+      selector.disabled = true;
+    });
+  }
+
   // Mobile templates show only the year number beneath the council name.
   // Normalize that label to the same council identity used on desktop.
   doc.querySelectorAll<HTMLElement>("header span.font-mono").forEach((label) => {

@@ -1405,6 +1405,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           button.textContent = (button.textContent || "").replace(/\s*\(\d+\)/, "");
         });
       }
+      if (pageKey === "achievements") frameDoc.querySelectorAll<HTMLElement>('article[data-component-id="card-achievement"]').forEach(card => { card.style.display = "none"; });
+      if (pageKey === "past-activities") frameDoc.querySelectorAll<HTMLElement>('article[data-component-id="card-past"]').forEach(card => { card.style.display = "none"; });
       connectNavigation(frame, pageKey, frame === mobileRef.current);
       const firestore = db;
       if (!firestore) return;

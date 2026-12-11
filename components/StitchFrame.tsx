@@ -1064,6 +1064,9 @@ function renderFaq(doc: Document, rows: PublicRow[], categories: FaqCategoryRow[
   list.className = "flex flex-col gap-3";
   template.insertAdjacentElement("afterend", list);
  }
+ section.querySelectorAll("details").forEach(item => {
+  if (item !== template && !item.closest("[data-yp-faq-list]")) item.remove();
+ });
  template.style.display = "none";
  tabs.replaceChildren();
  ["ทั้งหมด", ...categoryNames].forEach(name => {

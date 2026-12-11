@@ -1178,7 +1178,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
  const year=state.__ypOrgSelectedYear||"";
  const current=rows.filter(x=>String(x.academicYear||"")===year&&x.visible!==false).sort((a,b)=>(Number(a.sortOrder)||999)-(Number(b.sortOrder)||999));
  const main=doc.querySelector("main");if(!main)return;
- const title=doc.getElementById("org-title");if(title)title.textContent="โครงสร้างสภานักเรียน";
+ const title=doc.getElementById("org-title")||main.querySelector("h1");if(title)title.textContent="โครงสร้างสภานักเรียน";
  doc.getElementById("org-subtitle")?.remove();
  doc.querySelector("#header-year-select")?.previousElementSibling?.remove();doc.querySelector("#header-year-select")?.remove();
  const oldYearControl=doc.querySelector("#archive-year-select");oldYearControl?.closest("div")?.parentElement?.remove();

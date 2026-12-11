@@ -1204,7 +1204,6 @@ type CalendarDocument = Document & {
   __ypCalendarRows?: PublicRow[];
   __ypCalendarHolidays?: CalendarHoliday[];
   __ypCalendarAutomaticHolidays?: CalendarHoliday[];
-  __ypCalendarManualHolidays?: CalendarHoliday[];
   __ypCalendarBound?: boolean;
   __ypCalendarSelectedDate?: string;
   __ypHolidayLoadStarted?: boolean;
@@ -1214,7 +1213,10 @@ function mergeCalendarHolidays(...groups: CalendarHoliday[][]) {
   const unique = new Map<string, CalendarHoliday>();
   groups.flat().forEach((item) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(item.date) || !item.title.trim()) return;
-    unique.set(item.date + "|" + item.title, item);
+    const normalizedTitle = item.title.normalize("NFKC").toLocaleLowerCase("th-TH").replace(/[^ก-๙a-z0-9]/gi, "");
+    if (!normalizedTitle) return;
+    const key = item.date + "|" + normalizedTitle;
+    if (!unique.has(key)) unique.set(key, { date: item.date, title: item.title.trim() });
   });
   return Array.from(unique.values()).sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
 }
@@ -1256,9 +1258,9 @@ function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoli
   const monthDate = new Date(Date.UTC(year, month - 1, 1));
   const monthLabel = new Intl.DateTimeFormat("th-TH", { month: "long", year: "numeric", timeZone: "UTC" }).format(monthDate);
   const title = doc.querySelector<HTMLElement>("[data-calendar-title]");
-  if (title) title.textContent = "ปฏิทินกิจกรรม " + monthLabel;
+  if (title) title.textContent = "ปฏิทินวันสำคัญและกิจกรรมสภานักเรียน " + monthLabel;
   doc.querySelectorAll<HTMLElement>("[data-calendar-month]").forEach((node) => { node.textContent = monthLabel; });
-  doc.querySelectorAll<HTMLElement>("[data-calendar-schedule-title]").forEach((node) => { node.textContent = "กำหนดการสำคัญใน" + monthLabel; });
+  doc.querySelectorAll<HTMLElement>("[data-calendar-schedule-title]").forEach((node) => { node.textContent = "รายการใน" + monthLabel; });
 
   const monthStart = year + "-" + String(month).padStart(2, "0") + "-01";
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -1448,10 +1450,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           const calendarDoc = frameDoc as CalendarDocument;
           const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
           if (errorNode) errorNode.textContent = "";
-          renderCalendar(frameDoc, rows, mergeCalendarHolidays(
-            calendarDoc.__ypCalendarAutomaticHolidays || [],
-            calendarDoc.__ypCalendarManualHolidays || [],
-          ));
+          renderCalendar(frameDoc, rows, mergeCalendarHolidays(calendarDoc.__ypCalendarAutomaticHolidays || []));
 
         } else {
           renderPublicCards(frameDoc,pageKey,rows,publicYears);
@@ -1472,24 +1471,6 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         },
         (error) => console.error("Policy project progress subscription failed:", error),
       ) : () => {};
-      const stopCalendarHolidays = pageKey === "calendar" ? onSnapshot(
-        query(collection(firestore, "calendarHolidays"), where("status", "==", "approved")),
-        (snapshot) => {
-          const calendarDoc = frameDoc as CalendarDocument;
-          const holidays = snapshot.docs
-            .map((item) => item.data())
-            .filter((item) => item.visible === true && typeof item.date === "string" && typeof item.title === "string")
-            .map((item) => ({ date: String(item.date), title: String(item.title) }));
-          calendarDoc.__ypCalendarManualHolidays = holidays;
-          const merged = mergeCalendarHolidays(calendarDoc.__ypCalendarAutomaticHolidays || [], holidays);
-          calendarDoc.__ypCalendarHolidays = merged;
-          renderCalendar(frameDoc, calendarDoc.__ypCalendarRows || [], merged);
-        },
-        (error) => {
-          const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
-          if (errorNode) errorNode.textContent = "โหลดวันสำคัญไม่สำเร็จ: " + error.message;
-        },
-      ) : () => {};
       if (pageKey === "calendar") {
         const calendarDoc = frameDoc as CalendarDocument;
         const controller = new AbortController();
@@ -1499,13 +1480,9 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
             return response.json() as Promise<{ holidays?: CalendarHoliday[] }>;
           })
           .then((result) => {
-            calendarDoc.__ypCalendarAutomaticHolidays = Array.isArray(result.holidays) ? result.holidays : [];
-            const merged = mergeCalendarHolidays(
-              calendarDoc.__ypCalendarAutomaticHolidays,
-              calendarDoc.__ypCalendarManualHolidays || [],
-            );
-            calendarDoc.__ypCalendarHolidays = merged;
-            renderCalendar(frameDoc, calendarDoc.__ypCalendarRows || [], merged);
+            calendarDoc.__ypCalendarAutomaticHolidays = mergeCalendarHolidays(Array.isArray(result.holidays) ? result.holidays : []);
+            calendarDoc.__ypCalendarHolidays = calendarDoc.__ypCalendarAutomaticHolidays;
+            renderCalendar(frameDoc, calendarDoc.__ypCalendarRows || [], calendarDoc.__ypCalendarAutomaticHolidays);
           })
           .catch((error: unknown) => {
             if (error instanceof Error && error.name === "AbortError") return;
@@ -1528,7 +1505,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      cleanups.push(stopBranding, stopText, stopContact, stopHomeNews, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopPolicyProjects, stopCalendarHolidays, stopOrganization, stopPoll);
+      cleanups.push(stopBranding, stopText, stopContact, stopHomeNews, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopPolicyProjects, stopOrganization, stopPoll);
     };
 
     const listeners = frames.map((frame) => {

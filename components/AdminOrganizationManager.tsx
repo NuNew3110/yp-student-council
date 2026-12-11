@@ -5,6 +5,7 @@ import ImageUploadField from "@/components/ImageUploadField";
 import {addDoc,collection,deleteDoc,doc,onSnapshot,serverTimestamp,updateDoc} from "firebase/firestore";
 import {db} from "@/lib/firebase";
 import { useAcademicYears } from "@/lib/useAcademicYears";
+import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 
 type Member={id:string;position:string;fullName?:string;className?:string;imageUrl?:string;department?:string;academicYear?:string;sortOrder?:number;visible?:boolean};
 const positionGroups=[
@@ -18,21 +19,22 @@ const positionGroups=[
 ];
 const allPositions=positionGroups.flatMap(g=>g.positions);
 const departmentFor=(position:string)=>positionGroups.find(g=>g.positions.includes(position))?.department??"";
-const blank={position:"",fullName:"",className:"",imageUrl:"",department:"",academicYear:"2569"};
+const blank={position:"",fullName:"",className:"",imageUrl:"",department:"",academicYear:""};
 const input="min-h-11 w-full rounded-xl border border-[#e7dce8] bg-white px-3.5 text-sm outline-none focus:border-[#94007D]";
 const label="grid gap-1.5 text-sm font-medium text-[#34283a]";
 
 export default function AdminOrganizationManager(){
  const academicYears=useAcademicYears();
+ const activeAcademicYear=useActiveAcademicYear();
  const [items,setItems]=useState<Member[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const [year,setYear]=useState("2569"),[query,setQuery]=useState(""),[open,setOpen]=useState(false),[editing,setEditing]=useState<string|null>(null),[saving,setSaving]=useState(false),[form,setForm]=useState(blank),[pendingDelete,setPendingDelete]=useState<Member|null>(null);
+ const [year,setYear]=useState(""),[query,setQuery]=useState(""),[open,setOpen]=useState(false),[editing,setEditing]=useState<string|null>(null),[saving,setSaving]=useState(false),[form,setForm]=useState(blank),[pendingDelete,setPendingDelete]=useState<Member|null>(null);
  useEffect(()=>{if(!db){setError("ยังไม่ได้เชื่อมต่อ Firebase");setLoading(false);return;}return onSnapshot(collection(db,"organizationMembers"),s=>{const rows=s.docs.map(d=>({id:d.id,...d.data()} as Member));rows.sort((a,b)=>allPositions.indexOf(a.position)-allPositions.indexOf(b.position));setItems(rows);setLoading(false);setError("");},e=>{setError(e.message);setLoading(false);});},[]);
- useEffect(()=>{if(academicYears.length)setYear(current=>current==="2569"?academicYears[0]:current);},[academicYears]);
- const yearItems=useMemo(()=>items.filter(x=>(x.academicYear||"2569")===year).sort((a,b)=>allPositions.indexOf(a.position)-allPositions.indexOf(b.position)),[items,year]);
+ useEffect(()=>{if(activeAcademicYear)setYear(activeAcademicYear);},[activeAcademicYear]);
+ const yearItems=useMemo(()=>items.filter(x=>(x.academicYear||activeAcademicYear)===year).sort((a,b)=>allPositions.indexOf(a.position)-allPositions.indexOf(b.position)),[items,year,activeAcademicYear]);
  const visible=useMemo(()=>yearItems.filter(x=>(x.fullName||"").concat(" ",x.position," ",x.department||"").toLowerCase().includes(query.toLowerCase())),[yearItems,query]);
  const usedPositions=new Set(yearItems.filter(x=>x.id!==editing).map(x=>x.position));
  function create(){setEditing(null);setForm({...blank,academicYear:year});setOpen(true);setError("");setNotice("");}
- function edit(x:Member){setEditing(x.id);setForm({position:x.position||"",fullName:x.fullName||"",className:x.className||"",imageUrl:x.imageUrl||"",department:x.department||departmentFor(x.position),academicYear:x.academicYear||"2569"});setOpen(true);setError("");setNotice("");}
+ function edit(x:Member){setEditing(x.id);setForm({position:x.position||"",fullName:x.fullName||"",className:x.className||"",imageUrl:x.imageUrl||"",department:x.department||departmentFor(x.position),academicYear:x.academicYear||activeAcademicYear});setOpen(true);setError("");setNotice("");}
  async function save(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!db)return;if(!form.position){setError("กรุณาเลือกตำแหน่ง");return;}if(usedPositions.has(form.position)){setError("ตำแหน่งนี้มีรายการในปีการศึกษานี้แล้ว กรุณาเลือกแก้ไขรายการเดิม");return;}setSaving(true);setError("");try{const payload={...form,department:departmentFor(form.position),sortOrder:allPositions.indexOf(form.position)+1,visible:true,updatedAt:serverTimestamp()};if(editing)await updateDoc(doc(db,"organizationMembers",editing),payload);else await addDoc(collection(db,"organizationMembers"),{...payload,createdAt:serverTimestamp()});setNotice(editing?"บันทึกการแก้ไขตำแหน่งแล้ว":"เพิ่มตำแหน่งในผังเรียบร้อยแล้ว");setOpen(false);setEditing(null);setForm(blank);}catch(e){setError(e instanceof Error?e.message:"บันทึกข้อมูลไม่สำเร็จ");}finally{setSaving(false);}}
  async function remove(){if(!db||!pendingDelete)return;try{await deleteDoc(doc(db,"organizationMembers",pendingDelete.id));setNotice("ลบรายการตำแหน่งแล้ว");setPendingDelete(null);}catch(e){setError(e instanceof Error?e.message:"ลบไม่สำเร็จ");}}
  return <div className="grid gap-4">

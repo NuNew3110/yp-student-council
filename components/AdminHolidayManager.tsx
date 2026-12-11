@@ -59,7 +59,7 @@ export default function AdminHolidayManager() {
   return <div className="grid gap-5">
     <section className="rounded-2xl border border-[#eee6ef] bg-white p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 className="font-bold text-[#211C8A]">ตรวจทานวันสำคัญอัตโนมัติ</h2>
+        <div><h2 className="font-bold text-[#211C8A]">จัดการวันสำคัญอัตโนมัติ</h2>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-[#817584]">ระบบนำเข้าวันสำคัญทุกวันที่ปรากฏใน Kapook เป็นหลัก และใช้ Google Calendar เป็นแหล่งเสริม โดยแสดงบนปฏิทินอัตโนมัติ วันหยุดราชการยังต้องแยกตรวจสอบจากประกาศทางราชการ</p></div>
         <button onClick={syncSources} disabled={syncing} className="min-h-10 rounded-xl bg-[#94007D] px-4 text-sm font-semibold text-white disabled:opacity-60">{syncing ? "กำลังตรวจสอบ..." : "↻ ตรวจสอบและโหลดข้อมูลล่าสุด"}</button>
       </div>
@@ -72,7 +72,7 @@ export default function AdminHolidayManager() {
     <section className="rounded-2xl border border-[#eee6ef] bg-white p-5">
       <div className="mb-3">
         <h3 className="font-bold text-[#211C8A]">ข้อมูลที่นำเข้าจากแหล่งข้อมูล</h3>
-        <p className="mt-1 text-xs leading-5 text-[#817584]">วันสำคัญจาก Kapook ทั้งหมดจะถูกนำไปแสดงบนปฏิทินโดยอัตโนมัติ ส่วน Google Calendar ใช้เป็นข้อมูลเสริม รายการที่วันและชื่อตรงกันจะถูกรวมเป็นรายการเดียว จึงไม่ต้องเพิ่มวันสำคัญทีละรายการ</p>
+        <p className="mt-1 text-xs leading-5 text-[#817584]">ตัวเลขนี้นับรวมปีปัจจุบันและอีก 2 ปี วันสำคัญจาก Kapook จะถูกนำไปแสดงบนปฏิทินโดยอัตโนมัติ ส่วน Google Calendar ใช้เป็นข้อมูลเสริม รายการที่วันและชื่อตรงกันจะถูกรวมเป็นรายการเดียว จึงไม่ต้องเพิ่มวันสำคัญทีละรายการ</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl bg-[#faf7fc] p-4"><div className="text-xs text-[#817584]">รายการจาก Kapook</div><div className="mt-1 text-2xl font-bold tabular-nums text-[#94007D]">{sourceCounts.kapook}</div></div>

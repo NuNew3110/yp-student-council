@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Archive, Contact, LayoutDashboard, MessageSquare, Newspaper, PanelsTopLeft, Palette, Type, Users, Vote, type LucideIcon } from "lucide-react";
-import { doc, onSnapshot } from "firebase/firestore";
 import Link from "next/link";
 import { db } from "@/lib/firebase";
 import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";

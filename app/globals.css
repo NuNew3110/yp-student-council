@@ -203,3 +203,70 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 20px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr; font-feature-settings: 'liga'; -webkit-font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; }
+
+/* Admin workspace: keep navigation and content in separate scroll containers. */
+.admin-workspace {
+  min-height: 100dvh;
+}
+.admin-workspace .admin-content {
+  scrollbar-width: thin;
+  scrollbar-color: #d8bfd8 transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.admin-workspace .admin-content::-webkit-scrollbar,
+.admin-workspace .admin-mobile-nav::-webkit-scrollbar {
+  width: 7px;
+  height: 4px;
+}
+.admin-workspace .admin-content::-webkit-scrollbar-thumb,
+.admin-workspace .admin-mobile-nav::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #d8bfd8;
+}
+.admin-workspace select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 44px;
+  border: 1px solid #e7dce8;
+  border-radius: 14px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394007d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 16px;
+  padding-right: 40px;
+  color: #34283a;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.admin-workspace select:focus-visible,
+.admin-workspace input:not([type="range"]):focus-visible,
+.admin-workspace textarea:focus-visible {
+  outline: none;
+  border-color: #94007d;
+  box-shadow: 0 0 0 3px rgb(148 0 125 / 10%);
+}
+.admin-workspace select option {
+  background: #fff;
+  color: #34283a;
+}
+.admin-workspace input[type="range"] {
+  accent-color: #94007d;
+  cursor: pointer;
+}
+.admin-workspace [role="dialog"] {
+  border-radius: 24px;
+}
+@media (max-width: 1023px) {
+  .admin-workspace .admin-mobile-nav {
+    scrollbar-width: none;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .admin-workspace .admin-mobile-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .admin-workspace .admin-content {
+    height: calc(100dvh - 68px);
+    padding-bottom: 112px;
+  }
+}
+

@@ -25,7 +25,9 @@ type NewsItem = {
   coverImage?: string;
   publishAt?: string;
   link?: string;
-  academicYear?: string;
+  academicYear?: string | number;
+  year?: string | number;
+  academic_year?: string | number;
   eventDate?: string;
   eventEndDate?: string;
   startTime?: string;
@@ -107,7 +109,8 @@ export default function AdminNewsManager() {
   const visibleItems = useMemo(
     () =>
       items.filter((item) => {
-        const matchesYear = (item.academicYear || activeAcademicYear) === yearFilter;
+        const itemYear = String(item.academicYear ?? item.academic_year ?? item.year ?? activeAcademicYear ?? "");
+        const matchesYear = !yearFilter || itemYear === String(yearFilter);
         const normalizedType = item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ";
         const matchesType = typeFilter === "ทั้งหมด" || normalizedType === typeFilter;
         const matchesStatus =
@@ -243,19 +246,20 @@ export default function AdminNewsManager() {
           </div>
           <button onClick={openCreate} className="min-h-10 rounded-xl bg-[#94007D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7b0068]">+ เพิ่มรายการ</button>
         </div>
-        <div className="grid gap-3 md:grid-cols-[1fr_160px_180px_180px]">
+        <div className="grid gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(190px,220px)_180px_180px]">
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหาชื่อประกาศหรือกิจกรรม..." className={inputClass} />
-          <div role="tablist" aria-label="ประเภทเนื้อหา" className="flex rounded-xl border border-[#e7dce8] bg-[#faf7fb] p-1">
+          <div role="tablist" aria-label="ประเภทเนื้อหา" className="flex min-w-0 items-center gap-1 rounded-xl border border-[#e7dce8] bg-[#faf7fb] p-1">
             {(["ประกาศ", "กิจกรรม"] as const).map((type) => {
-              const count = items.filter((item) =>
-                (item.academicYear || activeAcademicYear) === yearFilter &&
-                (type === "กิจกรรม" ? item.type === "กิจกรรม" : item.type !== "กิจกรรม")
-              ).length;
-              return <button key={type} type="button" role="tab" aria-selected={typeFilter === type} onClick={() => setTypeFilter(type)} className={`min-h-10 flex-1 rounded-lg px-3 text-sm font-semibold transition ${typeFilter === type ? "bg-white text-[#94007D] shadow-sm" : "text-[#817584] hover:text-[#211C8A]"}`}>{type}<span className="ml-1.5 text-xs opacity-70">({count})</span></button>;
+              const count = items.filter((item) => {
+                const itemYear = String(item.academicYear ?? item.academic_year ?? item.year ?? activeAcademicYear ?? "");
+                return (!yearFilter || itemYear === String(yearFilter)) &&
+                  (type === "กิจกรรม" ? item.type === "กิจกรรม" : item.type !== "กิจกรรม");
+              }).length;
+              return <button key={type} type="button" role="tab" aria-selected={typeFilter === type} onClick={() => setTypeFilter(type)} className={`flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm font-semibold transition sm:px-3 ${typeFilter === type ? "bg-white text-[#94007D] shadow-sm" : "text-[#817584] hover:text-[#211C8A]"}`}><span>{type}</span><span className="text-xs tabular-nums opacity-70">({count})</span></button>;
             })}
           </div>
           <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)} className={inputClass}>
-            {academicYears.map((year) => <option key={year} value={year}>ปีการศึกษา {year}</option>)}
+            {Array.from(new Set([...academicYears, ...(activeAcademicYear ? [activeAcademicYear] : [])])).sort((a, b) => Number(b) - Number(a)).map((year) => <option key={year} value={year}>ปีการศึกษา {year}</option>)}
           </select>
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={inputClass}>
             {["ทั้งหมด", "ฉบับร่าง", "เผยแพร่แล้ว", "ตั้งเวลาเผยแพร่"].map((status) => <option key={status}>{status}</option>)}

@@ -313,6 +313,14 @@ function installSharedMotionStyles(doc: Document) {
 function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: boolean) {
   const doc = frame.contentDocument;
   if (!doc) return;
+  // The former project-tracking destination is now part of the policies page.
+  doc.querySelectorAll<HTMLAnchorElement>('header a[href="#projects"], nav#mobile-menu a[href="#projects"], a[href="/project-tracking"]').forEach((link) => {
+    const walker = doc.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode as Text;
+      if (node.nodeValue?.includes("ติดตามโครงการ")) node.nodeValue = node.nodeValue.replace(/ติดตามโครงการ/g, "นโยบายและแผนงาน");
+    }
+  });
 
   const activeAnchorByPage: Record<string, string> = {
     home: "top", activities: "activities", announcements: "activities",

@@ -1067,8 +1067,13 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
  if(!selector&&years.length){const host=template.parentElement?.parentElement||template.parentElement;if(host){const wrap=doc.createElement("div");wrap.className="mb-5 flex flex-wrap items-center justify-end gap-2";const label=doc.createElement("label");label.className="text-sm font-semibold";label.textContent="เลือกปีการศึกษา";selector=doc.createElement("select");selector.dataset.ypYearSelect="true";selector.className="rounded-xl border border-[#e7dce8] bg-white px-3 py-2 text-sm";label.appendChild(selector);wrap.appendChild(label);host.insertBefore(wrap,template.parentElement);}}
  if(selector){const current=selector.value;selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));selector.value=years.includes(current)?current:(years[0]||"");if(!selector.dataset.ypYearBound){selector.dataset.ypYearBound="true";selector.addEventListener("change",()=>renderPublicCards(doc,pageKey,rows,availableYears));}}
  const year=selector?.value||years[0]||"";
- const visible=rows.filter(x=>!year||!x.academicYear||String(x.academicYear)===year)
+ const yearRows=rows.filter(x=>x.visible!==false&&(!year||!x.academicYear||String(x.academicYear)===year));
+ const visible=yearRows
    .sort((a,b)=>pageKey==="faq"?(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0):(b.eventDate||"").localeCompare(a.eventDate||"")).slice(0,pageKey==="faq"?30:12);
+ if(pageKey==="project-tracking"){
+  const allTab=Array.from(doc.querySelectorAll<HTMLButtonElement>(".filter-tab")).find(button=>/ทั้งหมด/.test(button.textContent||""));
+  if(allTab)allTab.textContent="ทั้งหมด ("+yearRows.length+")";
+ }
  const parent=template.parentElement; if(!parent)return;
  parent.querySelectorAll("[data-yp-public-row]").forEach(x=>x.remove());
  const originals=Array.from(parent.querySelectorAll<HTMLElement>(config.selector));

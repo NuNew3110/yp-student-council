@@ -23,7 +23,7 @@ const sections: { id: Section; label: string; short: string; description: string
   { id: "news", icon: Newspaper, label: "ประกาศและกิจกรรม", short: "ประกาศ/กิจกรรม", description: "สร้าง แก้ไข และกำหนดเวลาเผยแพร่ประกาศและกิจกรรม" },
   { id: "voting", icon: Vote, label: "จัดการระบบโหวต", short: "โหวต", description: "สร้างหัวข้อ กำหนดตัวเลือก และควบคุมช่วงเวลาโหวต" },
   { id: "organization", icon: Users, label: "โครงสร้างและสมาชิก", short: "สมาชิก", description: "จัดการทำเนียบกรรมการแยกตามตำแหน่ง ฝ่าย และปีการศึกษา" },
-  { id: "pages", icon: PanelsTopLeft, label: "นโยบายและแผนงาน / เนื้อหาเว็บไซต์", short: "นโยบาย/เนื้อหา", description: "จัดการนโยบายและความคืบหน้าการดำเนินงาน รวมถึงอัลบั้ม ปฏิทิน ผลงาน และคำถามที่พบบ่อย" },
+  { id: "pages", icon: PanelsTopLeft, label: "จัดการเนื้อหาเว็บไซต์", short: "เนื้อหา", description: "จัดการนโยบายและความคืบหน้าการดำเนินงาน รวมถึงอัลบั้ม ปฏิทิน ผลงาน และคำถามที่พบบ่อย" },
   { id: "text-editor", icon: Type, label: "แก้ไขข้อความหน้าเว็บไซต์", short: "ข้อความ", description: "แก้ไขข้อความที่แสดงบนหน้าเว็บไซต์ โดยไม่ต้องแก้ไขโค้ดหรือเปลี่ยนรูปแบบหน้าเว็บ" },
   { id: "branding", icon: Palette, label: "ตราและโทนสีเว็บไซต์", short: "ธีมเว็บ", description: "จัดการตราสัญลักษณ์และชุดสีประจำเว็บไซต์" },
   { id: "contact", icon: Contact, label: "ช่องทางติดต่อ", short: "ติดต่อ", description: "จัดการลิงก์โซเชียล อีเมล สถานที่ และเวลาทำการ" },

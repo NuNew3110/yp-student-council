@@ -205,6 +205,8 @@ export default function AdminNewsManager() {
       setEditorOpen(false);
       setEditingId(null);
       setForm(emptyForm);
+      setStatusFilter("ทั้งหมด");
+      setQuery("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "บันทึกข้อมูลไม่สำเร็จ");
     } finally {
@@ -265,7 +267,7 @@ export default function AdminNewsManager() {
                 return (!yearFilter || itemYear === String(yearFilter)) &&
                   (type === "กิจกรรม" ? isActivityItem(item) : !isActivityItem(item));
               }).length;
-              return <button key={type} type="button" role="tab" aria-selected={typeFilter === type} onClick={() => setTypeFilter(type)} className={`flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm font-semibold transition sm:px-3 ${typeFilter === type ? "bg-white text-[#94007D] shadow-sm" : "text-[#817584] hover:text-[#211C8A]"}`}><span>{type}</span><span className="text-xs tabular-nums opacity-70">({count})</span></button>;
+              return <button key={type} type="button" role="tab" aria-selected={typeFilter === type} onClick={() => { setTypeFilter(type); setStatusFilter("ทั้งหมด"); setQuery(""); }} className={`flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm font-semibold transition sm:px-3 ${typeFilter === type ? "bg-white text-[#94007D] shadow-sm" : "text-[#817584] hover:text-[#211C8A]"}`}><span>{type}</span><span className="text-xs tabular-nums opacity-70">({count})</span></button>;
             })}
           </div>
           <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)} className={inputClass}>

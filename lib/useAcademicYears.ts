@@ -13,7 +13,7 @@ export function useAcademicYears() {
     return onSnapshot(collection(db, "academicYears"), snapshot => {
       const unique = Array.from(new Set(
         snapshot.docs
-          .map(item => String(item.data().academicYear || ""))
+          .map(item => String(item.id || item.data().year || item.data().academicYear || ""))
           .filter(year => /^25\d{2}$/.test(year))
       )).sort((a, b) => Number(b) - Number(a));
       setYears(unique);

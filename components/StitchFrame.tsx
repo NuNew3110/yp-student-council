@@ -104,12 +104,21 @@ function applyCouncilIdentity(doc: Document, academicYear = doc.documentElement.
   }
   if (academicYear) {
     doc.querySelectorAll<HTMLSelectElement>("#mobile-menu select").forEach((selector) => {
-      const option = doc.createElement("option");
-      option.value = academicYear;
-      option.textContent = academicYear + " (ปัจจุบัน)";
-      selector.replaceChildren(option);
-      selector.value = academicYear;
-      selector.disabled = true;
+      const optionText = academicYear + " (ปัจจุบัน)";
+      const alreadyCurrent =
+        selector.options.length === 1 &&
+        selector.options[0].value === academicYear &&
+        selector.options[0].textContent === optionText;
+
+      if (!alreadyCurrent) {
+        const option = doc.createElement("option");
+        option.value = academicYear;
+        option.textContent = optionText;
+        selector.replaceChildren(option);
+      }
+
+      if (selector.value !== academicYear) selector.value = academicYear;
+      if (!selector.disabled) selector.disabled = true;
     });
   }
 
@@ -379,7 +388,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
   };
 
   const installHomepageHeader = async () => {
-    if (pageKey === "home" || doc.documentElement.dataset.ypHomepageHeader === "true") return;
+    if (pageKey === "home" || doc.documentElement.dataset.ypHomepageHeader) return;
     doc.documentElement.dataset.ypHomepageHeader = "loading";
     const currentHeaders = Array.from(doc.querySelectorAll<HTMLElement>("header"));
     const currentHeader = currentHeaders[0] || null;
@@ -491,7 +500,20 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
   void installHomepageHeader();
   if (doc.body && !doc.body.dataset.ypObserverBound) {
     doc.body.dataset.ypObserverBound = "true";
-    const observer = new MutationObserver(connectAll);
+    let reconnectScheduled = false;
+    const observer = new MutationObserver((records) => {
+      if (!records.some((record) => record.addedNodes.length || record.removedNodes.length)) return;
+      if (reconnectScheduled) return;
+
+      reconnectScheduled = true;
+      const reconnect = () => {
+        reconnectScheduled = false;
+        connectAll();
+      };
+
+      if (doc.defaultView) doc.defaultView.requestAnimationFrame(reconnect);
+      else reconnect();
+    });
     observer.observe(doc.body, { childList: true, subtree: true });
   }
 }
@@ -1621,9 +1643,18 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
 
   useEffect(() => {
     const frames = [desktopRef.current, mobileRef.current].filter(Boolean) as HTMLIFrameElement[];
-    const cleanups: (() => void)[] = [];
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+    const activeFrame = () => mediaQuery.matches ? desktopRef.current : mobileRef.current;
+    const frameCleanups = new Map<HTMLIFrameElement, (() => void)[]>();
+    const detach = (frame: HTMLIFrameElement) => {
+      frameCleanups.get(frame)?.forEach((cleanup) => cleanup());
+      frameCleanups.delete(frame);
+    };
 
     const attach = (frame: HTMLIFrameElement) => {
+      if (frame !== activeFrame()) return;
+      detach(frame);
+      const localCleanups: (() => void)[] = [];
       const frameDoc = frame.contentDocument;
       if (!frameDoc) return;
       if (pageKey === "policies") {
@@ -1650,7 +1681,10 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       if (pageKey === "past-activities") frameDoc.querySelectorAll<HTMLElement>('article[data-component-id="card-past"]').forEach(card => { card.style.display = "none"; });
       connectNavigation(frame, pageKey, frame === mobileRef.current);
       const firestore = db;
-      if (!firestore) return;
+      if (!firestore) {
+        frameCleanups.set(frame, localCleanups);
+        return;
+      }
       let activeAcademicYear = "";
       let homeNewsItems: HomeNews[] = [];
       let homeProjectItems: HomeProject[] = [];
@@ -1754,7 +1788,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
             const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
             if (errorNode) errorNode.textContent = "โหลดวันสำคัญอัตโนมัติไม่สำเร็จ: " + (error instanceof Error ? error.message : "เกิดข้อผิดพลาด");
           });
-        cleanups.push(() => controller.abort());
+        localCleanups.push(() => controller.abort());
       }
       const stopOrganization = pageKey==="organization" ? onSnapshot(query(collection(firestore,"organizationMembers"),where("visible","==",true)),snapshot=>{
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
@@ -1782,18 +1816,36 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      cleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopPolicyProjects, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
+      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopPolicyProjects, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
+      frameCleanups.set(frame, localCleanups);
     };
 
     const listeners = frames.map((frame) => {
-      const handler = () => attach(frame);
+      const handler = () => {
+        if (frame === activeFrame()) attach(frame);
+      };
       frame.addEventListener("load", handler);
-      if (frame.contentDocument?.readyState === "complete") handler();
       return () => frame.removeEventListener("load", handler);
     });
+
+    const syncActiveFrame = () => {
+      const active = activeFrame();
+      frames.forEach((frame) => {
+        if (frame === active) {
+          if (frame.contentDocument?.readyState === "complete") attach(frame);
+        } else {
+          detach(frame);
+        }
+      });
+    };
+
+    mediaQuery.addEventListener("change", syncActiveFrame);
+    syncActiveFrame();
+
     return () => {
       listeners.forEach((cleanup) => cleanup());
-      cleanups.forEach((cleanup) => cleanup());
+      mediaQuery.removeEventListener("change", syncActiveFrame);
+      frames.forEach(detach);
     };
   }, [pageKey]);
 

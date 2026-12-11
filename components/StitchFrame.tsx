@@ -66,7 +66,7 @@ function addHomeButton(doc: Document) {
   doc.body.appendChild(button);
 }
 
-function applyCouncilIdentity(doc: Document, academicYear = CURRENT_ACADEMIC_YEAR) {
+function applyCouncilIdentity(doc: Document, academicYear = doc.documentElement.dataset.ypAcademicYear || CURRENT_ACADEMIC_YEAR) {
   if (!doc.body) return;
   const replacements: [string, string][] = [
     ["Y.P. Student Council", "SCYP STUDENT COUNCIL"],
@@ -699,7 +699,7 @@ function renderHomeNews(doc: Document, items: HomeNews[], selectedYear = CURRENT
   const now = new Date();
   const visible = items
     .filter((item) => {
-      if (item.type !== "กิจกรรม" || (item.academicYear || "2569") !== selectedYear || !item.eventDate) return false;
+      if (item.type !== "กิจกรรม" || (item.academicYear || selectedYear) !== selectedYear || !item.eventDate) return false;
       const startAt = activityBoundary(item.eventDate, item.startTime);
       const endAt = activityBoundary(item.eventEndDate || item.eventDate, item.endTime, !item.endTime);
       return !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt.getTime() >= now.getTime();

@@ -74,45 +74,187 @@ export const publishScheduledNews = onSchedule(
 
 
 type SyncedHoliday = {
-  sourceId: string;
   date: string;
   title: string;
+  sources: Array<"kapook" | "google">;
 };
 
-function unescapeCalendarText(value: string): string {
-  return value
-    .replace(/\\n/gi, "\n")
-    .replace(/\\,/g, ",")
-    .replace(/\\;/g, ";")
-    .replace(/\\\\/g, "\\")
-    .trim();
+const GOOGLE_HOLIDAY_FEED =
+  "https://calendar.google.com/calendar/ical/th.th%23holiday%40group.v.calendar.google.com/public/basic.ics";
+const KAPOOK_MONTHS: Record<string, string> = {
+  "มกราคม": "01", "กุมภาพันธ์": "02", "มีนาคม": "03", "เมษายน": "04",
+  "พฤษภาคม": "05", "มิถุนายน": "06", "กรกฎาคม": "07", "สิงหาคม": "08",
+  "กันยายน": "09", "ตุลาคม": "10", "พฤศจิกายน": "11", "ธันวาคม": "12",
+};
+
+function normalizeHolidayTitle(value: string): string {
+  return value.normalize("NFKC").toLocaleLowerCase("th-TH").replace(/[^ก-๙a-z0-9]/gi, "");
 }
 
-function parseHolidayFeed(raw: string): SyncedHoliday[] {
-  const unfolded = raw.replace(/\r?\n[ \t]/g, "");
-  const rows: SyncedHoliday[] = [];
+function allowedHolidayTitle(value: string): boolean {
+  return !/(กัญชา|กัญชง|ไวน์|เบียร์|สุรา|แอลกอฮอล์|เครื่องดื่มมึนเมา)/i.test(value);
+}
 
+function decodeCalendarHtml(value: string): string {
+  const named: Record<string, string> = {
+    amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " ",
+    ndash: "–", mdash: "—", hellip: "…", rsquo: "’", lsquo: "‘",
+    rdquo: "”", ldquo: "“",
+  };
+  return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code: string) => {
+    if (code[0] === "#") {
+      const hex = code[1]?.toLowerCase() === "x";
+      const number = Number.parseInt(code.slice(hex ? 2 : 1), hex ? 16 : 10);
+      try {
+        return Number.isFinite(number) ? String.fromCodePoint(number) : entity;
+      } catch {
+        return entity;
+      }
+    }
+    return named[code.toLowerCase()] ?? entity;
+  });
+}
+
+function plainCalendarText(value: string): string {
+  return decodeCalendarHtml(
+    value.replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+      .replace(/<br\s*\/?>/gi, " ")
+      .replace(/<\/(?:p|div|span|a|li)>/gi, " ")
+      .replace(/<[^>]+>/g, " "),
+  ).replace(/\s+/g, " ").trim();
+}
+
+function parseKapookDate(value: string): { date: string; matched: string } | null {
+  const match = value.match(/(\d{1,2})\s*(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*(25\d{2})/);
+  if (!match) return null;
+  const day = Number(match[1]);
+  const month = KAPOOK_MONTHS[match[2]];
+  const year = Number(match[3]) - 543;
+  const maxDay = new Date(Date.UTC(year, Number(month), 0)).getUTCDate();
+  if (!month || day < 1 || day > maxDay) return null;
+  return {
+    date: String(year).padStart(4, "0") + "-" + month + "-" + String(day).padStart(2, "0"),
+    matched: match[0],
+  };
+}
+
+function parseKapookFeed(html: string): SyncedHoliday[] {
+  const cleaned = html.replace(/<!--[\s\S]*?-->/g, " ");
+  const blocks = Array.from(cleaned.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)).map((match) => match[1]);
+  const rows = new Map<string, SyncedHoliday>();
+
+  for (const block of blocks) {
+    const plain = plainCalendarText(block);
+    const parsedDate = parseKapookDate(plain);
+    if (!parsedDate) continue;
+    const anchors = Array.from(block.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi))
+      .map((match) => plainCalendarText(match[1]))
+      .filter((title) => title && !parseKapookDate(title) && allowedHolidayTitle(title));
+    const titles = anchors.length
+      ? anchors
+      : [plain.replace(parsedDate.matched, " ").replace(/[|/·•]/g, " ").replace(/\s+/g, " ").trim()];
+    for (const title of titles) {
+      if (!title || !allowedHolidayTitle(title)) continue;
+      const key = parsedDate.date + "|" + normalizeHolidayTitle(title);
+      if (!normalizeHolidayTitle(title) || rows.has(key)) continue;
+      rows.set(key, { date: parsedDate.date, title, sources: ["kapook"] });
+    }
+  }
+
+  // Fallback if Kapook changes its list markup.
+  if (blocks.length === 0) {
+    const plain = plainCalendarText(cleaned);
+    const pattern = /(\d{1,2}\s*(?:มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*25\d{2})/g;
+    const matches = Array.from(plain.matchAll(pattern));
+    matches.forEach((match, index) => {
+      const begin = match.index ?? 0;
+      const segment = plain.slice(begin, matches[index + 1]?.index ?? plain.length);
+      const parsedDate = parseKapookDate(segment);
+      if (!parsedDate) return;
+      const title = segment.replace(parsedDate.matched, "").replace(/[|/·•]/g, " ").trim();
+      if (!title || !allowedHolidayTitle(title)) return;
+      const key = parsedDate.date + "|" + normalizeHolidayTitle(title);
+      if (normalizeHolidayTitle(title) && !rows.has(key)) {
+        rows.set(key, { date: parsedDate.date, title, sources: ["kapook"] });
+      }
+    });
+  }
+  return Array.from(rows.values());
+}
+
+function unescapeCalendarText(value: string): string {
+  return value.replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\").trim();
+}
+
+function parseGoogleHolidayFeed(raw: string): SyncedHoliday[] {
+  const unfolded = raw.replace(/\r?\n[ \t]/g, "");
+  const rows = new Map<string, SyncedHoliday>();
   for (const block of unfolded.split(/BEGIN:VEVENT/i).slice(1)) {
     const event = block.split(/END:VEVENT/i)[0] || "";
-    const uid = event.match(/^UID(?:;[^:]*)?:(.+)$/im)?.[1]?.trim();
     const dateValue = event.match(/^DTSTART(?:;[^:]*)?:(.+)$/im)?.[1]?.trim();
     const titleValue = event.match(/^SUMMARY(?:;[^:]*)?:(.*)$/im)?.[1];
     const dateMatch = dateValue?.match(/^(\d{4})(\d{2})(\d{2})/);
     const title = titleValue ? unescapeCalendarText(titleValue) : "";
-
-    if (!dateMatch || !title) continue;
+    if (!dateMatch || !title || !allowedHolidayTitle(title)) continue;
     const date = dateMatch[1] + "-" + dateMatch[2] + "-" + dateMatch[3];
-    const sourceId = uid || date + "|" + title;
-    rows.push({ sourceId, date, title });
+    const key = date + "|" + normalizeHolidayTitle(title);
+    if (!normalizeHolidayTitle(title)) continue;
+    rows.set(key, { date, title, sources: ["google"] });
   }
+  return Array.from(rows.values());
+}
 
-  return rows;
+function mergeHolidaySources(groups: SyncedHoliday[][]): SyncedHoliday[] {
+  const merged = new Map<string, SyncedHoliday>();
+  for (const item of groups.flat()) {
+    const key = item.date + "|" + normalizeHolidayTitle(item.title);
+    const previous = merged.get(key);
+    if (!previous) {
+      merged.set(key, { ...item, sources: [...item.sources] });
+    } else {
+      previous.sources = Array.from(new Set([...previous.sources, ...item.sources]));
+    }
+  }
+  return Array.from(merged.values());
+}
+
+async function fetchKapookHolidays(year: number): Promise<{ items: SyncedHoliday[]; ok: boolean; status: number | null }> {
+  const buddhistYear = year + 543;
+  const url = "https://calendar.kapook.com/" + buddhistYear + "/important";
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "text/html", "User-Agent": "Mozilla/5.0 (compatible; YPStudentCouncilCalendar/1.0)" },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) return { items: [], ok: false, status: response.status };
+    const items = parseKapookFeed(await response.text());
+    return { items, ok: items.length > 0, status: response.status };
+  } catch (error) {
+    logger.warn("Kapook calendar fetch failed.", { year: buddhistYear, error: String(error) });
+    return { items: [], ok: false, status: null };
+  }
+}
+
+async function fetchGoogleHolidays(): Promise<{ items: SyncedHoliday[]; ok: boolean; status: number | null }> {
+  try {
+    const response = await fetch(GOOGLE_HOLIDAY_FEED, {
+      headers: { Accept: "text/calendar" },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) return { items: [], ok: false, status: response.status };
+    const items = parseGoogleHolidayFeed(await response.text());
+    return { items, ok: items.length > 0, status: response.status };
+  } catch (error) {
+    logger.warn("Google Calendar fetch failed.", { error: String(error) });
+    return { items: [], ok: false, status: null };
+  }
 }
 
 /**
- * Imports events from the Thai holidays iCalendar feed every day.
- * Source records publish automatically. Missing feed entries are never deleted,
- * and records marked as manual/admin-overridden are never overwritten.
+ * Checks Kapook (primary) and Google Calendar (supplementary) every day.
+ * Matching date/title entries are merged. Missing or failed feeds never delete
+ * existing records, and manual/admin-locked records are never overwritten.
  */
 export const syncCalendarHolidays = onSchedule(
   {
@@ -123,94 +265,167 @@ export const syncCalendarHolidays = onSchedule(
     retryCount: 3,
   },
   async () => {
-    const feedUrl =
-      "https://calendar.google.com/calendar/ical/th.th%23holiday%40group.v.calendar.google.com/public/basic.ics";
-    const response = await fetch(feedUrl, {
-      headers: { Accept: "text/calendar" },
-      signal: AbortSignal.timeout(20000),
-    });
+    const bangkokYear = Number(new Intl.DateTimeFormat("en", {
+      timeZone: "Asia/Bangkok",
+      year: "numeric",
+    }).format(new Date()));
 
-    if (!response.ok) {
-      throw new Error("Thai holiday feed returned HTTP " + response.status);
+    const years = Array.from({ length: 6 }, (_, index) => bangkokYear - 1 + index);
+    const [kapookResults, googleResult] = await Promise.all([
+      Promise.all(years.map(fetchKapookHolidays)),
+      fetchGoogleHolidays(),
+    ]);
+
+    const kapookItems = kapookResults.flatMap((result) => result.items);
+    const googleItems = googleResult.items;
+    const allItems = mergeHolidaySources([kapookItems, googleItems]);
+    const kapookOk = kapookResults.some((result) => result.ok);
+    const googleOk = googleResult.ok;
+
+    if (!kapookOk && !googleOk) {
+      const failedAt = Timestamp.now();
+      await db.collection("calendarSyncStatus").doc("holidays").set({
+        lastCheckedAt: failedAt,
+        status: "failed",
+        kapook: {
+          ok: false,
+          years: years.map((year) => year + 543),
+          successfulYears: [],
+          received: 0,
+          errors: kapookResults.map((result, index) => ({ year: years[index] + 543, status: result.status })),
+        },
+        google: { ok: false, received: 0, status: googleResult.status },
+        message: "Both calendar sources failed or returned no parseable events. Existing holidays were preserved.",
+      }, { merge: true });
+      throw new Error("Both Kapook and Google Calendar feeds failed; existing records were preserved.");
     }
 
-    const raw = await response.text();
-    const holidays = parseHolidayFeed(raw);
-    if (holidays.length === 0) {
-      throw new Error("Thai holiday feed returned no parseable events; existing records were left unchanged.");
+    // Read once so legacy Google UID-based records can be matched and enriched
+    // instead of creating duplicate entries when Kapook contains the same event.
+    const existingSnapshot = await db.collection("calendarHolidays").get();
+    const existingByKey = new Map<string, FirebaseFirestore.QueryDocumentSnapshot[]>();
+    for (const doc of existingSnapshot.docs) {
+      const data = doc.data();
+      if (typeof data.date !== "string" || typeof data.title !== "string") continue;
+      const key = data.date + "|" + normalizeHolidayTitle(data.title);
+      const matches = existingByKey.get(key) || [];
+      matches.push(doc);
+      existingByKey.set(key, matches);
     }
 
-    const { createHash } = await import("node:crypto");
     const now = Timestamp.now();
+    const { createHash } = await import("node:crypto");
     let created = 0;
     let updated = 0;
+    let unchanged = 0;
     let protectedCount = 0;
+    let writesInBatch = 0;
+    let batch = db.batch();
 
-    for (let offset = 0; offset < holidays.length; offset += 400) {
-      const slice = holidays.slice(offset, offset + 400);
-      const refs = slice.map((item) => {
-        const key = createHash("sha256").update(item.sourceId).digest("hex").slice(0, 40);
-        return db.collection("calendarHolidays").doc("auto_" + key);
-      });
-      const existing = await db.getAll(...refs);
-      const batch = db.batch();
-      let writes = 0;
+    for (const item of allItems) {
+      const key = item.date + "|" + normalizeHolidayTitle(item.title);
+      const existingMatches = existingByKey.get(key) || [];
+      const matched = existingMatches.find((doc) => {
+        const data = doc.data();
+        return data.origin === "manual" || data.adminOverride === true || data.sourceLocked === true;
+      }) || existingMatches[0];
 
-      slice.forEach((item, index) => {
-        const ref = refs[index];
-        const snapshot = existing[index];
-        const previous = snapshot.data() || {};
+      const ref = matched?.ref || db.collection("calendarHolidays").doc(
+        "auto_" + createHash("sha256").update(key).digest("hex").slice(0, 40),
+      );
+      const previous = matched?.data() || {};
 
-        if (
-          previous.origin === "manual" ||
-          previous.adminOverride === true ||
-          previous.sourceLocked === true
-        ) {
-          protectedCount += 1;
-          return;
-        }
+      if (previous.origin === "manual" || previous.adminOverride === true || previous.sourceLocked === true) {
+        protectedCount += 1;
+        continue;
+      }
 
-        const isNew = !snapshot.exists;
-        const changed =
-          isNew ||
-          previous.date !== item.date ||
-          previous.title !== item.title ||
-          previous.visible !== true ||
-          previous.status !== "approved";
+      const previousSources = Array.isArray(previous.sources) ? previous.sources : [];
+      const sources = Array.from(new Set([...previousSources, ...item.sources]));
+      const changed =
+        !matched ||
+        previous.date !== item.date ||
+        previous.title !== item.title ||
+        previous.visible !== true ||
+        previous.status !== "approved" ||
+        previous.origin !== "source" ||
+        JSON.stringify([...previousSources].sort()) !== JSON.stringify([...sources].sort());
 
-        if (!changed) return;
+      if (!changed) {
+        unchanged += 1;
+        continue;
+      }
 
-        batch.set(
-          ref,
-          {
-            date: item.date,
-            title: item.title,
-            category: "public-holiday",
-            status: "approved",
-            visible: true,
-            origin: "source",
-            sourceId: item.sourceId,
-            sourceName: "Google Calendar — วันหยุดประเทศไทย",
-            sourceUrl: feedUrl,
-            sourceSyncedAt: now,
-            updatedAt: now,
-            ...(isNew ? { createdAt: now } : {}),
-          },
-          { merge: true },
-        );
-        writes += 1;
-        if (isNew) created += 1;
-        else updated += 1;
-      });
+      batch.set(ref, {
+        date: item.date,
+        title: item.title,
+        category: "important-day",
+        status: "approved",
+        visible: true,
+        origin: "source",
+        sourceId: key,
+        sources,
+        sourceName: sources.includes("kapook") && sources.includes("google")
+          ? "Kapook + Google Calendar"
+          : sources.includes("kapook") ? "Kapook" : "Google Calendar",
+        sourceUrl: sources.includes("kapook")
+          ? "https://calendar.kapook.com/" + (Number(item.date.slice(0, 4)) + 543) + "/important"
+          : GOOGLE_HOLIDAY_FEED,
+        sourceSyncedAt: now,
+        updatedAt: now,
+        ...(matched ? {} : { createdAt: now }),
+      }, { merge: true });
 
-      if (writes > 0) await batch.commit();
+      writesInBatch += 1;
+      if (matched) updated += 1;
+      else created += 1;
+
+      if (writesInBatch >= 400) {
+        await batch.commit();
+        batch = db.batch();
+        writesInBatch = 0;
+      }
     }
 
-    logger.info("Thai holiday calendar feed synchronized.", {
-      received: holidays.length,
+    if (writesInBatch > 0) await batch.commit();
+
+    await db.collection("calendarSyncStatus").doc("holidays").set({
+      lastCheckedAt: now,
+      status: kapookOk && googleOk ? "success" : "partial",
+      range: { fromYear: years[0] + 543, toYear: years[years.length - 1] + 543 },
+      kapook: {
+        ok: kapookOk,
+        years: years.map((year) => year + 543),
+        successfulYears: years.filter((_, index) => kapookResults[index].ok).map((year) => year + 543),
+        received: kapookItems.length,
+        countsByYear: kapookResults.map((result, index) => ({
+          year: years[index] + 543,
+          received: result.items.length,
+          ok: result.ok,
+          httpStatus: result.status,
+        })),
+      },
+      google: { ok: googleOk, received: googleItems.length, httpStatus: googleResult.status },
+      mergedReceived: allItems.length,
       created,
       updated,
+      unchanged,
       protected: protectedCount,
+      message: kapookOk && googleOk
+        ? "Both calendar sources checked successfully."
+        : "One source was unavailable; successful source data was synchronized and existing records were preserved.",
+    }, { merge: true });
+
+    logger.info("Kapook and Google holiday calendars synchronized.", {
+      kapookReceived: kapookItems.length,
+      googleReceived: googleItems.length,
+      mergedReceived: allItems.length,
+      created,
+      updated,
+      unchanged,
+      protected: protectedCount,
+      kapookOk,
+      googleOk,
     });
   },
 );

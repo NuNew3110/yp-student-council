@@ -1083,7 +1083,8 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   const date=card.querySelector<HTMLElement>(".font-mono, time");
   if(date&&row.eventDate){const startLabel=formatThaiDate(row.eventDate);const endLabel=row.eventEndDate?formatThaiDate(row.eventEndDate):"";date.textContent=pageKey==="calendar"&&endLabel&&row.eventEndDate!==row.eventDate?startLabel+" – "+endLabel:startLabel;}
   const badge=card.querySelector<HTMLElement>("[data-status],.badge-status");
-  if(badge&&row.status)badge.textContent=row.status==="completed"||row.status==="done"?"เสร็จสิ้น":row.status==="in-progress"||row.status==="active"?"กำลังดำเนินการ":row.status;
+  if(pageKey==="events"||pageKey==="achievements"||pageKey==="calendar"){badge?.remove();}
+  else if(badge&&row.status)badge.textContent=row.status==="completed"||row.status==="done"?"เสร็จสิ้น":row.status==="in-progress"||row.status==="active"?"กำลังดำเนินการ":row.status;
   if(pageKey==="policies"){
    const status=String(row.status||"วางแผน");
    const palette:Record<string,{color:string;background:string}>={"วางแผน":{color:"#B45309",background:"#FEF3C7"},"กำลังดำเนินการ":{color:"#1D4ED8",background:"#DBEAFE"},"สำเร็จ":{color:"#15803D",background:"#DCFCE7"},"ระงับ":{color:"#B91C1C",background:"#FEE2E2"}};

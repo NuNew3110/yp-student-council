@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { collection, doc, onSnapshot, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
-type Holiday = { id: string; date: string; title: string; category?: string; sourceName?: string; sourceUrl?: string; verificationNote?: string; status: "pending" | "approved" | "rejected"; visible?: boolean; createdAt?: unknown; origin?: "source" | "manual"; adminOverride?: boolean; sourceSyncedAt?: unknown };
-type SyncResult = { generatedAt: string; candidates: unknown[]; sourceChecks: {name:string;url:string;reachable:boolean;status:number|null}[]; sourceCounts: {kapook:number;google:number;total:number}; notice: string };
+type Holiday = { id: string; date: string; title: string; category?: string; sourceName?: string;  verificationNote?: string; status: "pending" | "approved" | "rejected"; visible?: boolean; createdAt?: unknown; origin?: "source" | "manual"; adminOverride?: boolean; sourceSyncedAt?: unknown };
+type SyncResult = { generatedAt: string; candidates: unknown[]; sourceChecks: {id:string;name:string;reachable:boolean;status:number|null}[]; sourceCounts: {kapook:number;google:number;total:number}; notice: string };
 
 export default function AdminHolidayManager() {
   const [rows, setRows] = useState<Holiday[]>([]);
@@ -65,7 +65,7 @@ export default function AdminHolidayManager() {
       </div>
       {notice && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
       {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {checks.length > 0 && <div className="mt-4 grid gap-2 sm:grid-cols-2">{checks.map(source => <div key={source.url} className="flex items-center justify-between gap-3 rounded-xl bg-[#faf7fc] p-3 text-xs"><a className="font-semibold text-[#211C8A] underline" href={source.url} target="_blank" rel="noreferrer">{source.name}</a><span className={source.reachable ? "text-emerald-700" : "text-amber-700"}>{source.reachable ? "เข้าถึงได้" : "ตรวจไม่สำเร็จ"}</span></div>)}</div>}
+      {checks.length > 0 && <div className="mt-4 grid gap-2 sm:grid-cols-2">{checks.map(source => <div key={source.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#faf7fc] p-3 text-xs"><span className="font-semibold text-[#211C8A]">{source.name}</span><span className={source.reachable ? "text-emerald-700" : "text-amber-700"}>{source.reachable ? "เข้าถึงได้" : "ตรวจไม่สำเร็จ"}</span></div>)}</div>}
       <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">ข้อจำกัดการตรวจอัตโนมัติ: การเข้าถึงเว็บไซต์ได้ไม่ได้แปลว่าได้ยืนยันเนื้อหาประกาศแล้ว วันหยุดราชการต้องอ้างประกาศคณะรัฐมนตรีหรือราชกิจจานุเบกษา ส่วน ธปท. และ SET เป็นข้อมูลวันหยุดสถาบันการเงิน/ตลาดหลักทรัพย์ ไม่ใช่วันหยุดราชการทั้งหมด</p>
     </section>
 
@@ -83,7 +83,7 @@ export default function AdminHolidayManager() {
 
     <section className="rounded-2xl border border-[#eee6ef] bg-white p-5">
       <div className="mb-4 flex items-center justify-between"><div><h3 className="font-bold text-[#211C8A]">รายการรอตรวจทาน</h3><p className="mt-1 text-xs text-[#817584]">{pending.length} รายการ</p></div></div>
-      {loading ? <p className="text-sm text-[#817584]">กำลังโหลด...</p> : pending.length === 0 ? <p className="rounded-xl bg-[#faf7fc] p-5 text-center text-sm text-[#817584]">ไม่มีรายการรอตรวจทาน</p> : <div className="grid gap-3">{pending.map(item => <article key={item.id} className="rounded-xl border border-[#eee6ef] p-4"><div className="text-xs text-[#817584]">{item.date}</div><h4 className="mt-1 font-semibold text-[#211C8A]">{item.title}</h4><p className="mt-1 text-xs text-[#756879]">{item.verificationNote}</p><a href={item.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-[#94007D] underline">{item.sourceName}</a><div className="mt-3 flex gap-2"><button disabled={!!saving} onClick={() => changeStatus(item,"approved")} className="rounded-lg bg-[#94007D] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">อนุมัติและเผยแพร่</button><button disabled={!!saving} onClick={() => changeStatus(item,"rejected")} className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-50">ไม่ใช้รายการนี้</button></div></article>)}</div>}
+      {loading ? <p className="text-sm text-[#817584]">กำลังโหลด...</p> : pending.length === 0 ? <p className="rounded-xl bg-[#faf7fc] p-5 text-center text-sm text-[#817584]">ไม่มีรายการรอตรวจทาน</p> : <div className="grid gap-3">{pending.map(item => <article key={item.id} className="rounded-xl border border-[#eee6ef] p-4"><div className="text-xs text-[#817584]">{item.date}</div><h4 className="mt-1 font-semibold text-[#211C8A]">{item.title}</h4><p className="mt-1 text-xs text-[#756879]">{item.verificationNote}</p><span className="mt-2 inline-block text-xs text-[#756879]">{item.sourceName}</span><div className="mt-3 flex gap-2"><button disabled={!!saving} onClick={() => changeStatus(item,"approved")} className="rounded-lg bg-[#94007D] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">อนุมัติและเผยแพร่</button><button disabled={!!saving} onClick={() => changeStatus(item,"rejected")} className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-50">ไม่ใช้รายการนี้</button></div></article>)}</div>}
     </section>
 
     <section className="rounded-2xl border border-[#eee6ef] bg-white p-5">

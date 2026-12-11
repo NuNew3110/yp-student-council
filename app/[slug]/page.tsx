@@ -8,7 +8,7 @@ import PublicNewsList from "@/components/PublicNewsList";
 const stitchPages: Record<string, { title: string; folder: string }> = {
   "online-voting": { title: "ระบบโหวตออนไลน์", folder: "online-voting" },
   voting: { title: "ระบบโหวตออนไลน์", folder: "online-voting" },
-  "project-tracking": { title: "ติดตามโครงการ", folder: "project-tracking" },
+  "project-tracking": { title: "นโยบายและแผนงาน", folder: "policies" },
   projects: { title: "ติดตามโครงการ", folder: "project-tracking" },
   organization: { title: "โครงสร้างสภานักเรียน", folder: "organization" },
   contact: { title: "ติดต่อเรา", folder: "contact" },

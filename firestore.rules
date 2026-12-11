@@ -123,7 +123,7 @@ service cloud.firestore {
 
     // Vote creation must be implemented through a trusted server transaction.
     // Clients cannot write votes or alter aggregate results directly.
-    match /votes/{voteId} {
+    match /polls/{pollId}/voters/{uid} {\n      // Individual vote records are private to the trusted Cloud Function.\n      allow read, write: if false;\n    }\n\n    match /votes/{voteId} {
       allow read, write: if false;
     }
 

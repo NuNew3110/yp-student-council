@@ -50,6 +50,11 @@ function textFromHtml(value: string): string {
   ).replace(/\s+/g, " ").trim();
 }
 
+function isAllowedCalendarLabel(value: string): boolean {
+  // Keep calendar entries as neutral observances; omit labels that point directly to restricted intoxicants or drugs.
+  return !/(กัญชา|กัญชง|ไวน์|เบียร์|สุรา|แอลกอฮอล์|เครื่องดื่มมึนเมา)/i.test(value);
+}
+
 function normalizeTitle(value: string): string {
   return value.normalize("NFKC").toLocaleLowerCase("th-TH").replace(/[^ก-๙a-z0-9]/gi, "");
 }
@@ -78,14 +83,14 @@ function parseKapookItem(block: string): CalendarHoliday[] {
 
   const anchors = Array.from(block.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi))
     .map((match) => textFromHtml(match[1]))
-    .filter((title) => title && !dateFromText(title));
+    .filter((title) => title && !dateFromText(title) && isAllowedCalendarLabel(title));
 
   const titles = anchors.length
     ? anchors
     : [plain.replace(parsedDate.matched, " ").replace(/[|/·•]/g, " ").replace(/\s+/g, " ").trim()];
 
   return titles
-    .filter(Boolean)
+    .filter((title) => Boolean(title) && isAllowedCalendarLabel(title))
     .map((title) => ({ date: parsedDate.date, title, sources: ["kapook"] as CalendarSource[] }));
 }
 
@@ -120,7 +125,7 @@ function parseGoogleIcs(raw: string): CalendarHoliday[] {
     const titleValue = event.match(/^SUMMARY(?:;[^:]*)?:(.*)$/im)?.[1];
     const dateMatch = dateValue?.match(/^(\d{4})(\d{2})(\d{2})/);
     const title = titleValue ? unescapeIcs(titleValue) : "";
-    if (!dateMatch || !title) continue;
+    if (!dateMatch || !title || !isAllowedCalendarLabel(title)) continue;
 
     rows.push({
       date: dateMatch[1] + "-" + dateMatch[2] + "-" + dateMatch[3],

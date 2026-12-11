@@ -140,7 +140,7 @@ export default function AdminNewsManager() {
       content: item.content || "",
       coverImage: item.coverImage || "",
       link: item.link || "",
-      academicYear: item.academicYear || activeAcademicYear,
+      academicYear: String(item.academicYear ?? item.academic_year ?? item.year ?? activeAcademicYear ?? ""),
       eventDate: item.eventDate || "",
       eventEndDate: item.eventEndDate || "",
       startTime: item.startTime || "",

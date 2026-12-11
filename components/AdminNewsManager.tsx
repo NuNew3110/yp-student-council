@@ -12,6 +12,7 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import ImageUploadField from "@/components/ImageUploadField";
+import AdminLivePreview from "@/components/AdminLivePreview";
 import { useAcademicYears } from "@/lib/useAcademicYears";
 
 type NewsItem = {
@@ -30,6 +31,7 @@ type NewsItem = {
   endTime?: string;
   status?: "draft" | "published" | "scheduled";
   updatedAt?: { toDate?: () => Date } | string;
+  visible?: boolean;
 };
 
 const emptyForm = {
@@ -241,7 +243,12 @@ export default function AdminNewsManager() {
         </div>
         <div className="grid gap-3 md:grid-cols-[1fr_160px_180px_180px]">
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหาชื่อประกาศหรือกิจกรรม..." className={inputClass} />
-          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className={inputClass}><option>ทั้งหมด</option><option>ประกาศ</option><option>กิจกรรม</option></select>
+          <div role="tablist" aria-label="ประเภทเนื้อหา" className="flex rounded-xl border border-[#e7dce8] bg-[#faf7fb] p-1">
+            {["ทั้งหมด", "ประกาศ", "กิจกรรม"].map((type) => {
+              const count = items.filter((item) => type === "ทั้งหมด" || (type === "กิจกรรม" ? item.type === "กิจกรรม" : item.type !== "กิจกรรม")).length;
+              return <button key={type} type="button" role="tab" aria-selected={typeFilter === type} onClick={() => setTypeFilter(type)} className={`min-h-10 flex-1 rounded-lg px-3 text-sm font-semibold transition ${typeFilter === type ? "bg-white text-[#94007D] shadow-sm" : "text-[#817584] hover:text-[#211C8A]"}`}>{type}<span className="ml-1.5 text-xs opacity-70">{count}</span></button>;
+            })}
+          </div>
           <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)} className={inputClass}>
             {academicYears.map((year) => <option key={year} value={year}>ปีการศึกษา {year}</option>)}
           </select>
@@ -270,7 +277,9 @@ export default function AdminNewsManager() {
           <div className="grid gap-3">
             {visibleItems.map((item) => (
               <article key={item.id} className="flex flex-col justify-between gap-3 rounded-xl border border-[#f0eaf2] p-4 sm:flex-row sm:items-center">
-                <div className="min-w-0">
+                <div className="flex min-w-0 items-start gap-3">
+                  {item.coverImage && /^https?:\/\//i.test(item.coverImage) && <img src={item.coverImage} alt={item.title || "ภาพประกอบ"} className="h-20 w-28 shrink-0 rounded-lg border border-[#eee6ef] bg-[#faf7fb] object-cover sm:h-24 sm:w-36" />}
+                  <div className="min-w-0 flex-1">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${item.status === "published" ? "bg-emerald-50 text-emerald-700" : item.status === "scheduled" ? "bg-blue-50 text-blue-700" : "bg-amber-50 text-amber-700"}`}>{statusLabels[item.status || "draft"]}</span>
                     <span className="text-xs text-[#817584]">{item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ"} · ปีการศึกษา {item.academicYear || "2569"}</span>
@@ -283,6 +292,7 @@ export default function AdminNewsManager() {
                     </p>
                   )}
                   {item.status === "scheduled" && item.publishAt && <p className="mt-1 text-xs font-medium text-blue-700">กำหนดเผยแพร่: {item.publishAt.replace("T", " ") } (เวลาไทย)</p>}
+                  </div>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
                   <button onClick={() => openEdit(item)} className="min-h-9 rounded-lg border border-[#e7dce8] px-3 text-sm font-semibold text-[#211C8A] hover:bg-[#FFECF5]">แก้ไข</button>
@@ -356,6 +366,7 @@ export default function AdminNewsManager() {
                 </select>
               </label>
             </div>
+            <div className="mt-5"><AdminLivePreview title={form.title} subtitle={form.type + " · สภานักเรียน"} description={form.content} imageUrl={form.coverImage} metadata={form.academicYear ? "ปีการศึกษา " + form.academicYear + (form.eventDate ? " · " + form.eventDate : "") : ""} eyebrow="ตัวอย่างการแสดงผลประกาศและกิจกรรม" /></div>
             <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-[#eee6ef] pt-4">
               <button type="button" onClick={() => setEditorOpen(false)} className="min-h-10 rounded-xl border border-[#e7dce8] px-4 text-sm font-semibold text-[#211C8A]">ยกเลิก</button>
               <button disabled={saving} type="submit" className="min-h-10 rounded-xl bg-[#94007D] px-5 text-sm font-semibold text-white disabled:opacity-60">{saving ? "กำลังบันทึก..." : "บันทึกลงฐานข้อมูล"}</button>

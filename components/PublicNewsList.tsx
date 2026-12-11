@@ -16,19 +16,23 @@ type News = {
   eventEndDate?: string;
   startTime?: string;
   endTime?: string;
+  visible?: boolean;
+  status?: string;
 };
 
 function activityEnd(item: News) {
   if (!item.eventDate) return Number.POSITIVE_INFINITY;
   const date = item.eventEndDate || item.eventDate;
-  const [year, month, day] = date.split("-").map(Number);
+  const [storedYear, month, day] = date.split("-").map(Number);
+  const year = storedYear >= 2400 ? storedYear - 543 : storedYear;
   const [hour, minute] = (item.endTime || "23:59").split(":").map(Number);
   return new Date(year, month - 1, day, hour, minute, 59).getTime();
 }
 
 function activityStart(item: News) {
   if (!item.eventDate) return Number.MAX_SAFE_INTEGER;
-  const [year, month, day] = item.eventDate.split("-").map(Number);
+  const [storedYear, month, day] = item.eventDate.split("-").map(Number);
+  const year = storedYear >= 2400 ? storedYear - 543 : storedYear;
   const [hour, minute] = (item.startTime || "00:00").split(":").map(Number);
   return new Date(year, month - 1, day, hour, minute).getTime();
 }
@@ -118,10 +122,11 @@ export default function PublicNewsList({ type = "กิจกรรม" }: { typ
       return;
     }
     return onSnapshot(
-      query(collection(db, "news"), where("visible", "==", true)),
+      collection(db, "news"),
       (snap) => {
         const rows = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }) as News)
+          .filter((item) => item.visible !== false && item.status !== "draft")
           .filter((item) => (type === "กิจกรรม" ? item.type === "กิจกรรม" : item.type !== "กิจกรรม"));
         setItems(rows);
         setLoading(false);

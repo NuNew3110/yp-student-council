@@ -914,9 +914,21 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
       && (item.academicYear || "2569") === selectedYear
       && !!resolvePublicImageUrl(item.coverImage, doc))
     .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || ""));
-  if (announcements.length === 0) return;
-
   const desktopSlides = doc.querySelector<HTMLElement>("#hero-slides");
+  const mobileCard = doc.querySelector<HTMLElement>("main#top > section[aria-label='แบนเนอร์ประชาสัมพันธ์'] > div.rounded-xl");
+  if (announcements.length === 0) {
+    // Never leave the old static/demo banner visible when there is no published announcement.
+    if (desktopSlides) {
+      const previous = desktopSlides.querySelector<HTMLElement>("[data-yp-announcement-slider]") as (HTMLElement & { __ypTimer?: number }) | null;
+      if (previous?.__ypTimer && doc.defaultView) doc.defaultView.clearInterval(previous.__ypTimer);
+      desktopSlides.replaceChildren();
+      desktopSlides.style.display = "none";
+      desktopSlides.style.visibility = "hidden";
+    }
+    mobileCard?.querySelector("img")?.remove();
+    mobileCard?.querySelector("[data-yp-announcement-slider]")?.remove();
+    return;
+  }
   if (desktopSlides) {
     const previous = desktopSlides.querySelector<HTMLElement>("[data-yp-announcement-slider]") as (HTMLElement & { __ypTimer?: number }) | null;
     if (previous?.__ypTimer && doc.defaultView) doc.defaultView.clearInterval(previous.__ypTimer);
@@ -935,6 +947,7 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
     }
     desktopSlides.className = "relative w-full";
     desktopSlides.style.display = "block";
+    desktopSlides.style.visibility = "visible";
     desktopSlides.style.minHeight = "0";
     desktopSlides.style.height = "auto";
     desktopSlides.style.gridTemplateColumns = "none";
@@ -949,9 +962,8 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[]) {
     heroSection?.querySelectorAll<HTMLElement>(".slide-dot, button[onclick*='prevSlide'], button[onclick*='nextSlide'], button[onclick*='showSlide']").forEach((button) => button.remove());
   }
 
-  const mobileHero = doc.querySelector<HTMLElement>("main#top > section");
-  const mobileCard = mobileHero?.querySelector<HTMLElement>("div.rounded-xl");
   if (mobileCard) {
+    mobileCard.style.display = "block";
     const previous = mobileCard.querySelector<HTMLElement>("[data-yp-announcement-slider]") as (HTMLElement & { __ypTimer?: number }) | null;
     if (previous?.__ypTimer && doc.defaultView) doc.defaultView.clearInterval(previous.__ypTimer);
     mobileCard.replaceChildren(createAnnouncementSlider(doc, announcements, "aspect-[8/3]"));
@@ -1342,6 +1354,20 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
     const attach = (frame: HTMLIFrameElement) => {
       const frameDoc = frame.contentDocument;
       if (!frameDoc) return;
+      // Hide legacy/demo content immediately. It must not flash while Firestore is loading.
+      if (pageKey === "home") {
+        const legacyHero = frameDoc.querySelector<HTMLElement>("#hero-slides");
+        if (legacyHero) legacyHero.style.visibility = "hidden";
+        frameDoc.querySelectorAll<HTMLElement>("section#projects article").forEach((card) => { card.style.display = "none"; });
+        const mobileLegacyHeroImage = frameDoc.querySelector<HTMLElement>("main#top > section[aria-label='แบนเนอร์ประชาสัมพันธ์'] img");
+        if (mobileLegacyHeroImage) mobileLegacyHeroImage.style.visibility = "hidden";
+      }
+      if (pageKey === "project-tracking") {
+        frameDoc.querySelectorAll<HTMLElement>("article.project-card").forEach((card) => { card.style.display = "none"; });
+        frameDoc.querySelectorAll<HTMLElement>(".filter-tab").forEach((button) => {
+          button.textContent = (button.textContent || "").replace(/\\s*\\(\\d+\\)/, "");
+        });
+      }
       connectNavigation(frame, pageKey, frame === mobileRef.current);
       const firestore = db;
       if (!firestore) return;

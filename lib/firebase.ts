@@ -18,6 +18,7 @@ const app = isFirebaseConfigured
     : initializeApp(firebaseConfig)
   : null;
 
+export const firebaseApp = app;
 export const auth = app ? getAuth(app) : null;
 
 // Use long-polling in the browser to avoid realtime listener connections being

@@ -1173,7 +1173,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
 }
 function renderOrganization(doc:Document,rows:PublicRow[]){
  const selector=doc.querySelector<HTMLSelectElement>("#archive-year-select");
- const years=Array.from(new Set(rows.filter(x=>x.visible!==false).map(x=>String(x.academicYear||"2569")))).filter(y=>/^25\\d{2}$/.test(y)).sort((a,b)=>Number(b)-Number(a));
+ const years=Array.from(new Set(rows.filter(x=>x.visible!==false).map(x=>String(x.academicYear||"2569")))).filter(y=>/^25\d{2}$/.test(y)).sort((a,b)=>Number(b)-Number(a));
  if(selector){const previous=selector.value;selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));selector.value=years.includes(previous)?previous:(years[0]||"");selector.style.display="none";}
  const year=selector?.value||years[0]||"";
  const current=rows.filter(x=>(x.academicYear||"2569")===year&&x.visible!==false);

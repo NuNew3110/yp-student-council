@@ -25,11 +25,21 @@ export const auth = app ? getAuth(app) : null;
 // held up by restrictive proxies or network middleware. Keep the default
 // Firestore initialization on the server, where browser transport settings
 // are not applicable.
-export const db = app
-  ? typeof window !== "undefined"
-    ? initializeFirestore(app, { experimentalForceLongPolling: true })
-    : getFirestore(app)
-  : null;
+function createFirestoreInstance() {
+  if (!app) return null;
+  if (typeof window === "undefined") return getFirestore(app);
+
+  try {
+    return initializeFirestore(app, { experimentalForceLongPolling: true });
+  } catch {
+    // Next.js development refreshes can re-evaluate this module while the
+    // Firebase app and its Firestore instance remain alive. Reuse that
+    // existing instance instead of crashing every page that imports Firebase.
+    return getFirestore(app);
+  }
+}
+
+export const db = createFirestoreInstance();
 
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });

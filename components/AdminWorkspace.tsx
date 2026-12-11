@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Archive, Contact, FolderKanban, LayoutDashboard, MessageSquare, Newspaper, PanelsTopLeft, Palette, Type, Users, Vote, type LucideIcon } from "lucide-react";
+import { Archive, Contact, LayoutDashboard, MessageSquare, Newspaper, PanelsTopLeft, Palette, Type, Users, Vote, type LucideIcon } from "lucide-react";
 import { doc, onSnapshot } from "firebase/firestore";
 import Link from "next/link";
 import { db } from "@/lib/firebase";
 import AdminDashboardManager from "@/components/AdminDashboardManager";
 import AdminNewsManager from "@/components/AdminNewsManager";
-import AdminProjectsManager from "@/components/AdminProjectsManager";
 import AdminVotingManager from "@/components/AdminVotingManager";
 import AdminOrganizationManager from "@/components/AdminOrganizationManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
@@ -17,15 +16,14 @@ import AdminContactManager from "@/components/AdminContactManager";
 import AdminFeedbackManager from "@/components/AdminFeedbackManager";
 import AdminArchiveManager from "@/components/AdminArchiveManager";
 
-type Section = "dashboard" | "news" | "projects" | "voting" | "organization" | "pages" | "text-editor" | "branding" | "contact" | "feedback" | "archive";
+type Section = "dashboard" | "news" | "voting" | "organization" | "pages" | "text-editor" | "branding" | "contact" | "feedback" | "archive";
 
 const sections: { id: Section; label: string; short: string; description: string; icon: LucideIcon }[] = [
   { id: "dashboard", icon: LayoutDashboard, label: "ภาพรวมระบบ", short: "ภาพรวม", description: "ติดตามสถานะข้อมูลและงานที่ต้องดำเนินการจากฐานข้อมูลจริง" },
   { id: "news", icon: Newspaper, label: "ประกาศและกิจกรรม", short: "ประกาศ/กิจกรรม", description: "สร้าง แก้ไข และกำหนดเวลาเผยแพร่ประกาศและกิจกรรม" },
-  { id: "projects", icon: FolderKanban, label: "โครงการและความคืบหน้า", short: "โครงการ", description: "จัดการโครงการ ผู้รับผิดชอบ งบประมาณ และความคืบหน้า" },
   { id: "voting", icon: Vote, label: "จัดการระบบโหวต", short: "โหวต", description: "สร้างหัวข้อ กำหนดตัวเลือก และควบคุมช่วงเวลาโหวต" },
   { id: "organization", icon: Users, label: "โครงสร้างและสมาชิก", short: "สมาชิก", description: "จัดการทำเนียบกรรมการแยกตามตำแหน่ง ฝ่าย และปีการศึกษา" },
-  { id: "pages", icon: PanelsTopLeft, label: "นโยบาย คลังภาพ ปฏิทิน FAQ", short: "เนื้อหา", description: "จัดการอัลบั้ม ปฏิทิน นโยบาย ผลงาน และคำถามที่พบบ่อย" },
+  { id: "pages", icon: PanelsTopLeft, label: "นโยบายและแผนงาน / เนื้อหาเว็บไซต์", short: "นโยบาย/เนื้อหา", description: "จัดการนโยบายและความคืบหน้าการดำเนินงาน รวมถึงอัลบั้ม ปฏิทิน ผลงาน และคำถามที่พบบ่อย" },
   { id: "text-editor", icon: Type, label: "แก้ไขข้อความหน้าเว็บไซต์", short: "ข้อความ", description: "แก้ไขข้อความที่แสดงบนหน้าเว็บไซต์ โดยไม่ต้องแก้ไขโค้ดหรือเปลี่ยนรูปแบบหน้าเว็บ" },
   { id: "branding", icon: Palette, label: "ตราและโทนสีเว็บไซต์", short: "ธีมเว็บ", description: "จัดการตราสัญลักษณ์และชุดสีประจำเว็บไซต์" },
   { id: "contact", icon: Contact, label: "ช่องทางติดต่อ", short: "ติดต่อ", description: "จัดการลิงก์โซเชียล อีเมล สถานที่ และเวลาทำการ" },
@@ -97,7 +95,6 @@ export default function AdminWorkspace({ section }: { section: Section }) {
 
           {active === "dashboard" && <AdminDashboardManager />}
           {active === "news" && <AdminNewsManager />}
-          {active === "projects" && <AdminProjectsManager />}
           {active === "voting" && <AdminVotingManager />}
           {active === "organization" && <AdminOrganizationManager />}
           {active === "pages" && <AdminPagesManager />}

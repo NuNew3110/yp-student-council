@@ -1171,28 +1171,31 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   parent.appendChild(card);
  });
 }
-function renderOrganization(doc:Document,rows:PublicRow[]){
- let selector=doc.querySelector<HTMLSelectElement>("#archive-year-select");
- if(!selector){selector=doc.createElement("select");selector.id="archive-year-select";selector.hidden=true;doc.body.appendChild(selector);}
- const years=Array.from(new Set(rows.filter(x=>x.visible!==false).map(x=>String(x.academicYear||"2569")))).filter(y=>/^25\d{2}$/.test(y)).sort((a,b)=>Number(b)-Number(a));
- if(selector){const previous=selector.value;selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));selector.value=years.includes(previous)?previous:(years[0]||"");selector.style.display="none";if(selector.parentElement&&selector.parentElement.children.length===1)selector.parentElement.style.display="none";}
- const year=selector?.value||years[0]||"";
- const current=rows.filter(x=>(x.academicYear||"2569")===year&&x.visible!==false);
- const find=(position:string)=>current.find(x=>x.position===position);
- const president=find("ประธานสภานักเรียน");
- const name=doc.getElementById("pres-name"),cls=doc.getElementById("pres-class"),img=doc.getElementById("pres-img");
- if(name)name.textContent=president?.fullName||"ยังไม่ระบุผู้ดำรงตำแหน่ง";
- if(cls)cls.textContent=president?.className||"";
- if(img&&president?.imageUrl&&/^https:\/\//i.test(president.imageUrl))(img as HTMLImageElement).src=president.imageUrl;
- const ids:Record<string,string>={"รองประธานสภานักเรียน ฝ่ายบริหารวิชาการ":"vp1-name","รองประธานสภานักเรียน ฝ่ายบริหารกิจการนักเรียน":"vp2-name","รองประธานสภานักเรียน ฝ่ายบริหารงบประมาณ":"vp3-name","รองประธานสภานักเรียน ฝ่ายบริหารทั่วไป":"vp4-name"};
- Object.entries(ids).forEach(([position,id])=>{const node=doc.getElementById(id);if(node)node.textContent=find(position)?.fullName||"ยังไม่ระบุ";});
-
- let archive=doc.querySelector<HTMLElement>("[data-yp-org-archive]");if(!archive){archive=doc.createElement("div");archive.dataset.ypOrgArchive="true";archive.className="mx-auto mb-6 flex max-w-5xl flex-wrap justify-center gap-3";const main=doc.querySelector("main");const heading=main?.querySelector("h1");const headingWrap=heading?.parentElement;if(headingWrap){const label=doc.createElement("h2");label.className="mb-3 w-full text-center text-lg font-bold text-[#211C8A]";label.textContent="ทำเนียบทุกรุ่นสภานักเรียน";archive.append(label);headingWrap.insertAdjacentElement("afterend",archive);}}
- if(archive){archive.replaceChildren();const archiveTitle=doc.createElement("h2");archiveTitle.className="mb-3 w-full text-center text-lg font-bold text-[#211C8A]";archiveTitle.textContent="ทำเนียบทุกรุ่นสภานักเรียน";archive.appendChild(archiveTitle);years.forEach(y=>{const button=doc.createElement("button");button.type="button";button.textContent="ปีการศึกษา "+y;button.className="rounded-xl border px-4 py-3 text-sm font-semibold";button.style.borderColor=y===year?"#94007D":"#eaddea";button.style.background=y===year?"#FFECF5":"#FFFFFF";button.style.color=y===year?"#94007D":"#55465b";button.addEventListener("click",()=>{if(selector)selector.value=y;renderOrganization(doc,rows);});archive!.appendChild(button);});}
- if(selector&&!selector.dataset.ypOrgBound){selector.dataset.ypOrgBound="true";selector.addEventListener("change",()=>renderOrganization(doc,rows));}
- let directory=doc.querySelector<HTMLElement>("[data-yp-org-members]");if(!directory){directory=doc.createElement("section");directory.dataset.ypOrgMembers="true";directory.className="mx-auto mt-10 grid w-full max-w-6xl gap-4";const title=doc.createElement("h2");title.className="text-xl font-bold text-[#211C8A]";title.textContent="สมาชิกสภานักเรียน";const grid=doc.createElement("div");grid.dataset.ypOrgMemberGrid="true";grid.className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3";directory.append(title,grid);const main=doc.querySelector("main");main?.appendChild(directory);}
- const memberGrid=directory?.querySelector<HTMLElement>("[data-yp-org-member-grid]");if(memberGrid){memberGrid.replaceChildren();current.forEach(member=>{const card=doc.createElement("article");card.className="flex items-center gap-3 rounded-2xl border border-[#eaddea] bg-white p-4";const photo=doc.createElement("img");const photoUrl=resolvePublicImageUrl(member.imageUrl||"",doc);if(photoUrl){photo.src=photoUrl;photo.alt=member.fullName||member.position||"สมาชิกสภานักเรียน";photo.className="size-16 shrink-0 rounded-xl object-cover";photo.loading="lazy";}else{const fallback=doc.createElement("div");fallback.className="grid size-16 shrink-0 place-items-center rounded-xl bg-[#FFECF5] text-xl font-bold text-[#94007D]";fallback.textContent=(member.fullName||member.position||"ส").slice(0,1);card.appendChild(fallback);}const info=doc.createElement("div");info.className="min-w-0";const position=doc.createElement("p");position.className="text-xs font-semibold text-[#94007D]";position.textContent=member.position||"สมาชิกสภานักเรียน";const fullName=doc.createElement("h3");fullName.className="mt-1 font-semibold text-[#211C8A]";fullName.textContent=member.fullName||"ยังไม่ระบุชื่อ";const className=doc.createElement("p");className.className="mt-1 text-xs text-[#817584]";className.textContent=member.className||"";info.append(position,fullName,className);if(photoUrl)card.append(photo);card.append(info);memberGrid!.append(card);});if(!current.length){const empty=doc.createElement("p");empty.className="rounded-xl border border-dashed p-6 text-center text-sm text-[#817584]";empty.textContent="ยังไม่มีรายชื่อสมาชิกในปีการศึกษานี้";memberGrid.append(empty);}}
- if(img){if(president?.imageUrl){const url=resolvePublicImageUrl(president.imageUrl,doc);if(url){(img as HTMLImageElement).src=url;(img as HTMLImageElement).style.display="";}else{(img as HTMLImageElement).removeAttribute("src");(img as HTMLImageElement).style.display="none";}}else{(img as HTMLImageElement).removeAttribute("src");(img as HTMLImageElement).style.display="none";}}
+function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=[]){
+ const state=doc as Document & {__ypOrgSelectedYear?:string};
+ const available=Array.from(new Set(centralYears.map(String))).filter(y=>/^25\d{2}$/.test(y)&&rows.some(x=>String(x.academicYear||"")===y)).sort((a,b)=>Number(b)-Number(a));
+ if(!available.includes(state.__ypOrgSelectedYear||""))state.__ypOrgSelectedYear=available[0]||"";
+ const year=state.__ypOrgSelectedYear||"";
+ const current=rows.filter(x=>String(x.academicYear||"")===year&&x.visible!==false).sort((a,b)=>(Number(a.sortOrder)||999)-(Number(b.sortOrder)||999));
+ const main=doc.querySelector("main");if(!main)return;
+ const title=doc.getElementById("org-title");if(title)title.textContent="โครงสร้างสภานักเรียน";
+ doc.getElementById("org-subtitle")?.remove();
+ doc.querySelector("#header-year-select")?.closest("div")?.remove();
+ doc.querySelector("#archive-year-select")?.closest("div")?.remove();
+ doc.querySelector("#archive-drawer")?.remove();
+ const legacyHeading=Array.from(main.querySelectorAll("h2")).find(x=>x.textContent?.includes("ผังโครงสร้างการบริหารงานคณะกรรมการสภานักเรียน"));
+ const legacySection=legacyHeading?.closest("section");if(legacySection)(legacySection as HTMLElement).style.display="none";
+ let archive=doc.querySelector<HTMLElement>("[data-yp-org-archive]");
+ if(!archive){archive=doc.createElement("section");archive.dataset.ypOrgArchive="true";archive.className="grid gap-4";const heading=doc.createElement("h2");heading.className="text-lg font-bold text-[#211C8A]";heading.textContent="ทำเนียบสภานักเรียนทุกรุ่น";const yearsWrap=doc.createElement("div");yearsWrap.dataset.ypOrgYears="true";yearsWrap.className="flex flex-wrap gap-3";const content=doc.createElement("div");content.dataset.ypOrgYearContent="true";content.className="mt-2 grid gap-5";archive.append(heading,yearsWrap,content);const header=title?.closest("section");if(header)header.insertAdjacentElement("afterend",archive);else main.insertBefore(archive,main.firstChild);}
+ const yearButtons=archive.querySelector<HTMLElement>("[data-yp-org-years]")!;
+ yearButtons.replaceChildren();
+ available.forEach(y=>{const button=doc.createElement("button");button.type="button";button.textContent=y;button.setAttribute("aria-pressed",String(y===year));button.className="rounded-xl border px-5 py-3 text-sm font-semibold";button.style.borderColor=y===year?"#94007D":"#eaddea";button.style.background=y===year?"#FFECF5":"#FFFFFF";button.style.color=y===year?"#94007D":"#55465b";button.addEventListener("click",()=>{state.__ypOrgSelectedYear=y;renderOrganization(doc,rows,centralYears);});yearButtons.appendChild(button);});
+ const content=archive.querySelector<HTMLElement>("[data-yp-org-year-content]")!;content.replaceChildren();
+ if(!available.length){const empty=doc.createElement("p");empty.className="rounded-2xl border border-dashed border-[#eaddea] p-8 text-center text-sm text-[#817584]";empty.textContent="ยังไม่มีทำเนียบสภานักเรียนที่เผยแพร่";content.appendChild(empty);return;}
+ const yearTitle=doc.createElement("h3");yearTitle.className="text-base font-bold text-[#211C8A]";yearTitle.textContent="ปีการศึกษา "+year;content.appendChild(yearTitle);
+ if(!current.length){const empty=doc.createElement("p");empty.className="rounded-2xl border border-dashed border-[#eaddea] p-8 text-center text-sm text-[#817584]";empty.textContent="ยังไม่มีข้อมูลสมาชิกในปีการศึกษานี้";content.appendChild(empty);return;}
+ const groups=new Map<string,PublicRow[]>();current.forEach(member=>{const group=String(member.department||"คณะกรรมการสภานักเรียน");if(!groups.has(group))groups.set(group,[]);groups.get(group)!.push(member);});
+ groups.forEach((members,department)=>{const section=doc.createElement("section");section.className="grid gap-3";const heading=doc.createElement("h4");heading.className="text-sm font-bold text-[#94007D]";heading.textContent=department;const grid=doc.createElement("div");grid.className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3";members.forEach(member=>{const card=doc.createElement("article");card.className="flex items-center gap-3 rounded-2xl border border-[#eaddea] bg-white p-4";const url=resolvePublicImageUrl(String(member.imageUrl||""),doc);if(url){const photo=doc.createElement("img");photo.src=url;photo.alt=String(member.fullName||member.position||"สมาชิกสภานักเรียน");photo.loading="lazy";photo.className="size-16 shrink-0 rounded-xl object-cover";card.appendChild(photo);}else{const fallback=doc.createElement("div");fallback.className="grid size-16 shrink-0 place-items-center rounded-xl bg-[#FFECF5] text-xl font-bold text-[#94007D]";fallback.textContent=String(member.fullName||member.position||"ส").slice(0,1);card.appendChild(fallback);}const info=doc.createElement("div");info.className="min-w-0";const position=doc.createElement("p");position.className="text-xs font-semibold text-[#94007D]";position.textContent=String(member.position||"สมาชิกสภานักเรียน");const name=doc.createElement("h5");name.className="mt-1 font-semibold text-[#211C8A]";name.textContent=String(member.fullName||"ยังไม่ระบุชื่อ");const classroom=doc.createElement("p");classroom.className="mt-1 text-xs text-[#817584]";classroom.textContent=String(member.className||"");info.append(position,name,classroom);card.appendChild(info);grid.appendChild(card);});section.append(heading,grid);content.appendChild(section);});
 }
 
 type CalendarHoliday = { date: string; title: string };
@@ -1512,7 +1515,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       }
       const stopOrganization = pageKey==="organization" ? onSnapshot(query(collection(firestore,"organizationMembers"),where("visible","==",true)),snapshot=>{
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
-        renderOrganization(frameDoc,rows);
+        renderOrganization(frameDoc,rows,publicYears);
       }) : () => {};
       const stopPoll = pageKey==="online-voting" ? onSnapshot(query(collection(firestore,"polls"),where("status","==","open")),snapshot=>{
         const polls=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow)).filter(p=>p.visible!==false);

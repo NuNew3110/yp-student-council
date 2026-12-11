@@ -51,7 +51,7 @@ function textFromHtml(value: string): string {
 }
 
 function normalizeTitle(value: string): string {
-  return value.normalize("NFKC").toLocaleLowerCase("th-TH").replace(/[\s\p{P}\p{S}]/gu, "");
+  return value.normalize("NFKC").toLocaleLowerCase("th-TH").replace(/[^ก-๙a-z0-9]/gi, "");
 }
 
 function dateFromText(value: string): { date: string; matched: string } | null {
@@ -71,7 +71,7 @@ function dateFromText(value: string): { date: string; matched: string } | null {
   };
 }
 
-function parseKapookItem(block: string, sourceUrl: string): CalendarHoliday[] {
+function parseKapookItem(block: string): CalendarHoliday[] {
   const plain = textFromHtml(block);
   const parsedDate = dateFromText(plain);
   if (!parsedDate) return [];
@@ -89,14 +89,14 @@ function parseKapookItem(block: string, sourceUrl: string): CalendarHoliday[] {
     .map((title) => ({ date: parsedDate.date, title, sources: ["kapook"] as CalendarSource[] }));
 }
 
-export function parseKapookCalendar(html: string, sourceUrl: string): CalendarHoliday[] {
+export function parseKapookCalendar(html: string): CalendarHoliday[] {
   const cleaned = html.replace(/<!--[\s\S]*?-->/g, " ");
   const listItems = Array.from(cleaned.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)).map((match) => match[1]);
   const blocks = listItems.length ? listItems : [cleaned];
   const unique = new Map<string, CalendarHoliday>();
 
   for (const block of blocks) {
-    for (const item of parseKapookItem(block, sourceUrl)) {
+    for (const item of parseKapookItem(block)) {
       const key = item.date + "|" + normalizeTitle(item.title);
       if (!normalizeTitle(item.title)) continue;
       if (!unique.has(key)) unique.set(key, item);
@@ -156,7 +156,7 @@ async function fetchKapookYear(year: number): Promise<SourceResult> {
     });
     if (!response.ok) return { items: [], available: false, status: response.status };
     const html = await response.text();
-    const items = parseKapookCalendar(html, url);
+    const items = parseKapookCalendar(html);
     return { items, available: items.length > 0, status: response.status };
   } catch {
     return { items: [], available: false, status: null };

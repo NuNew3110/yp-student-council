@@ -33,7 +33,7 @@ export default async function AdminSectionPage({
 
   return (
     <AdminGate>
-      <AdminWorkspace section={section as AdminSection} />
+      <AdminWorkspace section={section as Exclude<AdminSection, "projects">} />
     </AdminGate>
   );
 }

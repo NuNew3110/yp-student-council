@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Archive, CalendarDays, Contact, FolderKanban, LayoutDashboard, MessageSquare, Newspaper, PanelsTopLeft, Palette, Type, Users, Vote } from "lucide-react";
+import { Archive, CalendarDays, Contact, FolderKanban, LayoutDashboard, MessageSquare, Newspaper, PanelsTopLeft, Palette, Type, Users, Vote, type LucideIcon } from "lucide-react";
 import { doc, onSnapshot } from "firebase/firestore";
 import Link from "next/link";
 import { db } from "@/lib/firebase";
@@ -20,7 +20,7 @@ import AdminHolidayManager from "@/components/AdminHolidayManager";
 
 type Section = "dashboard" | "news" | "projects" | "voting" | "organization" | "pages" | "text-editor" | "branding" | "contact" | "feedback" | "archive" | "holidays";
 
-const sections = [
+const sections: { id: Section; label: string; short: string; description: string; icon: LucideIcon }[] = [
   { id: "dashboard", icon: LayoutDashboard, label: "ภาพรวมระบบ", short: "ภาพรวม", description: "ติดตามสถานะข้อมูลและงานที่ต้องดำเนินการจากฐานข้อมูลจริง" },
   { id: "news", icon: Newspaper, label: "ประกาศและกิจกรรม", short: "ประกาศ/กิจกรรม", description: "สร้าง แก้ไข และกำหนดเวลาเผยแพร่ประกาศและกิจกรรม" },
   { id: "projects", icon: FolderKanban, label: "โครงการและความคืบหน้า", short: "โครงการ", description: "จัดการโครงการ ผู้รับผิดชอบ งบประมาณ และความคืบหน้า" },

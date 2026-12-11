@@ -8,6 +8,7 @@ const blank={title:"",description:"",options:["",""],startAt:"",endAt:"",academi
 const input="min-h-11 w-full rounded-xl border border-[#e7dce8] bg-white px-3.5 text-sm outline-none focus:border-[#94007D]";
 const label="grid gap-1.5 text-sm font-medium text-[#34283a]";
 export default function AdminVotingManager(){
+ const academicYears=useAcademicYears();
  const [items,setItems]=useState<Poll[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [query,setQuery]=useState(""),[year,setYear]=useState("2569"),[open,setOpen]=useState(false),[editing,setEditing]=useState<string|null>(null),[saving,setSaving]=useState(false),[form,setForm]=useState(blank);
  useEffect(()=>{if(academicYears.length&&!academicYears.includes(year))setYear(academicYears[0]);},[academicYears,year]);

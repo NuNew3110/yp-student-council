@@ -204,22 +204,20 @@ async function fetchGoogleCalendar(): Promise<SourceResult> {
 }
 
 export async function loadCalendarSources(years: number[]) {
-  const [kapookResults, googleResult] = await Promise.all([
-    Promise.all(years.map(fetchKapookYear)),
-    fetchGoogleCalendar(),
-  ]);
+  // Use one primary calendar source for observance dates. A second feed can
+  // publish the same observance on a conflicting date and create ambiguity.
+  const kapookResults = await Promise.all(years.map(fetchKapookYear));
   const kapookItems = kapookResults.flatMap((result) => result.items);
-  const googleItems = googleResult.items;
-  const holidays = mergeSources([kapookItems, googleItems]);
+  const holidays = mergeSources([kapookItems]);
 
   return {
     holidays,
     kapookCount: kapookItems.length,
-    googleCount: googleItems.length,
+    googleCount: 0,
     totalCount: holidays.length,
     kapookAvailable: kapookResults.some((result) => result.available),
-    googleAvailable: googleResult.available,
+    googleAvailable: false,
     kapookYearsAvailable: years.filter((_, index) => kapookResults[index]?.available),
-    googleStatus: googleResult.status,
+    googleStatus: null,
   };
 }

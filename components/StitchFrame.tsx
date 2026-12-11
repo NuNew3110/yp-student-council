@@ -1158,6 +1158,14 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
    if(policyImage){policyImage.src=resolvedImageUrl;policyImage.alt=title;policyImage.loading="lazy";policyImage.className="w-full max-h-[360px] rounded-xl object-cover";card.insertBefore(policyImage,top||card.firstChild);}
    const yearMeta=doc.createElement("span");yearMeta.className="text-xs text-[#8b7d90]";yearMeta.textContent=row.academicYear?"ปีการศึกษา "+row.academicYear:"";
    if(yearMeta.textContent)card.appendChild(yearMeta);
+   const progress=Math.max(0,Math.min(100,Number(row.progress)||0));
+   const progressWrap=doc.createElement("div");progressWrap.className="mt-2 grid gap-2";
+   const progressLabel=doc.createElement("div");progressLabel.className="flex items-center justify-between text-xs font-semibold text-[#6c6070]";
+   const progressTitle=doc.createElement("span");progressTitle.textContent="ความคืบหน้าการดำเนินงาน";
+   const progressValue=doc.createElement("span");progressValue.textContent=progress+"%";progressValue.style.color="#94007D";progressLabel.append(progressTitle,progressValue);
+   const progressTrack=doc.createElement("div");progressTrack.className="h-2.5 overflow-hidden rounded-full";progressTrack.style.backgroundColor="#f1eaf2";
+   const progressBar=doc.createElement("div");progressBar.className="h-full rounded-full";progressBar.style.width=progress+"%";progressBar.style.backgroundColor="#94007D";progressTrack.appendChild(progressBar);
+   progressWrap.append(progressLabel,progressTrack);card.appendChild(progressWrap);
   }
   if(pageKey==="project-tracking"){
    const progress=Math.max(0,Math.min(100,Number(row.progress)||0));
@@ -1397,6 +1405,12 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
     const attach = (frame: HTMLIFrameElement) => {
       const frameDoc = frame.contentDocument;
       if (!frameDoc) return;
+      if (pageKey === "policies") {
+        const heading = frameDoc.querySelector<HTMLElement>("main h1");
+        if (heading) heading.textContent = "นโยบายและแผนงาน ปีการศึกษา 2569 และความคืบหน้าการดำเนินงาน";
+        const progressHeading = frameDoc.getElementById("project-progress-heading");
+        progressHeading?.closest("section")?.remove();
+      }
       // Hide legacy/demo content immediately. It must not flash while Firestore is loading.
       if (pageKey === "home") {
         const legacyHero = frameDoc.querySelector<HTMLElement>("#hero-slides");
@@ -1439,9 +1453,13 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const pageConfig = publicPageConfig[pageKey];
       let publicRows:PublicRow[]=[];let projectRows:PublicRow[]=[];let publicYears:string[]=[];
       const renderPageRows=()=>{
+        if(pageKey==="policies"){
+          const combined=[...publicRows,...projectRows.map(row=>({...row,owner:String(row.department||row.owner||""),coverImage:String(row.evidenceUrl||row.coverImage||""),status:row.status==="completed"?"สำเร็จ":row.status==="in-progress"?"กำลังดำเนินการ":row.status==="upcoming"?"วางแผน":String(row.status||"วางแผน")}))];
+          renderPublicCards(frameDoc,"policies",combined,publicYears);
+          return;
+        }
         if(pageKey!=="calendar"&&pageConfig)renderPublicCards(frameDoc,pageKey,publicRows,publicYears);
         if(pageKey==="organization")renderOrganization(frameDoc,publicRows,publicYears);
-        if(pageKey==="policies")renderPublicCards(frameDoc,"project-tracking",projectRows,publicYears);
       };
       const stopAcademicYears=onSnapshot(collection(firestore,"academicYears"),snapshot=>{publicYears=snapshot.docs.map(item=>String(item.id||item.data().year||item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));renderPageRows();});
       const stopPublicCollection = pageConfig ? onSnapshot(query(collection(firestore, pageConfig.collection), where("visible", "==", true)), (snapshot) => {
@@ -1453,7 +1471,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           renderCalendar(frameDoc, rows, mergeCalendarHolidays(calendarDoc.__ypCalendarAutomaticHolidays || []));
 
         } else {
-          renderPublicCards(frameDoc,pageKey,rows,publicYears);
+          if(pageKey==="policies")renderPageRows();else renderPublicCards(frameDoc,pageKey,rows,publicYears);
         }
       }, (error) => {
         if (pageKey === "calendar") {
@@ -1467,7 +1485,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         query(collection(firestore, "projects"), where("visible", "==", true)),
         (snapshot) => {
           projectRows = snapshot.docs.map(item => ({ id: item.id, ...item.data() } as PublicRow));
-          renderPublicCards(frameDoc, "project-tracking", projectRows, publicYears);
+          renderPageRows();
         },
         (error) => console.error("Policy project progress subscription failed:", error),
       ) : () => {};

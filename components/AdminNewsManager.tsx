@@ -37,6 +37,16 @@ type NewsItem = {
   visible?: boolean;
 };
 
+function isActivityItem(item: NewsItem) {
+  const rawType = String(item.type ?? (item as NewsItem & { category?: string; contentType?: string }).category ??
+    (item as NewsItem & { contentType?: string }).contentType ?? "").trim().toLocaleLowerCase("th");
+
+  if (["กิจกรรม", "activity", "activities", "event", "events"].includes(rawType)) return true;
+  if (["ประกาศ", "announcement", "announcements", "news"].includes(rawType)) return false;
+
+  return Boolean(item.eventDate || item.eventEndDate || item.startTime || item.endTime);
+}
+
 const emptyForm = {
   title: "",
   type: "ประกาศ",
@@ -111,7 +121,7 @@ export default function AdminNewsManager() {
       items.filter((item) => {
         const itemYear = String(item.academicYear ?? item.academic_year ?? item.year ?? activeAcademicYear ?? "");
         const matchesYear = !yearFilter || itemYear === String(yearFilter);
-        const normalizedType = item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ";
+        const normalizedType = isActivityItem(item) ? "กิจกรรม" : "ประกาศ";
         const matchesType = typeFilter === "ทั้งหมด" || normalizedType === typeFilter;
         const matchesStatus =
           statusFilter === "ทั้งหมด" ||
@@ -136,7 +146,7 @@ export default function AdminNewsManager() {
     setEditingId(item.id);
     setForm({
       title: item.title || "",
-      type: item.type === "กิจกรรม" ? "กิจกรรม" : "ประกาศ",
+      type: isActivityItem(item) ? "กิจกรรม" : "ประกาศ",
       content: item.content || "",
       coverImage: item.coverImage || "",
       link: item.link || "",
@@ -253,7 +263,7 @@ export default function AdminNewsManager() {
               const count = items.filter((item) => {
                 const itemYear = String(item.academicYear ?? item.academic_year ?? item.year ?? activeAcademicYear ?? "");
                 return (!yearFilter || itemYear === String(yearFilter)) &&
-                  (type === "กิจกรรม" ? item.type === "กิจกรรม" : item.type !== "กิจกรรม");
+                  (type === "กิจกรรม" ? isActivityItem(item) : !isActivityItem(item));
               }).length;
               return <button key={type} type="button" role="tab" aria-selected={typeFilter === type} onClick={() => setTypeFilter(type)} className={`flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm font-semibold transition sm:px-3 ${typeFilter === type ? "bg-white text-[#94007D] shadow-sm" : "text-[#817584] hover:text-[#211C8A]"}`}><span>{type}</span><span className="text-xs tabular-nums opacity-70">({count})</span></button>;
             })}

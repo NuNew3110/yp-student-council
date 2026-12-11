@@ -1180,8 +1180,8 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
  const main=doc.querySelector("main");if(!main)return;
  const title=doc.getElementById("org-title");if(title)title.textContent="โครงสร้างสภานักเรียน";
  doc.getElementById("org-subtitle")?.remove();
- doc.querySelector("#header-year-select")?.closest("div")?.remove();
- doc.querySelector("#archive-year-select")?.closest("div")?.remove();
+ doc.querySelector("#header-year-select")?.previousElementSibling?.remove();doc.querySelector("#header-year-select")?.remove();
+ const oldYearControl=doc.querySelector("#archive-year-select");oldYearControl?.closest("div")?.parentElement?.remove();
  doc.querySelector("#archive-drawer")?.remove();
  const legacyHeading=Array.from(main.querySelectorAll("h2")).find(x=>x.textContent?.includes("ผังโครงสร้างการบริหารงานคณะกรรมการสภานักเรียน"));
  const legacySection=legacyHeading?.closest("section");if(legacySection)(legacySection as HTMLElement).style.display="none";

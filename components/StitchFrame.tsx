@@ -1047,7 +1047,7 @@ function renderFaq(doc: Document, rows: PublicRow[], categories: FaqCategoryRow[
  const categoryNames = Array.from(new Set([
   ...categories.sort((a,b)=>a.sortOrder-b.sortOrder).map(category=>category.title),
   ...rows.map(categoryFor),
- ]));
+ ])).filter(name => !!name && name !== "ทั้งหมด");
  const selected = categoryNames.includes(state.__ypFaqCategory || "") ? state.__ypFaqCategory! : "ทั้งหมด";
  state.__ypFaqCategory = selected;
  let tabs = section.querySelector<HTMLElement>("[data-yp-faq-categories]");
@@ -1110,6 +1110,7 @@ function renderFaq(doc: Document, rows: PublicRow[], categories: FaqCategoryRow[
    item.appendChild(answer);
   }
   answer.textContent = String(row.answer || row.description || "");
+   answer.style.whiteSpace = "pre-line";
   if (index === 0) item.open = true;
   list!.appendChild(item);
  });
@@ -1220,6 +1221,20 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  const votingState=doc as Document & {__ypVotedPollKeys?:string[]};
  const voteKey=auth?.currentUser?auth.currentUser.uid+":"+poll.id:"";
  const hasVoted=!!voteKey&&!!votingState.__ypVotedPollKeys?.includes(voteKey);
+ const voteStatusState=doc as Document & {__ypVoteStatusChecked?:string[];__ypVoteStatusPending?:string[]};
+ if(voteKey&&auth?.currentUser&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
+  voteStatusState.__ypVoteStatusPending=[...(voteStatusState.__ypVoteStatusPending||[]),voteKey];
+  void httpsCallable(getFunctions(firebaseApp!,"asia-southeast1"),"getVoteStatus")({pollId:poll.id}).then(result=>{
+   const data=result.data as {hasVoted?:boolean};
+   if(data.hasVoted)votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
+   voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));
+   voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==voteKey);
+   if((doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId===poll.id)renderActivePoll(doc,poll);
+  }).catch(()=>{
+   voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));
+   voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==voteKey);
+  });
+ }
  if(status)status.textContent=beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"กำลังเปิดรับโหวต";
  if(endAt)endAt.textContent=end===null?"ไม่กำหนดเวลาปิด": "ปิดรับคะแนน: "+new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Bangkok"}).format(new Date(end));
  updateVotingAuthUI(doc,auth?.currentUser||null);
@@ -1242,11 +1257,12 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     const castVote=httpsCallable(getFunctions(firebaseApp,"asia-southeast1"),"castVote");
     await castVote({pollId:poll.id,optionIndex:Number(selected.value)});
     votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
+    voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));
     if(message)message.textContent="บันทึกคะแนนเรียบร้อยแล้ว ขอบคุณที่ใช้สิทธิ์";
     button.disabled=true;button.textContent="ใช้สิทธิ์แล้ว";
    }catch(error){
     const code=(error as {code?:string})?.code||"";
-    if(code.includes("already-exists"))votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
+    if(code.includes("already-exists")){votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));}
     if(message)message.textContent=code.includes("already-exists")?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว":error instanceof Error?error.message:"บันทึกคะแนนไม่สำเร็จ";
     button.disabled=code.includes("already-exists");button.textContent=code.includes("already-exists")?"ใช้สิทธิ์แล้ว":"ยืนยันการลงคะแนน";
    }

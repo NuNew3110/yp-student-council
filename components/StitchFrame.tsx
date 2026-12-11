@@ -1117,7 +1117,7 @@ function updateVotingAuthUI(doc: Document, user: User | null) {
  const button = doc.getElementById("voter-signin-btn") as HTMLButtonElement | null;
  if (status) {
   status.textContent = user?.email
-   ? "เข้าสู่ระบบแล้ว: " + user.email
+   ? (user.emailVerified && user.email.toLowerCase().endsWith("@yantarath.ac.th") ? "เข้าสู่ระบบแล้ว: " + user.email : "บัญชีนี้ไม่ใช่อีเมลโรงเรียนที่ได้รับอนุญาต")
    : "กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียน";
  }
  if (button) button.textContent = user ? "ออกจากระบบ" : "เข้าสู่ระบบด้วย Google";

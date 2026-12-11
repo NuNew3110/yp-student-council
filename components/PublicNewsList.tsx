@@ -126,7 +126,7 @@ export default function PublicNewsList({ type = "กิจกรรม" }: { typ
       (snap) => {
         const rows = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }) as News)
-          .filter((item) => item.status === "published" || item.visible === true || (item.visible === undefined && item.status !== "draft"))
+          .filter((item) => item.status === "published" || item.visible === true || (item.visible === undefined && !item.status))
           .filter((item) => (type === "กิจกรรม" ? item.type === "กิจกรรม" : item.type !== "กิจกรรม"));
         setItems(rows);
         setLoading(false);

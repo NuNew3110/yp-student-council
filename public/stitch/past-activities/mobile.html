@@ -192,12 +192,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section class="flex flex-col gap-gutter-sm">
         <h1 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">กิจกรรมที่ผ่านมา</h1>
         <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">บันทึกภาพความทรงจำและสรุปผลกิจกรรมย้อนหลัง</p>
-        <select id="past-year-select" aria-label="เลือกปีการศึกษา" class="w-full rounded-full bg-light-surface-container-low border border-light-outline-variant px-4 py-2 font-mono text-mono-md text-light-secondary">
-          <option value="2569" selected>ปีการศึกษา 2569 (ปัจจุบัน)</option>
-          <option value="2568">ปีการศึกษา 2568</option>
-          <option value="2567">ปีการศึกษา 2567</option>
-          <option value="2556">ย้อนหลังถึง ปีการศึกษา 2556 (14 ปี)</option>
-        </select>
+        <div id="past-archive-drawer" class="mt-2 flex flex-wrap items-center gap-2" aria-label="เลือกปีการศึกษา">
+          <h2 class="mr-1 font-label text-label-lg text-light-on-surface">ดูตามปีการศึกษา</h2>
+          <div id="past-archive-grid" data-yp-year-archive class="flex flex-wrap gap-2"></div>
+        </div>
       </section>
 
       <section class="flex flex-col gap-gutter-md">

@@ -594,7 +594,12 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
     const emailNode = Array.from(emailCard.querySelectorAll<HTMLElement>(".font-mono")).find((node) => node.textContent?.includes("@"));
     if (contact.email && emailNode) emailNode.textContent = contact.email;
     const mailLink = emailCard.querySelector<HTMLAnchorElement>('a[href^="mailto:"]');
-    if (mailLink && contact.email) mailLink.href = "mailto:" + contact.email;
+    if (mailLink) {
+      if (contact.email) mailLink.href = "mailto:" + contact.email;
+      // Mail handlers may redirect to Gmail; open outside the embedded iframe.
+      mailLink.target = "_blank";
+      mailLink.rel = "noopener noreferrer";
+    }
     const detail = emailCard.querySelector("p");
     if (detail && (contact.location || contact.hours)) {
       detail.textContent = [contact.location, contact.hours].filter(Boolean).join(" • ");

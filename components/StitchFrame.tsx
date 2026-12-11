@@ -1187,12 +1187,13 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  if(heading)heading.textContent=poll.title||"หัวข้อโหวต";
  if(description)description.textContent=poll.description||"กรุณาเลือก 1 ตัวเลือกที่ต้องการ";
  const options=Array.isArray(poll.options)?poll.options:[];
+ const voteUiState=doc as Document & {__ypSelectedVoteOptions?:Record<string,number>};
  if(form){
   form.querySelectorAll("label.vote-option").forEach(x=>x.remove());
   const submitRow=form.querySelector<HTMLElement>("[data-vote-submit-row],div.pt-gutter-sm");
   options.forEach((option,index)=>{
    const label=doc.createElement("label");label.className="vote-option cursor-pointer rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex items-center gap-gutter-md hover:border-light-primary transition-colors";
-   const radio=doc.createElement("input");radio.type="radio";radio.name="poll_theme";radio.value=String(index);radio.className="w-5 h-5 text-light-primary focus:ring-light-primary";
+   const radio=doc.createElement("input");radio.type="radio";radio.name="poll_theme";radio.value=String(index);radio.className="w-5 h-5 text-light-primary focus:ring-light-primary";radio.checked=voteUiState.__ypSelectedVoteOptions?.[poll.id]===index;radio.addEventListener("change",()=>{voteUiState.__ypSelectedVoteOptions={...(voteUiState.__ypSelectedVoteOptions||{}),[poll.id]:index};});
    const span=doc.createElement("span");span.className="font-title text-title-md text-light-on-surface";span.textContent=(index+1)+". "+option;
    label.append(radio,span);if(submitRow)form.insertBefore(label,submitRow);else form.appendChild(label);
   });

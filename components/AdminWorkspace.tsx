@@ -49,7 +49,7 @@ export default function AdminWorkspace({ section }: { section: Section }) {
   const current = sections.find((item) => item.id === active) ?? sections[0];
 
   return (
-    <div className="min-h-screen bg-[#faf8fb] text-[#241b2b]">
+    <div className="admin-workspace min-h-screen bg-[#faf8fb] text-[#241b2b]">
       <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-[#eee6ef] bg-white/95 px-4 backdrop-blur md:px-7">
         <div className="flex items-center gap-3">
           <div className="grid size-10 place-items-center rounded-xl bg-[#FFECF5] text-lg font-black text-[#94007D]">Y.P.</div>
@@ -71,8 +71,8 @@ export default function AdminWorkspace({ section }: { section: Section }) {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1600px]">
-        <aside className="sticky top-[68px] hidden h-[calc(100dvh-68px)] w-[250px] shrink-0 flex-col overflow-hidden border-r border-[#eee6ef] bg-white p-4 lg:flex">
+      <div className="mx-auto flex h-[calc(100dvh-68px)] max-w-[1600px] overflow-hidden">
+        <aside className="hidden h-full w-[250px] shrink-0 flex-col overflow-hidden border-r border-[#eee6ef] bg-white p-4 lg:flex">
           <p className="px-3 pb-3 pt-2 text-[11px] font-bold tracking-wider text-[#988c9b]">เมนูจัดการ</p>
           <nav aria-label="เมนูจัดการ" className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1 pb-3" style={{ scrollbarWidth: "thin", scrollbarColor: "#d8bfd8 transparent" }}>
             {sections.map((item, index) => (
@@ -90,7 +90,7 @@ export default function AdminWorkspace({ section }: { section: Section }) {
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 pb-28 pt-6 md:px-7 md:pt-8 lg:px-9">
+        <main className="admin-content min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-28 pt-6 md:px-7 md:pt-8 lg:px-9">
           <div className="mb-6">
             <div className="mb-2 text-xs font-semibold text-[#94007D]">Y.P. ADMIN / {current.short.toUpperCase()}</div>
             <h1 className="text-2xl font-bold tracking-tight text-[#211C8A] md:text-3xl">{current.label}</h1>
@@ -112,10 +112,14 @@ export default function AdminWorkspace({ section }: { section: Section }) {
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[#eee6ef] bg-white/95 px-2 py-2 backdrop-blur lg:hidden">
-        {sections.map((item) => (
-          <Link key={item.id} href={`/admin/${item.id}`} onClick={() => setActive(item.id)} className={`rounded-lg px-1 py-2 text-center text-[11px] font-semibold ${active === item.id ? "bg-[#FFECF5] text-[#94007D]" : "text-[#766a7a]"}`}>
-            {item.short}
+      <nav aria-label="เมนูจัดการบนมือถือ" className="admin-mobile-nav fixed inset-x-0 bottom-0 z-30 flex gap-1 overflow-x-auto border-t border-[#eee6ef] bg-white/95 px-2 py-2 backdrop-blur lg:hidden">
+        {sections.map((item, index) => (
+          <Link key={item.id} href={`/admin/${item.id}`} onClick={() => setActive(item.id)} aria-current={active === item.id ? "page" : undefined} className={`relative flex min-w-[76px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center text-[10px] font-semibold transition ${active === item.id ? "bg-[#FFECF5] text-[#94007D]" : "text-[#766a7a] hover:bg-[#faf6fb]"}`}>
+            <span className="relative grid size-8 place-items-center rounded-xl bg-[#f6f0f7]">
+              <item.icon size={17} strokeWidth={2} />
+              <span className="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-[#211C8A] text-[8px] font-bold leading-none text-white">{index + 1}</span>
+            </span>
+            <span className="max-w-full truncate">{item.short}</span>
           </Link>
         ))}
       </nav>

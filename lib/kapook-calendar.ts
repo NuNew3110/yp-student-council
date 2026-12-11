@@ -97,20 +97,39 @@ function parseKapookItem(block: string): CalendarHoliday[] {
 export function parseKapookCalendar(html: string): CalendarHoliday[] {
   const cleaned = html.replace(/<!--[\s\S]*?-->/g, " ");
   const listItems = Array.from(cleaned.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)).map((match) => match[1]);
-  const blocks = listItems.length ? listItems : [cleaned];
   const unique = new Map<string, CalendarHoliday>();
 
-  for (const block of blocks) {
-    for (const item of parseKapookItem(block)) {
-      const key = item.date + "|" + normalizeTitle(item.title);
-      if (!normalizeTitle(item.title)) continue;
-      if (!unique.has(key)) unique.set(key, item);
+  if (listItems.length > 0) {
+    for (const block of listItems) {
+      for (const item of parseKapookItem(block)) {
+        const key = item.date + "|" + normalizeTitle(item.title);
+        if (!normalizeTitle(item.title)) continue;
+        if (!unique.has(key)) unique.set(key, item);
+      }
     }
+  } else {
+    // Fallback for a future Kapook markup change where the calendar is no longer a list.
+    const plain = textFromHtml(cleaned);
+    const datePattern = /(\d{1,2}\s*(?:มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*25\d{2})/g;
+    const matches = Array.from(plain.matchAll(datePattern));
+    matches.forEach((match, index) => {
+      const startAt = match.index ?? 0;
+      const endAt = matches[index + 1]?.index ?? plain.length;
+      const segment = plain.slice(startAt, endAt);
+      const parsedDate = dateFromText(segment);
+      if (!parsedDate) return;
+      const titleText = segment.replace(parsedDate.matched, "").replace(/[|/·•]/g, " / ").trim();
+      titleText.split(/\s+\/\s+/).map((title) => title.trim()).filter(Boolean).forEach((title) => {
+        if (!isAllowedCalendarLabel(title)) return;
+        const item = { date: parsedDate.date, title, sources: ["kapook"] as CalendarSource[] };
+        const key = item.date + "|" + normalizeTitle(item.title);
+        if (normalizeTitle(item.title) && !unique.has(key)) unique.set(key, item);
+      });
+    });
   }
 
   return Array.from(unique.values());
 }
-
 function unescapeIcs(value: string): string {
   return value.replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\").trim();
 }
@@ -201,7 +220,6 @@ export async function loadCalendarSources(years: number[]) {
     kapookAvailable: kapookResults.some((result) => result.available),
     googleAvailable: googleResult.available,
     kapookYearsAvailable: years.filter((_, index) => kapookResults[index]?.available),
-    kapookStatuses: kapookResults.map((result) => result.status),
     googleStatus: googleResult.status,
   };
 }

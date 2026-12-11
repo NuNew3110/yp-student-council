@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { collection, onSnapshot } from "firebase/firestore";
+import { collection, onSnapshot, or, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
 type News = {
@@ -124,11 +124,11 @@ export default function PublicNewsList({ type = "กิจกรรม" }: { typ
       return;
     }
     return onSnapshot(
-      collection(db, "news"),
+      query(collection(db, "news"), or(where("status", "==", "published"), where("visible", "==", true))),
       (snap) => {
         const rows = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }) as News)
-          .filter((item) => item.status === "published" || item.visible === true || (item.visible === undefined && !item.status))
+          .filter((item) => item.status === "published" || item.visible === true)
           .filter((item) => (type === "กิจกรรม" ? item.type === "กิจกรรม" : item.type !== "กิจกรรม"));
         setItems(rows);
         setLoading(false);

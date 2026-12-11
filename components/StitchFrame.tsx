@@ -7,7 +7,7 @@ import { db } from "@/lib/firebase";
 const CURRENT_ACADEMIC_YEAR = "2569";
 
 const routeByAnchor: Record<string, string> = {
-  top: "/", categories: "/#categories", activities: "/activities", all: "/activities", announcements: "/announcements", news: "/announcements", projects: "/project-tracking",
+  top: "/", categories: "/#categories", activities: "/activities", all: "/activities", announcements: "/announcements", news: "/announcements", projects: "/policies",
   voting: "/online-voting", organization: "/organization", contact: "/contact",
   calendar: "/calendar", "past-activities": "/past-activities", gallery: "/gallery",
   policies: "/policies", achievements: "/achievements", faq: "/faq",
@@ -1392,8 +1392,11 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         render();
       }) : () => {};
       const pageConfig = publicPageConfig[pageKey];
-      let publicRows:PublicRow[]=[];let publicYears:string[]=[];
-      const renderPageRows=()=>{if(pageKey!=="calendar"&&pageConfig)renderPublicCards(frameDoc,pageKey,publicRows,publicYears);};
+      let publicRows:PublicRow[]=[];let projectRows:PublicRow[]=[];let publicYears:string[]=[];
+      const renderPageRows=()=>{
+        if(pageKey!=="calendar"&&pageConfig)renderPublicCards(frameDoc,pageKey,publicRows,publicYears);
+        if(pageKey==="policies")renderPublicCards(frameDoc,"project-tracking",projectRows,publicYears);
+      };
       const stopAcademicYears=onSnapshot(collection(firestore,"academicYears"),snapshot=>{publicYears=snapshot.docs.map(item=>String(item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));renderPageRows();});
       const stopPublicCollection = pageConfig ? onSnapshot(query(collection(firestore, pageConfig.collection), where("visible", "==", true)), (snapshot) => {
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));publicRows=rows;
@@ -1417,6 +1420,14 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           console.error("Public content subscription failed:", pageKey, error);
         }
       }) : () => {};
+      const stopPolicyProjects = pageKey === "policies" ? onSnapshot(
+        query(collection(firestore, "projects"), where("visible", "==", true)),
+        (snapshot) => {
+          projectRows = snapshot.docs.map(item => ({ id: item.id, ...item.data() } as PublicRow));
+          renderPublicCards(frameDoc, "project-tracking", projectRows, publicYears);
+        },
+        (error) => console.error("Policy project progress subscription failed:", error),
+      ) : () => {};
       const stopCalendarHolidays = pageKey === "calendar" ? onSnapshot(
         query(collection(firestore, "calendarHolidays"), where("status", "==", "approved")),
         (snapshot) => {
@@ -1473,7 +1484,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      cleanups.push(stopBranding, stopText, stopContact, stopHomeNews, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopCalendarHolidays, stopOrganization, stopPoll);
+      cleanups.push(stopBranding, stopText, stopContact, stopHomeNews, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopPolicyProjects, stopCalendarHolidays, stopOrganization, stopPoll);
     };
 
     const listeners = frames.map((frame) => {

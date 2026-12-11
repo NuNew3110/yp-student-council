@@ -522,13 +522,16 @@ export const castVote = onCall(
         throw new HttpsError("already-exists", "บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว");
       }
 
-      const counts =
+      const storedCounts =
         poll.counts && typeof poll.counts === "object" && !Array.isArray(poll.counts)
-          ? { ...poll.counts }
+          ? (poll.counts as Record<string, number>)
           : {};
+      const counts: Record<string, number> = {};
+      options.forEach((option, index) => {
+        counts[String(index)] = Number(storedCounts[String(index)] ?? storedCounts[String(option)] ?? 0) || 0;
+      });
       const countKey = String(optionIndex);
       counts[countKey] = (Number(counts[countKey]) || 0) + 1;
-
       // Do not save the selected option or email in the voter record.
       transaction.create(voterRef, {
         createdAt: FieldValue.serverTimestamp(),

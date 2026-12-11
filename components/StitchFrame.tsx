@@ -1034,7 +1034,7 @@ function renderHomeProjects(doc: Document, items: HomeProject[]) {
 function renderVotingHub(doc:Document,polls:PublicRow[]){
  const main=doc.querySelector("main");if(!main)return;
  let hub=doc.querySelector<HTMLElement>("[data-yp-voting-hub]");
- if(!hub){hub=doc.createElement("section");hub.dataset.ypVotingHub="true";hub.className="mb-8 grid gap-4";const heading=doc.createElement("h2");heading.className="text-xl font-bold text-[#211C8A]";heading.textContent="เลือกหัวข้อที่ต้องการโหวต";const cards=doc.createElement("div");cards.dataset.ypVotingCards="true";cards.className="grid gap-3 md:grid-cols-2";hub.append(heading,cards);main.insertBefore(hub,main.querySelector("#vote-form")?.closest("section")||main.firstChild);}
+ if(!hub||hub.parentElement!==main){hub?.remove();hub=doc.createElement("section");hub.dataset.ypVotingHub="true";hub.className="mb-8 grid gap-4";const heading=doc.createElement("h2");heading.className="text-xl font-bold text-[#211C8A]";heading.textContent="เลือกหัวข้อที่ต้องการโหวต";const cards=doc.createElement("div");cards.dataset.ypVotingCards="true";cards.className="grid gap-3 md:grid-cols-2";hub.append(heading,cards);const voteSection=main.querySelector("#vote-form")?.closest("section");const anchor=voteSection?Array.from(main.children).find(child=>child===voteSection||child.contains(voteSection)):main.firstChild;main.insertBefore(hub,anchor??null);}
  const cards=hub.querySelector<HTMLElement>("[data-yp-voting-cards]")!;cards.replaceChildren();
  let selectedId=(doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId;
  if(!polls.some(p=>p.id===selectedId))selectedId=polls[0]?.id;

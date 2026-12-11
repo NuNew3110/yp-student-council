@@ -41,7 +41,9 @@ function shortDate(value?: string) {
   if (!value) return "";
   const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) return value;
-  return `${match[3]}/${match[2]}/${String((Number(match[1]) + 543) % 100).padStart(2, "0")}`;
+  const storedYear = Number(match[1]);
+  const buddhistYear = (storedYear >= 2400 ? storedYear : storedYear + 543) % 100;
+  return `${match[3]}/${match[2]}/${String(buddhistYear).padStart(2, "0")}`;
 }
 
 function scheduleLabel(item: News) {

@@ -196,9 +196,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">ระบบโหวตออนไลน์</h1>
         </div>
 
-        <div class="flex items-center gap-gutter-sm px-4 py-2.5 rounded-full bg-success-container text-on-success-container border border-light-outline-variant">
+        <div id="voter-auth-panel" class="flex flex-wrap items-center gap-3 rounded-2xl bg-success-container px-4 py-3 text-on-success-container border border-light-outline-variant">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
-          <span class="font-label text-label-lg tabular-nums" data-design-text-token="label-lg">ยืนยันตัวตนแล้ว: student69042@yantarath.ac.th</span>
+          <span id="voter-auth-status" class="font-label text-label-sm">กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียน</span>
+          <button id="voter-signin-btn" type="button" class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-light-secondary">เข้าสู่ระบบด้วย Google</button>
         </div>
       </section>
 
@@ -215,16 +216,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Voting Ballot -->
         <section class="lg:col-span-7 rounded-xl bg-light-surface border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
           <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm" data-design-text-token="label-sm">
+            <span id="poll-status" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm" data-design-text-token="label-sm">
               <span class="w-2 h-2 rounded-full bg-light-primary"></span>
               กำลังเปิดลงคะแนน
             </span>
-            <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">ปิดรับคะแนน: 20 ธ.ค. 2569 เวลา 16:30 น.</span>
+            <span id="poll-end-at" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">กำลังโหลดกำหนดเวลาปิดรับ</span>
           </div>
 
           <div class="flex flex-col gap-gutter-xs">
-            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">เลือกธีมงานกีฬาสีสัมพันธ์ ประจำปีการศึกษา 2569</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">กรุณาเลือก 1 ตัวเลือกที่ต้องการ จากนั้นกดปุ่มยืนยันการลงคะแนน</p>
+            <h2 id="active-poll-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">กำลังโหลดหัวข้อโหวต</h2>
+            <p id="active-poll-description" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">กรุณาเลือก 1 ตัวเลือกที่ต้องการ จากนั้นกดปุ่มยืนยันการลงคะแนน</p>
           </div>
 
           <form id="vote-form" class="flex flex-col gap-gutter-md">
@@ -260,7 +261,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
             <div class="pt-gutter-sm flex items-center justify-between gap-gutter-md">
               <span id="vote-status-msg" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">คุณยังไม่ได้ลงคะแนนในหัวข้อนี้</span>
-              <button id="submit-vote-btn" type="button" onclick="submitVote()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-transform active:scale-95 disabled:opacity-40 disabled:pointer-events-none" data-design-text-token="label-lg">
+              <button id="submit-vote-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-transform active:scale-95 disabled:opacity-40 disabled:pointer-events-none" data-design-text-token="label-lg">
                 ยืนยันการลงคะแนน
               </button>
             </div>

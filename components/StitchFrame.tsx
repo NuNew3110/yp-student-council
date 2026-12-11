@@ -1031,6 +1031,18 @@ function renderHomeProjects(doc: Document, items: HomeProject[]) {
 }
 
 
+function renderVotingHub(doc:Document,polls:PublicRow[]){
+ const main=doc.querySelector("main");if(!main)return;
+ let hub=doc.querySelector<HTMLElement>("[data-yp-voting-hub]");
+ if(!hub){hub=doc.createElement("section");hub.dataset.ypVotingHub="true";hub.className="mb-8 grid gap-4";const heading=doc.createElement("h2");heading.className="text-xl font-bold text-[#211C8A]";heading.textContent="เลือกหัวข้อที่ต้องการโหวต";const cards=doc.createElement("div");cards.dataset.ypVotingCards="true";cards.className="grid gap-3 md:grid-cols-2";hub.append(heading,cards);main.insertBefore(hub,main.querySelector("#vote-form")?.closest("section")||main.firstChild);}
+ const cards=hub.querySelector<HTMLElement>("[data-yp-voting-cards]")!;cards.replaceChildren();
+ let selectedId=(doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId;
+ if(!polls.some(p=>p.id===selectedId))selectedId=polls[0]?.id;
+ (doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId=selectedId;
+ polls.forEach(poll=>{const card=doc.createElement("button");card.type="button";card.className="rounded-2xl border p-5 text-left";card.style.borderColor=poll.id===selectedId?"#94007D":"#eaddea";card.style.background=poll.id===selectedId?"#fff5fb":"#fff";const title=doc.createElement("strong");title.className="block text-base text-[#211C8A]";title.textContent=poll.title||"หัวข้อโหวต";const desc=doc.createElement("span");desc.className="mt-2 block text-sm text-[#756879]";desc.textContent=poll.description||"ร่วมแสดงความคิดเห็นผ่านการลงคะแนน";const year=doc.createElement("span");year.className="mt-3 block text-xs text-[#817584]";year.textContent="ปีการศึกษา "+(poll.academicYear||"2569");card.append(title,desc,year);card.addEventListener("click",()=>{(doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId=poll.id;renderVotingHub(doc,polls);renderActivePoll(doc,poll);});cards.appendChild(card);});
+ if(!polls.length){const empty=doc.createElement("p");empty.className="rounded-xl border border-dashed p-5 text-sm text-[#817584]";empty.textContent="ขณะนี้ยังไม่มีหัวข้อที่เปิดรับโหวต";cards.appendChild(empty);}
+ const chosen=polls.find(p=>p.id===selectedId);renderActivePoll(doc,chosen);
+}
 function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  const heading=doc.querySelector<HTMLElement>("#vote-form")?.parentElement?.querySelector("h2");
  const form=doc.getElementById("vote-form") as HTMLFormElement|null;
@@ -1085,7 +1097,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
  const years=supportsAcademicYear?Array.from(new Set([...availableYears,...rows.map(x=>String(x.academicYear||""))].filter(x=>/^25\d{2}$/.test(x)))).sort((a,b)=>Number(b)-Number(a)):[];
  let selector=yearSelect;
  if(!selector&&years.length){const host=template.parentElement?.parentElement||template.parentElement;if(host){const wrap=doc.createElement("div");wrap.className="mb-5 flex flex-wrap items-center justify-end gap-2";const label=doc.createElement("label");label.className="text-sm font-semibold";label.textContent="เลือกปีการศึกษา";selector=doc.createElement("select");selector.dataset.ypYearSelect="true";selector.className="rounded-xl border border-[#e7dce8] bg-white px-3 py-2 text-sm";label.appendChild(selector);wrap.appendChild(label);host.insertBefore(wrap,template.parentElement);}}
- if(selector){const current=selector.value;selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));selector.value=years.includes(current)?current:(years[0]||"");if(!selector.dataset.ypYearBound){selector.dataset.ypYearBound="true";selector.addEventListener("change",()=>renderPublicCards(doc,pageKey,rows,availableYears));}}
+ if(selector){const current=selector.value;selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));selector.value=years.includes(current)?current:(years[0]||"");if(!selector.dataset.ypYearBound){selector.dataset.ypYearBound="true";selector.addEventListener("change",()=>renderPublicCards(doc,pageKey,rows,availableYears));}if(pageKey==="past-activities"){const wrap=selector.closest<HTMLElement>("label")?.parentElement||selector.parentElement; if(wrap)wrap.style.display="none"; let archive=doc.querySelector<HTMLElement>("[data-yp-year-archive]");if(!archive){archive=doc.createElement("div");archive.dataset.ypYearArchive="true";archive.className="mb-5 flex flex-wrap gap-3";(wrap?.parentElement||template.parentElement)?.insertBefore(archive,wrap||template.parentElement?.firstChild||null);}archive.replaceChildren();years.forEach(y=>{const button=doc.createElement("button");button.type="button";button.textContent="ปีการศึกษา "+y;button.className="rounded-xl border px-4 py-3 text-sm font-semibold";button.style.borderColor=y===selector!.value?"#94007D":"#eaddea";button.style.background=y===selector!.value?"#FFECF5":"#FFFFFF";button.style.color=y===selector!.value?"#94007D":"#55465b";button.addEventListener("click",()=>{selector!.value=y;renderPublicCards(doc,pageKey,rows,availableYears);});archive!.appendChild(button);});}}
  const year=selector?.value||years[0]||"";
  const yearRows=rows.filter(x=>x.visible!==false&&(!year||!x.academicYear||String(x.academicYear)===year));
  const visible=yearRows
@@ -1127,7 +1139,8 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   const date=card.querySelector<HTMLElement>(".font-mono, time");
   if(date&&row.eventDate){const startLabel=formatThaiDate(row.eventDate);const endLabel=row.eventEndDate?formatThaiDate(row.eventEndDate):"";date.textContent=pageKey==="calendar"&&endLabel&&row.eventEndDate!==row.eventDate?startLabel+" – "+endLabel:startLabel;}
   const badge=card.querySelector<HTMLElement>("[data-status],.badge-status");
-  if(pageKey==="events"||pageKey==="achievements"||pageKey==="calendar"){badge?.remove();}
+  if(pageKey==="events"||pageKey==="calendar"){badge?.remove();}
+   if(pageKey==="achievements"){badge?.remove();if(row.metric){const award=doc.createElement("span");award.className="inline-flex w-fit rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800";award.textContent=String(row.metric);const cardTitle=card.querySelector("h2,h3,h4");if(cardTitle)cardTitle.insertAdjacentElement("beforebegin",award);else card.prepend(award);}}
   else if(badge&&row.status)badge.textContent=row.status==="completed"||row.status==="done"?"เสร็จสิ้น":row.status==="in-progress"||row.status==="active"?"กำลังดำเนินการ":row.status;
   if(pageKey==="policies"){
    const status=String(row.status||"วางแผน");
@@ -1170,7 +1183,12 @@ function renderOrganization(doc:Document,rows:PublicRow[]){
  const ids:Record<string,string>={"รองประธานสภานักเรียน ฝ่ายบริหารวิชาการ":"vp1-name","รองประธานสภานักเรียน ฝ่ายบริหารกิจการนักเรียน":"vp2-name","รองประธานสภานักเรียน ฝ่ายบริหารงบประมาณ":"vp3-name","รองประธานสภานักเรียน ฝ่ายบริหารทั่วไป":"vp4-name"};
  Object.entries(ids).forEach(([position,id])=>{const node=doc.getElementById(id);if(node)node.textContent=find(position)?.fullName||"ยังไม่ระบุ";});
  const selector=doc.querySelector<HTMLSelectElement>("#archive-year-select");
+ const years=Array.from(new Set(rows.filter(x=>x.visible!==false).map(x=>String(x.academicYear||"2569")))).filter(y=>/^25\\d{2}$/.test(y)).sort((a,b)=>Number(b)-Number(a));
+ if(selector){selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));if(!years.includes(selector.value))selector.value=years[0]||"";selector.style.display="none";}
+ let archive=doc.querySelector<HTMLElement>("[data-yp-org-archive]");if(!archive){archive=doc.createElement("div");archive.dataset.ypOrgArchive="true";archive.className="mx-auto mb-6 flex max-w-5xl flex-wrap justify-center gap-3";const main=doc.querySelector("main");const heading=main?.querySelector("h1");heading?.parentElement?.insertAdjacentElement("afterend",archive);}
+ if(archive){archive.replaceChildren();years.forEach(y=>{const button=doc.createElement("button");button.type="button";button.textContent="ทำเนียบปี "+y;button.className="rounded-xl border px-4 py-3 text-sm font-semibold";button.style.borderColor=y===year?"#94007D":"#eaddea";button.style.background=y===year?"#FFECF5":"#FFFFFF";button.style.color=y===year?"#94007D":"#55465b";button.addEventListener("click",()=>{if(selector)selector.value=y;renderOrganization(doc,rows);});archive!.appendChild(button);});}
  if(selector&&!selector.dataset.ypOrgBound){selector.dataset.ypOrgBound="true";selector.addEventListener("change",()=>renderOrganization(doc,rows));}
+ if(img){if(president?.imageUrl){const url=resolvePublicImageUrl(president.imageUrl,doc);if(url){(img as HTMLImageElement).src=url;(img as HTMLImageElement).style.display="";}else{(img as HTMLImageElement).removeAttribute("src");(img as HTMLImageElement).style.display="none";}}else{(img as HTMLImageElement).removeAttribute("src");(img as HTMLImageElement).style.display="none";}}
 }
 
 type CalendarHoliday = { date: string; title: string };
@@ -1181,6 +1199,7 @@ type CalendarDocument = Document & {
   __ypCalendarAutomaticHolidays?: CalendarHoliday[];
   __ypCalendarManualHolidays?: CalendarHoliday[];
   __ypCalendarBound?: boolean;
+  __ypCalendarSelectedDate?: string;
   __ypHolidayLoadStarted?: boolean;
 };
 
@@ -1256,10 +1275,12 @@ function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoli
       const inMonth = date.getUTCMonth() === month - 1;
       const cellEvents = inMonth ? events.filter((item) => item.start <= key && item.end >= key) : [];
       const cellHolidays = inMonth ? monthHolidays.filter((item) => item.date === key) : [];
-      const cell = doc.createElement("div");
-      cell.className = "min-h-[76px] sm:min-h-[92px] min-w-0 rounded-lg border p-1.5 flex flex-col gap-1 " +
+      const cell = doc.createElement("button");
+      cell.type = "button";
+      cell.setAttribute("aria-label", calendarThaiDate(key) + " ดูกิจกรรมวันนี้");
+      cell.className = "text-left min-h-[76px] sm:min-h-[92px] min-w-0 rounded-lg border p-1.5 flex flex-col gap-1 " +
         (inMonth ? "border-[#eee6ef] bg-white " : "border-transparent bg-[#faf7fc] text-[#b8aeba] ") +
-        (key === todayKey ? "ring-2 ring-[#94007D] ring-inset" : "");
+        (key === todayKey ? "ring-2 ring-[#94007D] ring-inset " : "") + (state.__ypCalendarSelectedDate===key ? "border-[#94007D] bg-[#fff0fa] ring-2 ring-[#94007D]" : "hover:border-[#c78bc2]");
       const number = doc.createElement("span");
       number.className = "text-xs sm:text-sm font-semibold tabular-nums " + (inMonth ? "text-[#34283a]" : "text-[#b8aeba]");
       number.textContent = String(date.getUTCDate());
@@ -1281,6 +1302,7 @@ function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoli
         more.textContent = "+" + (markers.length - 3) + " รายการ";
         cell.appendChild(more);
       }
+      cell.addEventListener("click",()=>{state.__ypCalendarSelectedDate=key;renderCalendar(doc,state.__ypCalendarRows||[],state.__ypCalendarHolidays||[]);});
       grid.appendChild(cell);
     }
   });
@@ -1302,14 +1324,18 @@ function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoli
 
   doc.querySelectorAll<HTMLElement>("[data-calendar-schedule]").forEach((list) => {
     list.replaceChildren();
-    if (!scheduleItems.length) {
+    const selectedDate=state.__ypCalendarSelectedDate;
+    const shownItems=selectedDate?scheduleItems.filter(item=>item.date===selectedDate || (item.kind==="event" && events.some(event=>event.row.title===item.title && event.start<=selectedDate && event.end>=selectedDate))):scheduleItems;
+    const toolbar=doc.querySelector<HTMLElement>("[data-calendar-schedule-title]");
+    if(toolbar){toolbar.textContent=selectedDate?"รายการวันที่ "+calendarThaiDate(selectedDate):"กำหนดการสำคัญใน"+monthLabel;let reset=doc.querySelector<HTMLButtonElement>("[data-calendar-reset]");if(!reset){reset=doc.createElement("button");reset.type="button";reset.dataset.calendarReset="true";reset.className="ml-3 rounded-full border border-[#e7dce8] px-3 py-1 text-xs font-semibold text-[#94007D]";toolbar.insertAdjacentElement("afterend",reset);}reset.textContent=selectedDate?"ดูทั้งเดือน":"ดูทั้งเดือน";reset.style.display=selectedDate?"inline-flex":"none";reset.onclick=()=>{state.__ypCalendarSelectedDate="";renderCalendar(doc,state.__ypCalendarRows||[],state.__ypCalendarHolidays||[]);};}
+    if (!shownItems.length) {
       const empty = doc.createElement("p");
       empty.className = "rounded-xl border border-dashed border-[#dfd0e1] p-5 text-center text-sm text-[#817584]";
       empty.textContent = "ไม่มีรายการในเดือนนี้";
       list.appendChild(empty);
       return;
     }
-    scheduleItems.forEach((item) => {
+    shownItems.forEach((item) => {
       const card = doc.createElement("article");
       card.className = "rounded-xl border border-[#eee6ef] bg-[#faf7fc] p-3 flex items-start gap-3";
       const dateBox = doc.createElement("div");
@@ -1483,8 +1509,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         renderOrganization(frameDoc,rows);
       }) : () => {};
       const stopPoll = pageKey==="online-voting" ? onSnapshot(query(collection(firestore,"polls"),where("status","==","open")),snapshot=>{
-        const poll=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow))[0];
-        renderActivePoll(frameDoc,poll);
+        const polls=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow)).filter(p=>p.visible!==false);
+        renderVotingHub(frameDoc,polls);
       }) : () => {};
       const stopText = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>

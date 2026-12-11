@@ -1465,7 +1465,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const stopAcademicYears=onSnapshot(collection(firestore,"academicYears"),snapshot=>{publicYears=snapshot.docs.map(item=>String(item.id||item.data().year||item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));renderPageRows();});
       const publicSource = pageConfig ? (pageKey==="past-activities" ? collection(firestore,pageConfig.collection) : query(collection(firestore,pageConfig.collection),where("visible","==",true))) : null;
       const stopPublicCollection = publicSource ? onSnapshot(publicSource, (snapshot) => {
-        const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));publicRows=pageKey==="past-activities"?rows.filter(row=>row.status==="published"||row.visible===true||(row.visible===undefined&&row.status!=="draft")).map(row=>({...row,visible:true})):rows;
+        const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));publicRows=pageKey==="past-activities"?rows.filter(row=>row.status==="published"||row.visible===true||(row.visible===undefined&&!row.status)).map(row=>({...row,visible:true})):rows;
         if (pageKey === "calendar") {
           const calendarDoc = frameDoc as CalendarDocument;
           const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");

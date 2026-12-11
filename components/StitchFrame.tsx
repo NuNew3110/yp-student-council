@@ -1365,7 +1365,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       if (pageKey === "project-tracking") {
         frameDoc.querySelectorAll<HTMLElement>("article.project-card").forEach((card) => { card.style.display = "none"; });
         frameDoc.querySelectorAll<HTMLElement>(".filter-tab").forEach((button) => {
-          button.textContent = (button.textContent || "").replace(/\\s*\\(\\d+\\)/, "");
+          button.textContent = (button.textContent || "").replace(/\s*\(\d+\)/, "");
         });
       }
       connectNavigation(frame, pageKey, frame === mobileRef.current);

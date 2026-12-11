@@ -275,7 +275,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span id="total-votes" class="font-mono text-mono-md text-light-secondary tabular-nums">842 คนโหวต</span>
           </div>
 
-          <div class="flex flex-col gap-gutter-md">
+          <div id="vote-results-list" class="flex flex-col gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
               <div class="flex justify-between font-label text-label-lg tabular-nums">
                 <span>1. มรดกไทยร่วมสมัย</span>
@@ -334,34 +334,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
-  <script>
-    const counts = [387, 286, 169];
-    let hasVoted = false;
 
-    function submitVote() {
-      if (hasVoted) return;
-      const selected = document.querySelector('input[name="poll_theme"]:checked');
-      if (!selected) return;
-      const idx = parseInt(selected.value, 10);
-      counts[idx] += 1;
-      hasVoted = true;
-
-      const total = counts[0] + counts[1] + counts[2];
-      document.getElementById('total-votes').textContent = `${total} คนโหวต`;
-      counts.forEach((c, i) => {
-        const pct = Math.round((c / total) * 100);
-        document.getElementById(`pct-${i}`).textContent = `${pct}% (${c})`;
-        document.getElementById(`bar-${i}`).style.width = `${pct}%`;
-      });
-
-      const btn = document.getElementById('submit-vote-btn');
-      btn.disabled = true;
-      btn.textContent = 'บันทึกคะแนนเรียบร้อยแล้ว';
-      document.getElementById('vote-status-msg').textContent = 'ขอบคุณที่ใช้สิทธิ์ ระบบล็อกการแก้ไขคะแนนแล้ว';
-      document.getElementById('vote-status-msg').classList.add('text-success');
-      document.querySelectorAll('input[name="poll_theme"]').forEach(r => r.disabled = true);
-    }
-  </script>
 
 
 </body></html>

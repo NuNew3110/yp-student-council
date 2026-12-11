@@ -436,12 +436,12 @@ export const syncCalendarHolidays = onSchedule(
 function parseBangkokDateTime(value: unknown): Date | null {
   if (typeof value !== "string" || !value.trim()) return null;
   const raw = value.trim();
-  const hasTimezone = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(raw);
+  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
   const normalized = hasTimezone
     ? raw
-    : /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(raw)
+    : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw)
       ? `${raw}:00+07:00`
-      : /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$/.test(raw)
+      : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(raw)
         ? `${raw}+07:00`
         : raw;
   const parsed = new Date(normalized);

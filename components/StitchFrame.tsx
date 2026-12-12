@@ -1061,7 +1061,7 @@ function setAnimatedProgress(doc: Document, bar: HTMLElement, progress: number) 
       .yp-progress-wave {
         position: relative;
         overflow: hidden;
-        background: linear-gradient(100deg,#94007D 0%,#B51A9A 38%,#D946EF 50%,#B51A9A 62%,#94007D 100%) !important;
+        background: #94007D !important;
         transition: width .9s cubic-bezier(.22,.75,.25,1);
       }
       .yp-progress-wave::after {
@@ -1804,7 +1804,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         const heading = frameDoc.querySelector<HTMLElement>("main h1");
         if (heading) heading.textContent = "นโยบายและแผนงาน";
         const progressHeading = frameDoc.getElementById("project-progress-heading");
-        if (progressHeading) progressHeading.textContent = "นโยบายและแผนงาน";
+        if (progressHeading) progressHeading.textContent = "ความคืบหน้าการดำเนินงาน";
       }
       // Hide legacy/demo content immediately. It must not flash while Firestore is loading.
       if (pageKey === "home") {
@@ -1867,7 +1867,6 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       let publicRows:PublicRow[]=[];let projectRows:PublicRow[]=[];let publicYears:string[]=[];let faqCategories:FaqCategoryRow[]=[];
       const renderPageRows=()=>{
         if(pageKey==="policies"){
-          renderPublicCards(frameDoc,"policies",publicRows,publicYears,activeAcademicYear);
           renderPolicyProjects(frameDoc,[...publicRows,...projectRows],activeAcademicYear);
           return;
         }
@@ -1884,7 +1883,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           const progressHeading=frameDoc.getElementById("project-progress-heading");
           const headingText="นโยบายและแผนงาน ปีการศึกษา "+activeAcademicYear+" และความคืบหน้าการดำเนินงาน";
           if(pageHeading) pageHeading.textContent=headingText;
-          if(progressHeading) progressHeading.textContent=headingText;
+          if(progressHeading) progressHeading.textContent="ความคืบหน้าการดำเนินงาน";
         }
         if(pageKey==="home"){
           if(homeNewsItems.length){

@@ -1108,12 +1108,17 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
   });
 }
 
-function renderHomeAnnualActivities(doc: Document, items: HomeNews[], selectedYear = "") {
+function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], projectRows: PublicRow[], selectedYear = "") {
   if (!selectedYear) return;
-  const visible = items
-    .filter((item) => isHomeActivity(item) && homeActivityYear(item, selectedYear) === selectedYear)
-    .sort((a, b) => activityBoundary(b.eventDate || "0001-01-01", b.startTime).getTime()
-      - activityBoundary(a.eventDate || "0001-01-01", a.startTime).getTime());
+  const legacyProjects = projectRows.map((row) => ({
+    ...row,
+    coverImage: row.evidenceUrl || row.coverImage,
+    owner: row.department || row.owner,
+    status: row.status === "completed" ? "สำเร็จ" : row.status === "in-progress" ? "กำลังดำเนินการ" : row.status === "upcoming" ? "วางแผน" : row.status,
+  }));
+  const visible = [...policyRows, ...legacyProjects]
+    .filter((row) => row.visible !== false && (!row.academicYear || String(row.academicYear) === selectedYear))
+    .sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
   const section = doc.querySelector<HTMLElement>("section#projects");
   if (!section) return;
   const heading = section.querySelector<HTMLElement>("h2");
@@ -1135,60 +1140,38 @@ function renderHomeAnnualActivities(doc: Document, items: HomeNews[], selectedYe
       empty.className = "rounded-xl border border-dashed border-light-outline-variant p-6 text-center text-sm text-light-on-surface-variant";
       grid.appendChild(empty);
     }
-    empty.textContent = "ยังไม่มีกิจกรรมที่เผยแพร่ในปีการศึกษานี้";
+    empty.textContent = "ยังไม่มีนโยบายหรือแผนงานที่เผยแพร่ในปีการศึกษานี้";
     return;
   }
+
   visible.forEach((item) => {
     const card = template.cloneNode(true) as HTMLElement;
     card.dataset.ypDynamicAnnualActivity = "true";
     card.style.display = "";
     const image = card.querySelector<HTMLImageElement>("img");
-    const imageUrl = resolvePublicImageUrl(item.coverImage, doc);
+    const imageUrl = resolvePublicImageUrl(String(item.coverImage || ""), doc);
     if (image && imageUrl) {
       image.src = imageUrl;
-      image.alt = item.title || "ภาพกิจกรรม";
+      image.alt = item.title || "ภาพประกอบนโยบายและแผนงาน";
       image.removeAttribute("srcset");
       image.className = "w-24 h-24 rounded-lg object-cover shrink-0";
     } else {
       image?.remove();
     }
-    const badge = card.querySelector<HTMLElement>("span");
-    if (badge) {
-      badge.textContent = item.status === "published" || item.visible === true ? "เผยแพร่แล้ว" : "กิจกรรม";
-    }
+    const badge = card.querySelector<HTMLElement>(".badge-status") || card.querySelector<HTMLElement>("span");
+    if (badge) badge.textContent = String(item.status || "นโยบายและแผนงาน");
     const title = card.querySelector<HTMLElement>("h3");
-    if (title) title.textContent = item.title || "กิจกรรม";
+    if (title) title.textContent = item.title || "นโยบายและแผนงาน";
     const paragraph = card.querySelector<HTMLElement>("p");
-    if (paragraph) paragraph.textContent = item.summary || item.content || "";
-    const progress = card.querySelector<HTMLElement>(".h-full")?.parentElement;
-    progress?.remove();
+    if (paragraph) {
+      const details = [item.description, item.owner ? "ฝ่ายรับผิดชอบ: " + item.owner : ""].filter(Boolean);
+      paragraph.textContent = details.join(" • ");
+    }
+    card.querySelector<HTMLElement>(".h-full")?.parentElement?.remove();
     const progressText = Array.from(card.querySelectorAll<HTMLElement>("span")).find((node) => /ความคืบหน้า|\d+%/.test(node.textContent || ""));
     progressText?.parentElement?.remove();
-    const schedule = formatActivitySchedule(item);
-    if (schedule) {
-      const date = doc.createElement("p");
-      date.className = "text-xs font-medium text-light-on-surface-variant";
-      date.textContent = schedule;
-      (paragraph || title)?.after(date);
-    }
-    const footer = card.querySelector("footer");
-    const action = card.querySelector("a[href],button");
-    const safeLink = item.link?.trim() && /^https:\/\//i.test(item.link.trim()) ? item.link.trim() : "";
-    if (safeLink) {
-      const link = action?.tagName === "A" ? action as HTMLAnchorElement : doc.createElement("a");
-      link.href = safeLink;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "ดูรายละเอียด";
-      if (action && action !== link) action.replaceWith(link);
-      else if (!action) {
-        link.className = "inline-flex items-center justify-center rounded-full bg-light-primary px-5 py-2.5 text-sm font-semibold text-white";
-        (footer || card).appendChild(link);
-      }
-    } else {
-      footer?.remove();
-      action?.remove();
-    }
+    card.querySelector("footer")?.remove();
+    card.querySelector("a[href],button")?.remove();
     grid.appendChild(card);
   });
 }
@@ -1432,7 +1415,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  if(message)message.textContent=hasVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้แล้ว":auth?.currentUser?"เลือกตัวเลือกที่ต้องการแล้วกดยืนยันคะแนน":"เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน";
 }
 
-type PublicRow = { id:string; type?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; sortOrder?:number; };
+type PublicRow = { id:string; createdAt?:unknown; updatedAt?:unknown; type?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; sortOrder?:number; };
 const publicPageConfig: Record<string,{collection:string;selector:string}> = {
  "project-tracking":{collection:"projects",selector:"article.project-card"},
  "past-activities":{collection:"news",selector:'article[data-component-id="card-past"]'},
@@ -1811,13 +1794,28 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const stopHomeNews = pageKey === "home" ? onSnapshot(query(collection(firestore, "news"), or(where("status", "==", "published"), where("visible", "==", true))), (snapshot) => {
         const items = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as HomeNews));
         homeNewsItems = items;
-        const render = () => {
-          renderHomeAnnouncement(frameDoc, items, activeAcademicYear);
-          renderHomeNews(frameDoc, items, activeAcademicYear);
-          renderHomeAnnualActivities(frameDoc, items, activeAcademicYear);
-        };
-        render();
+        renderHomeAnnouncement(frameDoc, items, activeAcademicYear);
+        renderHomeNews(frameDoc, items, activeAcademicYear);
       }) : () => {};
+      let homePolicyItems: PublicRow[] = [];
+      let homeProjectItems: PublicRow[] = [];
+      let homePoliciesReady = false;
+      let homeProjectsReady = false;
+      const renderHomePolicyActivities = () => {
+        if (pageKey === "home" && homePoliciesReady && homeProjectsReady) {
+          renderHomeAnnualActivities(frameDoc, homePolicyItems, homeProjectItems, activeAcademicYear);
+        }
+      };
+      const stopHomePolicies = pageKey === "home" ? onSnapshot(collection(firestore, "policies"), (snapshot) => {
+        homePolicyItems = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as PublicRow));
+        homePoliciesReady = true;
+        renderHomePolicyActivities();
+      }, (error) => console.error("Homepage policy subscription failed:", error)) : () => {};
+      const stopHomeProjects = pageKey === "home" ? onSnapshot(collection(firestore, "projects"), (snapshot) => {
+        homeProjectItems = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as PublicRow));
+        homeProjectsReady = true;
+        renderHomePolicyActivities();
+      }, (error) => console.error("Homepage project subscription failed:", error)) : () => {};
       const pageConfig = publicPageConfig[pageKey];
       let publicRows:PublicRow[]=[];let projectRows:PublicRow[]=[];let publicYears:string[]=[];let faqCategories:FaqCategoryRow[]=[];
       const renderPageRows=()=>{
@@ -1843,7 +1841,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
             renderHomeAnnouncement(frameDoc,homeNewsItems,activeAcademicYear);
             renderHomeNews(frameDoc,homeNewsItems,activeAcademicYear);
           }
-          renderHomeAnnualActivities(frameDoc,homeNewsItems,activeAcademicYear);
+          renderHomePolicyActivities();
         }
         if(pageKey==="online-voting"&&votingItems.length) renderVotingHub(frameDoc,votingItems,activeAcademicYear);
         renderPageRows();
@@ -1923,7 +1921,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopAcademicYears, stopPublicCollection, stopPolicyProjects, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
+      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomePolicies, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopPolicyProjects, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
       frameCleanups.set(frame, localCleanups);
     };
 

@@ -1696,7 +1696,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         applyContactSettings(frameDoc, snapshot.data()?.contact as ContactSettings | undefined);
       }) : () => {};
       const overridesQuery = query(collection(firestore, "uiTextOverrides"), where("pageKey", "==", pageKey));
-      const stopHomeNews = pageKey === "home" ? onSnapshot(query(collection(firestore, "news"), where("visible", "==", true)), (snapshot) => {
+      const stopHomeNews = pageKey === "home" ? onSnapshot(query(collection(firestore, "news"), or(where("status", "==", "published"), where("visible", "==", true))), (snapshot) => {
         const items = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as HomeNews));
         homeNewsItems = items;
         const render = () => {

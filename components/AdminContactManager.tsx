@@ -13,13 +13,13 @@ type ContactSettings = {
 };
 
 const initial: ContactSettings = {
-  instagramUrl: "#instagram", instagramHandle: "@yp.studentcouncil",
-  facebookUrl: "#facebook", facebookName: "สภานักเรียน ร.ร.ย่านตาขาวฯ",
-  tiktokUrl: "#tiktok", tiktokHandle: "@yp.council.official",
-  lineUrl: "#line-add", lineHandle: "@ypstudentcouncil",
-  email: "council@yantarath.ac.th",
-  location: "อาคาร 1 ชั้น 1 โรงเรียนย่านตาขาวรัฐชนูปถัมภ์ จ.ตรัง",
-  hours: "จันทร์ – ศุกร์ 11:50 – 12:40 น.",
+  instagramUrl: "", instagramHandle: "",
+  facebookUrl: "", facebookName: "",
+  tiktokUrl: "", tiktokHandle: "",
+  lineUrl: "", lineHandle: "",
+  email: "",
+  location: "",
+  hours: "",
 };
 
 const fields: { key: keyof ContactSettings; label: string; placeholder: string; hint: string }[] = [

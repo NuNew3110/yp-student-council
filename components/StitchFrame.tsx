@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
 import { getFunctions, httpsCallable } from "firebase/functions";
-import { collection, doc, getDoc, onSnapshot, or, query, where } from "firebase/firestore";
+import { collection, doc, getDoc, doc as firestoreDoc, onSnapshot, or, query, where } from "firebase/firestore";
 import { auth, db, firebaseApp, googleProvider } from "@/lib/firebase";
 
 const ACADEMIC_YEAR_PATTERN = /^25\d{2}$/;
@@ -1719,12 +1719,14 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
 
     // Refresh the aggregate poll counts immediately after the callable succeeds.
     try {
-     const refreshedPoll=await getDoc(doc(db,"polls",poll.id));
-     if(refreshedPoll.exists()){
-      const updatedPoll={...poll,...refreshedPoll.data()} as PublicRow;
-      const currentPolls=(doc as Document & {__ypVotingPolls?:PublicRow[]}).__ypVotingPolls||[];
-      (doc as Document & {__ypVotingPolls?:PublicRow[]}).__ypVotingPolls=currentPolls.map(item=>item.id===poll.id?updatedPoll:item);
-      renderActivePoll(doc,updatedPoll);
+     if(db){
+      const refreshedPoll=await getDoc(firestoreDoc(db,"polls",poll.id));
+      if(refreshedPoll.exists()){
+       const updatedPoll={...poll,...refreshedPoll.data()} as PublicRow;
+       const currentPolls=(doc as Document & {__ypVotingPolls?:PublicRow[]}).__ypVotingPolls||[];
+       (doc as Document & {__ypVotingPolls?:PublicRow[]}).__ypVotingPolls=currentPolls.map(item=>item.id===poll.id?updatedPoll:item);
+       renderActivePoll(doc,updatedPoll);
+      }
      }
     } catch(refreshError) {
      console.warn("Could not refresh poll totals after successful vote:",refreshError);

@@ -831,6 +831,7 @@ function renderHomeNews(doc: Document, items: HomeNews[], selectedYear = "") {
 
   visible.forEach((item) => {
     const card = template.cloneNode(true) as HTMLElement;
+    card.removeAttribute("aria-hidden");
     card.dataset.ypDynamicNews = "true";
     card.style.display = "";
     card.style.flex = isMobile ? "0 0 min(86vw, 360px)" : "0 0 min(42vw, 420px)";
@@ -1112,6 +1113,7 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
 
   visible.forEach((row, index) => {
     const card = template.cloneNode(true) as HTMLElement;
+    card.removeAttribute("aria-hidden");
     card.dataset.ypDynamicProject = "true";
     card.classList.add("yp-policy-card-enter");
     card.style.animationDelay = Math.min(index * 45, 405) + "ms";
@@ -1189,6 +1191,7 @@ function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], proj
 
   visible.forEach((item) => {
     const card = template.cloneNode(true) as HTMLElement;
+    card.removeAttribute("aria-hidden");
     card.dataset.ypDynamicAnnualActivity = "true";
     card.style.display = "";
     const image = card.querySelector<HTMLImageElement>("img");
@@ -1287,6 +1290,7 @@ function renderFaq(doc: Document, rows: PublicRow[], categories: FaqCategoryRow[
  }
  visibleRows.forEach((row,index) => {
   const item = template.cloneNode(true) as HTMLDetailsElement;
+  item.removeAttribute("aria-hidden");
   item.style.display = "";
   item.removeAttribute("open");
   item.dataset.ypFaqRow = "true";
@@ -1502,7 +1506,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
  }
  parent.querySelector("[data-yp-public-empty]")?.remove();
  visible.forEach((row,index)=>{
-  const card=template.cloneNode(true) as HTMLElement;card.dataset.ypPublicRow="true";card.style.display="";
+  const card=template.cloneNode(true) as HTMLElement;card.removeAttribute("aria-hidden");card.dataset.ypPublicRow="true";card.style.display="";
   const title=row.title||row.question||"";
   const heading=card.querySelector<HTMLElement>("h2,h3,h4,summary");
   if(heading)heading.textContent=pageKey==="faq"?title:(title||heading.textContent||"");

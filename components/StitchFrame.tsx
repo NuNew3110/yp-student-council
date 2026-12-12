@@ -1028,10 +1028,12 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[], selectedYear =
   }
 }
 
-function renderHomeProjects(doc: Document, items: HomeProject[], selectedYear = "") {
+function renderHomeAnnualActivities(doc: Document, items: HomeNews[], selectedYear = "") {
   if (!selectedYear) return;
-  const visible = items.filter((item) => (item.academicYear || selectedYear) === selectedYear)
-    .sort((a, b) => (b.progress || 0) - (a.progress || 0)).slice(0, 2);
+  const visible = items
+    .filter((item) => item.type === "กิจกรรม" && (item.academicYear || selectedYear) === selectedYear)
+    .sort((a, b) => activityBoundary(b.eventDate || "0001-01-01", b.startTime).getTime()
+      - activityBoundary(a.eventDate || "0001-01-01", a.startTime).getTime());
   const section = doc.querySelector<HTMLElement>("section#projects");
   if (!section) return;
   const heading = section.querySelector<HTMLElement>("h2");
@@ -1039,42 +1041,73 @@ function renderHomeProjects(doc: Document, items: HomeProject[], selectedYear = 
   const grid = section.querySelector<HTMLElement>(".grid") || section;
   const template = grid.querySelector<HTMLElement>("article");
   if (!template) return;
-  grid.querySelectorAll("[data-yp-dynamic-project]").forEach((node) => node.remove());
-  const originals = Array.from(grid.querySelectorAll<HTMLElement>("article"));
-  originals.forEach((node) => { if (node !== template) node.remove(); });
+  grid.querySelectorAll("[data-yp-dynamic-annual-activity], [data-yp-annual-activity-empty]").forEach((node) => node.remove());
+  Array.from(grid.querySelectorAll<HTMLElement>("article")).forEach((node) => {
+    if (node !== template) node.remove();
+  });
   template.style.display = "none";
 
-  if (visible.length === 0) {
-    let empty = grid.querySelector<HTMLElement>("[data-yp-project-empty]");
+  if (!visible.length) {
+    let empty = grid.querySelector<HTMLElement>("[data-yp-annual-activity-empty]");
     if (!empty) {
       empty = doc.createElement("p");
-      empty.dataset.ypProjectEmpty = "true";
+      empty.dataset.ypAnnualActivityEmpty = "true";
       empty.className = "rounded-xl border border-dashed border-light-outline-variant p-6 text-center text-sm text-light-on-surface-variant";
       grid.appendChild(empty);
     }
-    empty.textContent = "ยังไม่มีโครงการที่เผยแพร่ในปีการศึกษานี้";
+    empty.textContent = "ยังไม่มีกิจกรรมที่เผยแพร่ในปีการศึกษานี้";
     return;
   }
-  grid.querySelector("[data-yp-project-empty]")?.remove();
   visible.forEach((item) => {
     const card = template.cloneNode(true) as HTMLElement;
-    card.dataset.ypDynamicProject = "true";
+    card.dataset.ypDynamicAnnualActivity = "true";
     card.style.display = "";
-    card.querySelector("img")?.remove();
+    const image = card.querySelector<HTMLImageElement>("img");
+    const imageUrl = resolvePublicImageUrl(item.coverImage, doc);
+    if (image && imageUrl) {
+      image.src = imageUrl;
+      image.alt = item.title || "ภาพกิจกรรม";
+      image.removeAttribute("srcset");
+      image.className = "w-24 h-24 rounded-lg object-cover shrink-0";
+    } else {
+      image?.remove();
+    }
     const badge = card.querySelector<HTMLElement>("span");
-    if (badge) badge.textContent = item.status === "completed" ? "เสร็จสิ้น" : item.status === "in-progress" ? "กำลังดำเนินการ" : "เร็ว ๆ นี้";
-    const heading = card.querySelector<HTMLElement>("h3");
-    if (heading) heading.textContent = item.title || "โครงการ";
+    if (badge) {
+      badge.textContent = item.status === "published" || item.visible === true ? "เผยแพร่แล้ว" : "กิจกรรม";
+    }
+    const title = card.querySelector<HTMLElement>("h3");
+    if (title) title.textContent = item.title || "กิจกรรม";
     const paragraph = card.querySelector<HTMLElement>("p");
-    if (paragraph) paragraph.textContent = "ผู้รับผิดชอบ: " + (item.owner || item.department || "สภานักเรียน");
-    const progressLabels = Array.from(card.querySelectorAll<HTMLElement>("span"));
-    const percent = progressLabels.find((node) => /\d+%/.test(node.textContent || ""));
-    if (percent) percent.textContent = Math.max(0, Math.min(100, item.progress || 0)) + "%";
-    const bar = card.querySelector<HTMLElement>(".h-full");
-    if (bar) {
-      const value = Math.max(0, Math.min(100, item.progress || 0));
-      bar.style.width = value + "%";
-      bar.className = "h-full rounded-full bg-light-primary";
+    if (paragraph) paragraph.textContent = item.summary || item.content || "";
+    const progress = card.querySelector<HTMLElement>(".h-full")?.parentElement;
+    progress?.remove();
+    const progressText = Array.from(card.querySelectorAll<HTMLElement>("span")).find((node) => /ความคืบหน้า|\d+%/.test(node.textContent || ""));
+    progressText?.parentElement?.remove();
+    const schedule = formatActivitySchedule(item);
+    if (schedule) {
+      const date = doc.createElement("p");
+      date.className = "text-xs font-medium text-light-on-surface-variant";
+      date.textContent = schedule;
+      (paragraph || title)?.after(date);
+    }
+    const footer = card.querySelector("footer");
+    const action = card.querySelector("a[href],button");
+    const safeLink = item.link?.trim() && /^https:\/\//i.test(item.link.trim()) ? item.link.trim() : "";
+    if (safeLink) {
+      const link = action?.tagName === "A" ? action as HTMLAnchorElement : doc.createElement("a");
+      link.href = safeLink;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "ดูรายละเอียด";
+      if (action && action !== link) action.replaceWith(link);
+      else if (!action) {
+        link.className = "inline-flex items-center justify-center rounded-full bg-light-primary px-5 py-2.5 text-sm font-semibold text-white";
+        (footer || card).appendChild(link);
+      }
+    } else {
+      footer?.remove();
+      action?.remove();
     }
     grid.appendChild(card);
   });
@@ -1705,12 +1738,6 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         };
         render();
       }) : () => {};
-      const stopHomeProjects = pageKey === "home" ? onSnapshot(query(collection(firestore, "projects"), where("visible", "==", true)), (snapshot) => {
-        const items = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as HomeProject));
-        homeProjectItems = items;
-        const render = () => renderHomeProjects(frameDoc, items, activeAcademicYear);
-        render();
-      }) : () => {};
       const pageConfig = publicPageConfig[pageKey];
       let publicRows:PublicRow[]=[];let projectRows:PublicRow[]=[];let publicYears:string[]=[];let faqCategories:FaqCategoryRow[]=[];
       const renderPageRows=()=>{
@@ -1736,7 +1763,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
             renderHomeAnnouncement(frameDoc,homeNewsItems,activeAcademicYear);
             renderHomeNews(frameDoc,homeNewsItems,activeAcademicYear);
           }
-          if(homeProjectItems.length) renderHomeProjects(frameDoc,homeProjectItems,activeAcademicYear);
+          renderHomeAnnualActivities(frameDoc,homeNewsItems,activeAcademicYear);
         }
         if(pageKey==="online-voting"&&votingItems.length) renderVotingHub(frameDoc,votingItems,activeAcademicYear);
         renderPageRows();
@@ -1816,7 +1843,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopPolicyProjects, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
+      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopAcademicYears, stopPublicCollection, stopPolicyProjects, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
       frameCleanups.set(frame, localCleanups);
     };
 

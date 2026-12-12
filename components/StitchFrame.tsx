@@ -1711,12 +1711,24 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    overlay.addEventListener("click",event=>{if(event.target===overlay)closeProfile();});
    const photoWrap=doc.createElement("div");photoWrap.className="flex w-full shrink-0 justify-center sm:w-[42%]";
    const url=resolvePublicImageUrl(String(member.imageUrl||""),doc);
-   if(url){const photo=doc.createElement("img");photo.src=url;photo.alt=String(member.fullName||"สมาชิกสภานักเรียน");photo.className="aspect-square w-40 rounded-2xl object-cover shadow-lg sm:w-full sm:max-w-[360px]";photoWrap.appendChild(photo);}
-   else{const fallback=doc.createElement("div");fallback.className="grid aspect-square w-40 place-items-center rounded-2xl bg-[#FFECF5] text-6xl font-bold text-[#94007D] sm:w-full sm:max-w-[360px]";fallback.textContent=String(member.fullName||member.position||"ส").slice(0,1);photoWrap.appendChild(fallback);}
-   const info=doc.createElement("div");info.className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start sm:pr-8";
-   const position=doc.createElement("p");position.className="text-base font-semibold text-[#94007D] sm:text-lg";position.textContent=String(member.position||"สมาชิกสภานักเรียน");
-   const name=doc.createElement("h2");name.className="break-words text-2xl font-bold text-[#211C8A] sm:text-4xl";name.textContent=String(member.fullName||"ยังไม่ระบุชื่อ");
-   const classroom=doc.createElement("p");classroom.className="text-base text-[#817584] sm:text-lg";classroom.textContent=String(member.className||"");
+   let visual:HTMLElement;
+   if(url){const photo=doc.createElement("img");photo.src=url;photo.alt=String(member.fullName||"สมาชิกสภานักเรียน");photo.className="aspect-square w-40 rounded-2xl object-cover shadow-lg sm:w-full sm:max-w-[360px]";visual=photo;}
+   else{const fallback=doc.createElement("div");fallback.className="grid aspect-square w-40 place-items-center rounded-2xl bg-[#FFECF5] text-6xl font-bold text-[#94007D] shadow-lg sm:w-full sm:max-w-[360px]";fallback.textContent=String(member.fullName||member.position||"ส").slice(0,1);visual=fallback;}
+   visual.style.transition="transform 180ms ease-out";
+   visual.style.transform="perspective(900px) translate3d(0,0,0) rotateX(0deg) rotateY(0deg)";
+   photoWrap.appendChild(visual);
+   photoWrap.addEventListener("pointermove",event=>{
+    if(event.pointerType!=="mouse")return;
+    const rect=photoWrap.getBoundingClientRect();
+    const x=(event.clientX-rect.left)/rect.width-.5;
+    const y=(event.clientY-rect.top)/rect.height-.5;
+    visual.style.transform="perspective(900px) translate3d("+(-x*12)+"px,"+(-y*12)+"px,10px) rotateX("+(-y*7)+"deg) rotateY("+(x*7)+"deg)";
+   });
+   photoWrap.addEventListener("pointerleave",()=>{visual.style.transform="perspective(900px) translate3d(0,0,0) rotateX(0deg) rotateY(0deg)";});
+   const info=doc.createElement("div");info.className="flex min-w-0 flex-1 flex-col items-center gap-4 sm:items-start sm:pr-8";
+   const position=doc.createElement("p");position.className="text-xl font-semibold text-[#94007D] sm:text-2xl";position.textContent=String(member.position||"สมาชิกสภานักเรียน");
+   const name=doc.createElement("h2");name.className="break-words text-3xl font-bold leading-tight text-[#211C8A] sm:text-5xl lg:text-6xl";name.textContent=String(member.fullName||"ยังไม่ระบุชื่อ");
+   const classroom=doc.createElement("p");classroom.className="text-xl text-[#817584] sm:text-2xl";classroom.textContent=String(member.className||"");
    info.append(position,name,classroom);panel.append(close,photoWrap,info);overlay.appendChild(panel);doc.body.appendChild(overlay);
    doc.addEventListener("keydown",onKeyDown);close.focus();
   };

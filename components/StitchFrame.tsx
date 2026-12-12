@@ -1675,7 +1675,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
 
  // Restore the organization chart as a live view of organizationMembers.
  const chartHeading=Array.from(main.querySelectorAll("h2")).find(x=>x.textContent?.includes("ผังโครงสร้างการบริหารงานคณะกรรมการสภานักเรียน"));
- const chart=chartHeading?.closest("section") as HTMLElement|null;
+ const chart=(chartHeading?.closest("section") || Array.from(main.querySelectorAll<HTMLElement>(":scope > section")).find(section=>section.classList.contains("hidden")&&!!section.querySelector("article"))) as HTMLElement|null;
  if(chart){
   chart.classList.remove("hidden");chart.style.display="";chart.replaceChildren();
   chart.className="grid gap-5 rounded-2xl border border-[#eaddea] bg-white p-4 sm:p-6";

@@ -103,18 +103,21 @@ service cloud.firestore {
       let after = request.resource.data;
       let beforeCounts = before.get("counts", {});
       let afterCounts = after.get("counts", {});
-      let changedCounts = afterCounts.diff(beforeCounts).affectedKeys();
 
       return isSchoolStudent()
         && pollAcceptsVotes(before)
+        && beforeCounts is map
+        && afterCounts is map
         && storedTotalsValid(before)
         && after.diff(before).affectedKeys()
           .hasOnly(["counts", "voteCount", "updatedAt"])
-        && after.updatedAt == request.time
-        && afterCounts is map
-        && after.voteCount == before.get("voteCount", 0) + 1
-        && changedCounts.size() == 1
-        && changedCounts.hasOnly(indexKeys())
+        && after.get("updatedAt", null) == request.time
+        && after.get("voteCount", null) is int
+        && after.get("voteCount", -1)
+          == before.get("voteCount", 0) + 1
+        && afterCounts.diff(beforeCounts).affectedKeys().size() == 1
+        && afterCounts.diff(beforeCounts).affectedKeys()
+          .hasOnly(indexKeys())
         && allCountsOk(afterCounts)
         && noIndexBeyond(afterCounts, before.options.size())
         && sumCounts(afterCounts) == sumCounts(beforeCounts) + 1
@@ -240,10 +243,12 @@ service cloud.firestore {
       allow list: if false;
       allow create: if isSchoolStudent()
         && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(["createdAt"])
         && request.resource.data.keys().hasOnly(["createdAt"])
-        && request.resource.data.createdAt == request.time
+        && request.resource.data.get("createdAt", null) == request.time
+        && exists(pollPath(pollId))
         && pollAcceptsVotes(get(pollPath(pollId)).data)
-        && getAfter(pollPath(pollId)).data.get("voteCount", 0)
+        && getAfter(pollPath(pollId)).data.get("voteCount", -1)
           == get(pollPath(pollId)).data.get("voteCount", 0) + 1;
       allow update, delete: if false;
     }

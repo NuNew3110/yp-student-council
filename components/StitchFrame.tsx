@@ -1109,13 +1109,73 @@ function setAnimatedProgress(doc: Document, bar: HTMLElement, progress: number) 
   bar.style.width = Math.max(0, Math.min(100, progress)) + "%";
 }
 
-function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYear = "") {
+function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYear = "", availableYears: string[] = []) {
   const list = doc.querySelector<HTMLElement>("[data-yp-project-list]");
   const template = list?.querySelector<HTMLElement>("article.project-card");
   if (!list || !template) return;
 
+  const state = doc as Document & { __ypPolicySelectedYear?: string; __ypPolicyActiveYear?: string };
+  const years = Array.from(new Set([
+    ...availableYears,
+    activeAcademicYear,
+    ...rows.map((row) => String(row.academicYear || "")),
+  ])).filter((year) => ACADEMIC_YEAR_PATTERN.test(year)).sort((a, b) => Number(b) - Number(a));
+
+  if (state.__ypPolicyActiveYear !== activeAcademicYear) {
+    state.__ypPolicySelectedYear = years.includes(activeAcademicYear) ? activeAcademicYear : (years[0] || "");
+    state.__ypPolicyActiveYear = activeAcademicYear;
+  }
+  if (!years.includes(state.__ypPolicySelectedYear || "")) {
+    state.__ypPolicySelectedYear = years.includes(activeAcademicYear) ? activeAcademicYear : (years[0] || "");
+  }
+  const selectedYear = state.__ypPolicySelectedYear || "";
+
+  let yearControl = doc.querySelector<HTMLSelectElement>("[data-yp-policy-year-select]");
+  if (!yearControl) {
+    const wrap = doc.createElement("div");
+    wrap.dataset.ypPolicyYearControl = "true";
+    wrap.className = "mb-3 flex items-center justify-end gap-2";
+    const label = doc.createElement("label");
+    label.className = "text-sm font-semibold text-light-on-surface";
+    label.textContent = "ดูปีการศึกษา";
+    yearControl = doc.createElement("select");
+    yearControl.dataset.ypPolicyYearSelect = "true";
+    yearControl.className = "min-w-40 rounded-xl border border-light-outline-variant bg-white px-3 py-2 text-sm text-light-on-surface shadow-sm focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary/20";
+    yearControl.setAttribute("aria-label", "เลือกปีการศึกษาที่ต้องการดู");
+    label.appendChild(yearControl);
+    wrap.appendChild(label);
+    list.parentElement?.insertBefore(wrap, list);
+  }
+  if (yearControl) {
+    yearControl.replaceChildren(...years.map((year) => {
+      const option = doc.createElement("option");
+      option.value = year;
+      option.textContent = "ปีการศึกษา " + year;
+      return option;
+    }));
+    yearControl.value = selectedYear;
+    yearControl.disabled = years.length < 2;
+    if (!yearControl.dataset.ypYearBound) {
+      yearControl.dataset.ypYearBound = "true";
+      yearControl.addEventListener("change", () => {
+        state.__ypPolicySelectedYear = yearControl!.value;
+        renderPolicyProjects(doc, rows, activeAcademicYear, availableYears);
+      });
+    }
+  }
+
+  const heading = doc.querySelector<HTMLElement>("main h1");
+  if (heading && selectedYear) {
+    heading.textContent = "นโยบายและแผนงาน ปีการศึกษา " + selectedYear + " และความคืบหน้าการดำเนินงาน";
+  }
+
   const visible = rows
-    .filter((row) => row.visible !== false && !!String(row.title || "").trim() && (!activeAcademicYear || !row.academicYear || String(row.academicYear) === activeAcademicYear))
+    .filter((row) => {
+      const rowYear = String(row.academicYear || "");
+      return row.visible !== false
+        && !!String(row.title || "").trim()
+        && (rowYear ? rowYear === selectedYear : selectedYear === activeAcademicYear);
+    })
     .sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
 
   list.querySelectorAll("[data-yp-dynamic-project], [data-yp-project-empty]").forEach((node) => node.remove());
@@ -1175,7 +1235,6 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     list.appendChild(card);
   });
 }
-
 function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], projectRows: PublicRow[], selectedYear = "") {
   const legacyProjects = projectRows.map((row) => ({
     ...row,
@@ -1945,7 +2004,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       let publicRows:PublicRow[]=[];let projectRows:PublicRow[]=[];let publicYears:string[]=[];let faqCategories:FaqCategoryRow[]=[];
       const renderPageRows=()=>{
         if(pageKey==="policies"){
-          renderPolicyProjects(frameDoc,[...publicRows,...projectRows],activeAcademicYear);
+          renderPolicyProjects(frameDoc,[...publicRows,...projectRows],activeAcademicYear,publicYears);
           return;
         }
         if(pageKey==="faq")renderFaq(frameDoc,publicRows,faqCategories);else if(pageKey!=="calendar"&&pageConfig)renderPublicCards(frameDoc,pageKey,publicRows,publicYears,activeAcademicYear);
@@ -1958,10 +2017,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         applyCouncilIdentity(frameDoc,activeAcademicYear);
         if(pageKey==="policies"){
           const pageHeading=frameDoc.querySelector<HTMLElement>("main h1");
-          const progressHeading=frameDoc.getElementById("project-progress-heading");
           const headingText="นโยบายและแผนงาน ปีการศึกษา "+activeAcademicYear+" และความคืบหน้าการดำเนินงาน";
           if(pageHeading) pageHeading.textContent=headingText;
-          if(progressHeading) progressHeading.textContent="ความคืบหน้าการดำเนินงาน";
         }
         if(pageKey==="home"){
           if(homeNewsItems.length){

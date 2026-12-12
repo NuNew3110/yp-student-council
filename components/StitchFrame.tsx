@@ -1146,9 +1146,12 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     yearControl.setAttribute("aria-label", "เลือกปีการศึกษาที่ต้องการดู");
     wrap.append(label, yearControl);
     const heading = doc.querySelector<HTMLElement>("main h1");
-    const headingSection = heading?.closest("section");
-    if (headingSection && heading) headingSection.insertBefore(wrap, heading);
-    else list.parentElement?.insertBefore(wrap, list);
+    const headingParent = heading?.parentNode;
+    if (heading && headingParent && heading.isConnected && headingParent.isConnected) {
+      headingParent.insertBefore(wrap, heading);
+    } else if (list.parentElement?.isConnected) {
+      list.parentElement.insertBefore(wrap, list);
+    }
   }
   if (yearControl) {
     yearControl.replaceChildren(...years.map((year) => {

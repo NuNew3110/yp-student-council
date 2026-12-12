@@ -1114,7 +1114,9 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
   const template = list?.querySelector<HTMLElement>("article.project-card");
   if (!list || !template) return;
 
-  const state = doc as Document & { __ypPolicySelectedYear?: string; __ypPolicyActiveYear?: string };
+  const state = doc as Document & { __ypPolicySelectedYear?: string; __ypPolicyActiveYear?: string; __ypPolicyRows?: PublicRow[]; __ypPolicyAvailableYears?: string[] };
+  state.__ypPolicyRows = rows;
+  state.__ypPolicyAvailableYears = availableYears;
   const years = Array.from(new Set([
     ...availableYears,
     activeAcademicYear,
@@ -1159,7 +1161,7 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
       yearControl.dataset.ypYearBound = "true";
       yearControl.addEventListener("change", () => {
         state.__ypPolicySelectedYear = yearControl!.value;
-        renderPolicyProjects(doc, rows, activeAcademicYear, availableYears);
+        renderPolicyProjects(doc, state.__ypPolicyRows || [], state.__ypPolicyActiveYear || "", state.__ypPolicyAvailableYears || []);
       });
     }
   }

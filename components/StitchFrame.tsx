@@ -760,11 +760,10 @@ function formatActivitySchedule(item: HomeNews) {
 }
 
 function renderHomeNews(doc: Document, items: HomeNews[], selectedYear = "") {
-  if (!selectedYear) return;
   const now = new Date();
   const visible = items
     .filter((item) => {
-      if (!isHomeActivity(item) || homeActivityYear(item, selectedYear) !== selectedYear || !item.eventDate) return false;
+      if (item.visible === false || !selectedYear || !isHomeActivity(item) || homeActivityYear(item, selectedYear) !== selectedYear || !item.eventDate) return false;
       const startAt = activityBoundary(item.eventDate, item.startTime);
       const endAt = activityBoundary(item.eventEndDate || item.eventDate, item.endTime, !item.endTime);
       return !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt.getTime() >= now.getTime();
@@ -983,9 +982,8 @@ function createAnnouncementSlider(doc: Document, items: HomeNews[], heightClass:
 }
 
 function renderHomeAnnouncement(doc: Document, items: HomeNews[], selectedYear = "") {
-  if (!selectedYear) return;
   const announcements = items
-    .filter((item) => item.type !== "กิจกรรม"
+    .filter((item) => item.visible !== false && !!selectedYear && item.type !== "กิจกรรม"
       && (item.academicYear || selectedYear) === selectedYear
       && !!resolvePublicImageUrl(item.coverImage, doc))
     .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || ""));
@@ -1119,14 +1117,15 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     card.style.animationDelay = Math.min(index * 45, 405) + "ms";
     card.style.display = "";
     const progress = Math.max(0, Math.min(100, Number(row.progress) || 0));
-    const status = String(row.status || "upcoming");
+    const status = String(row.status || "");
     const statusLabel = status === "completed" || status === "สำเร็จ" ? "เสร็จสิ้น" : status === "in-progress" || status === "กำลังดำเนินการ" ? "กำลังดำเนินการ" : status === "upcoming" || status === "วางแผน" ? "วางแผน" : status === "ระงับ" ? "ระงับ" : status;
     const badge = card.querySelector<HTMLElement>(".badge-status");
-    if (badge) badge.textContent = statusLabel;
+    if (badge && statusLabel) badge.textContent = statusLabel;
+    else badge?.remove();
     const percentage = Array.from(card.querySelectorAll<HTMLElement>("span")).find((node) => /%/.test(node.textContent || ""));
     if (percentage) percentage.textContent = progress + "%";
     const title = card.querySelector<HTMLElement>("h3");
-    if (title) title.textContent = String(row.title || "โครงการ");
+    if (title) title.textContent = String(row.title || "");
     const description = card.querySelector<HTMLElement>("p");
     if (description) {
       const details = [row.description, row.department ? "ฝ่ายรับผิดชอบ: " + row.department : "", row.owner ? (row.department ? "ผู้รับผิดชอบ: " : "ฝ่ายรับผิดชอบ: ") + row.owner : ""].filter(Boolean);
@@ -1154,7 +1153,6 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
 }
 
 function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], projectRows: PublicRow[], selectedYear = "") {
-  if (!selectedYear) return;
   const legacyProjects = projectRows.map((row) => ({
     ...row,
     coverImage: row.evidenceUrl || row.coverImage,
@@ -1162,7 +1160,7 @@ function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], proj
     status: row.status === "completed" ? "สำเร็จ" : row.status === "in-progress" ? "กำลังดำเนินการ" : row.status === "upcoming" ? "วางแผน" : row.status,
   }));
   const visible = [...policyRows, ...legacyProjects]
-    .filter((row) => row.visible !== false && (!row.academicYear || String(row.academicYear) === selectedYear))
+    .filter((row) => !!selectedYear && row.visible !== false && !!String(row.title || "").trim() && (!row.academicYear || String(row.academicYear) === selectedYear))
     .sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
   const section = doc.querySelector<HTMLElement>("section#projects");
   if (!section) return;
@@ -1204,9 +1202,10 @@ function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], proj
       image?.remove();
     }
     const badge = card.querySelector<HTMLElement>(".badge-status") || card.querySelector<HTMLElement>("span");
-    if (badge) badge.textContent = String(item.status || "นโยบายและแผนงาน");
+    if (badge && item.status) badge.textContent = String(item.status);
+    else badge?.remove();
     const title = card.querySelector<HTMLElement>("h3");
-    if (title) title.textContent = item.title || "นโยบายและแผนงาน";
+    if (title) title.textContent = item.title || "";
     const paragraph = card.querySelector<HTMLElement>("p");
     if (paragraph) {
       const details = [item.description, item.owner ? "ฝ่ายรับผิดชอบ: " + item.owner : ""].filter(Boolean);
@@ -1778,6 +1777,44 @@ function renderCalendar(doc: Document, rows: PublicRow[], holidays: CalendarHoli
   }
 }
 
+function hidePublicExamples(doc: Document, pageKey: string) {
+  // Stitch HTML supplies structure only. Its example records must stay hidden
+  // until a real Firestore snapshot replaces the template with published data.
+  const selectors: Record<string, string[]> = {
+    "project-tracking": ["article.project-card"],
+    "past-activities": ['article[data-component-id="card-past"]'],
+    gallery: ['article[data-component-id="card-gallery"]'],
+    policies: ['article[data-component-id="card-policy"]', "article.project-card"],
+    achievements: ['article[data-component-id="card-achievement"]'],
+    calendar: ["aside article"],
+    faq: ["main details"],
+  };
+  (selectors[pageKey] || []).forEach((selector) => {
+    doc.querySelectorAll<HTMLElement>(selector).forEach((element) => {
+      element.style.display = "none";
+      element.setAttribute("aria-hidden", "true");
+    });
+  });
+
+  if (pageKey === "home") {
+    const hero = doc.querySelector<HTMLElement>("#hero-slides");
+    if (hero) { hero.style.visibility = "hidden"; hero.style.display = "none"; }
+    doc.querySelectorAll<HTMLElement>("section#activities article, section#projects article").forEach((card) => {
+      card.style.display = "none";
+      card.setAttribute("aria-hidden", "true");
+    });
+    const mobileHero = doc.querySelector<HTMLElement>("main#top > section[aria-label='แบนเนอร์ประชาสัมพันธ์'] img");
+    if (mobileHero) mobileHero.style.visibility = "hidden";
+  }
+
+  if (pageKey === "organization") {
+    const legacyHeading = Array.from(doc.querySelectorAll<HTMLElement>("main h2"))
+      .find((heading) => heading.textContent?.includes("ผังโครงสร้างการบริหารงานคณะกรรมการสภานักเรียน"));
+    const legacySection = legacyHeading?.closest<HTMLElement>("section");
+    if (legacySection) legacySection.style.display = "none";
+  }
+}
+
 type Props = { desktopSrc: string; mobileSrc: string; title: string; pageKey: string };
 
 export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: Props) {
@@ -1800,6 +1837,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const localCleanups: (() => void)[] = [];
       const frameDoc = frame.contentDocument;
       if (!frameDoc) return;
+      hidePublicExamples(frameDoc, pageKey);
       if (pageKey === "policies") {
         const heading = frameDoc.querySelector<HTMLElement>("main h1");
         if (heading) heading.textContent = "นโยบายและแผนงาน";
@@ -1839,7 +1877,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       }) : () => {};
       const overridesQuery = query(collection(firestore, "uiTextOverrides"), where("pageKey", "==", pageKey));
       const stopHomeNews = pageKey === "home" ? onSnapshot(query(collection(firestore, "news"), or(where("status", "==", "published"), where("visible", "==", true))), (snapshot) => {
-        const items = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as HomeNews));
+        const items = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as HomeNews))
+          .filter((item) => item.visible !== false && (item.status === "published" || item.visible === true));
         homeNewsItems = items;
         renderHomeAnnouncement(frameDoc, items, activeAcademicYear);
         renderHomeNews(frameDoc, items, activeAcademicYear);

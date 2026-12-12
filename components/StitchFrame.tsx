@@ -1422,7 +1422,7 @@ function parseClientPollDate(value: unknown): number | null {
  return Number.isNaN(date.getTime()) ? null : date.getTime();
 }
 
-function showVotingModal(doc: Document, options: { title: string; message: string; confirmText: string; cancelText?: string; }): Promise<boolean> {
+function showVotingModal(doc: Document, options: { title: string; message: string; confirmText: string; cancelText?: string; highlightMessage?: boolean; }): Promise<boolean> {
  return new Promise((resolve) => {
   const overlay = doc.createElement("div");
   overlay.setAttribute("role", "presentation");
@@ -1434,8 +1434,26 @@ function showVotingModal(doc: Document, options: { title: string; message: strin
   icon.style.cssText = "width:58px;height:58px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:#fff0f8;color:#94007D;font-size:34px;font-weight:800;border:1px solid #f3cce6";
   const title = doc.createElement("h2"); title.id = "yp-voting-modal-title"; title.textContent = options.title;
   title.style.cssText = "margin:0 0 14px;color:#211C8A;font-size:clamp(20px,4vw,25px);font-weight:800;line-height:1.4";
-  const message = doc.createElement("p"); message.textContent = options.message;
-  message.style.cssText = "margin:0;color:#4b4050;font-size:15px;line-height:1.9;white-space:pre-line";
+  const message = doc.createElement("div");
+  message.style.cssText = "margin:0;color:#4b4050;font-size:15px;line-height:1.9;text-align:left";
+  if (options.highlightMessage) {
+   const addLine = (parts: Array<{ text: string; highlight?: boolean }>) => {
+    const line = doc.createElement("p"); line.style.cssText = "margin:0 0 12px";
+    parts.forEach((part) => {
+     if (part.highlight) {
+      const mark = doc.createElement("span"); mark.textContent = part.text;
+      mark.style.cssText = "display:inline;background:#FCE7F6;color:#94007D;font-weight:800;padding:2px 5px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone";
+      line.appendChild(mark);
+     } else line.appendChild(doc.createTextNode(part.text));
+    });
+    message.appendChild(line);
+   };
+   addLine([{ text: "ระบบจะตรวจสอบสิทธิ์ผ่าน " }, { text: "อีเมลของโรงเรียนเท่านั้น", highlight: true }, { text: " เพื่อป้องกันการลงคะแนนซ้ำ" }]);
+   addLine([{ text: "ระบบจะ " }, { text: "ไม่เปิดเผยตัวตนหรือคำตอบรายบุคคลต่อสาธารณะ", highlight: true }]);
+   addLine([{ text: "โปรดตรวจสอบตัวเลือกให้ถูกต้อง เพราะเมื่อส่งคะแนนแล้ว " }, { text: "จะไม่สามารถแก้ไขได้", highlight: true }]);
+  } else {
+   message.textContent = options.message;
+  }
   const actions = doc.createElement("div"); actions.style.cssText = "display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px";
   const finish = (confirmed: boolean) => { overlay.remove(); resolve(confirmed); };
   if (options.cancelText) { const cancel = doc.createElement("button"); cancel.type = "button"; cancel.textContent = options.cancelText;
@@ -1454,7 +1472,8 @@ function showVotingPrivacyNotice(doc: Document) {
  state.ypVotingNoticeShown = "true";
  void showVotingModal(doc, {
   title: "โปรดอ่านก่อนใช้สิทธิ์ลงคะแนน",
-  message: "ระบบจะตรวจสอบสิทธิ์ผ่านอีเมลของโรงเรียนเท่านั้น เพื่อป้องกันการลงคะแนนซ้ำ\n\nระบบจะไม่เปิดเผยตัวตนหรือคำตอบรายบุคคลต่อสาธารณะ\n\nโปรดตรวจสอบตัวเลือกให้ถูกต้อง เพราะเมื่อส่งคะแนนแล้วจะไม่สามารถแก้ไขได้",
+  message: "ระบบจะตรวจสอบสิทธิ์ผ่านอีเมลของโรงเรียนเท่านั้น เพื่อป้องกันการลงคะแนนซ้ำ ระบบจะไม่เปิดเผยตัวตนหรือคำตอบรายบุคคลต่อสาธารณะ โปรดตรวจสอบตัวเลือกให้ถูกต้อง เพราะเมื่อส่งคะแนนแล้วจะไม่สามารถแก้ไขได้",
+  highlightMessage: true,
   confirmText: "รับทราบและดำเนินการต่อ",
  });
 }

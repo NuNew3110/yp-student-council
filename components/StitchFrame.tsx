@@ -1670,7 +1670,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
  const title=doc.getElementById("org-title")||main.querySelector("h1");if(title)title.textContent="โครงสร้างสภานักเรียน";
  doc.getElementById("org-subtitle")?.remove();
  doc.querySelector("#header-year-select")?.previousElementSibling?.remove();doc.querySelector("#header-year-select")?.remove();
- const oldYearControl=doc.querySelector("#archive-year-select");const oldYearControlWrap=oldYearControl?.closest("div");if(doc.getElementById("org-title"))oldYearControlWrap?.parentElement?.remove();else oldYearControlWrap?.remove();
+ doc.querySelector("#archive-year-select")?.closest("div.flex.flex-wrap")?.querySelector("button")?.remove();
  doc.querySelector("#archive-drawer")?.remove();
 
  // Restore the organization chart as a live view of organizationMembers.
@@ -1680,6 +1680,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
   chart.classList.remove("hidden");chart.style.display="";chart.replaceChildren();
   chart.className="grid gap-5 rounded-2xl border border-[#eaddea] bg-white p-4 sm:p-6";
   const heading=doc.createElement("h2");heading.className="text-lg font-bold text-[#211C8A]";heading.textContent="ผังโครงสร้างการบริหารงานคณะกรรมการสภานักเรียน";chart.appendChild(heading);
+  const yearPicker=doc.createElement("div");yearPicker.className="flex flex-wrap items-center gap-2";const yearLabel=doc.createElement("label");yearLabel.className="text-sm font-medium text-[#55465b]";yearLabel.textContent="เลือกปีการศึกษา";const yearSelect=doc.createElement("select");yearSelect.className="rounded-xl border border-[#eaddea] bg-white px-3 py-2 text-sm font-semibold text-[#94007D]";yearSelect.setAttribute("aria-label","เลือกปีการศึกษาของแผนผัง");available.forEach(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;yearSelect.appendChild(option);});yearSelect.value=year;yearSelect.addEventListener("change",()=>{state.__ypOrgSelectedYear=yearSelect.value;renderOrganization(doc,rows,centralYears,activeAcademicYear);});yearPicker.append(yearLabel,yearSelect);chart.appendChild(yearPicker);
   const makeCard=(member:PublicRow)=>{
    const card=doc.createElement("article");card.className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#eaddea] bg-[#fffafd] p-3 sm:p-4";
    const url=resolvePublicImageUrl(String(member.imageUrl||""),doc);

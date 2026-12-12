@@ -1705,7 +1705,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    president.forEach(member=>center.appendChild(makeCard(member)));
    center.appendChild(makeLine("h-7 w-px bg-[#b65a9b]"));
    const sideRow=doc.createElement("div");sideRow.className="relative grid w-full grid-cols-[minmax(0,1fr)_12px_minmax(0,0.5fr)] items-stretch gap-2 sm:gap-4";
-   const advisors=doc.createElement("section");advisors.className="relative z-10 grid min-w-0 content-center gap-2 rounded-xl border border-[#eaddea] bg-white p-3 sm:p-4";
+   const advisors=doc.createElement("section");advisors.className="relative z-10 grid w-full max-w-[280px] justify-self-start min-w-0 content-center gap-2 rounded-xl border border-[#eaddea] bg-white p-3 sm:p-4";
    const advisorTitle=doc.createElement("h3");advisorTitle.className="text-xs font-bold text-[#94007D]";advisorTitle.textContent="คณะที่ปรึกษาและระดับชั้น";advisors.appendChild(advisorTitle);
    const advisorPositions=["ผู้บริหารสถานศึกษา","ครูที่ปรึกษาสภานักเรียน","คณะกรรมการที่ปรึกษาสภานักเรียน","คณะกรรมการระดับชั้น"];
    const advisorList=doc.createElement("ul");advisorList.className="grid gap-2 text-xs leading-relaxed text-[#55465b] sm:text-sm";

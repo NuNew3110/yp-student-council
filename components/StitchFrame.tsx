@@ -1413,6 +1413,41 @@ function updateVotingAuthUI(doc: Document, user: User | null) {
  if (button) button.textContent = user ? "ออกจากระบบ" : "เข้าสู่ระบบด้วย Google";
 }
 
+function showSchoolEmailRequiredModal(doc:Document,user:User){
+ const state=doc as Document & {__ypSchoolEmailModal?:HTMLElement;__ypSchoolEmailLoginPending?:boolean};
+ const email=(user.email||"").toLowerCase();
+ if(user.emailVerified&&email.endsWith("@yantakao.ac.th")){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;return;}
+ if(state.__ypSchoolEmailModal)return;
+ const overlay=doc.createElement("div");
+ overlay.setAttribute("role","presentation");
+ overlay.style.cssText="position:fixed;inset:0;z-index:2147483601;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(22,12,32,.72);backdrop-filter:blur(7px)";
+ const panel=doc.createElement("section");
+ panel.setAttribute("role","alertdialog");panel.setAttribute("aria-modal","true");
+ panel.style.cssText="width:min(100%,480px);border:1px solid #f0d5e9;border-radius:24px;background:#fff;padding:clamp(24px,5vw,34px);box-shadow:0 24px 90px rgba(20,8,30,.34);font-family:sans-serif;text-align:center";
+ const icon=doc.createElement("div");icon.textContent="!";icon.style.cssText="width:54px;height:54px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#fff0f8;color:#94007D;font-size:32px;font-weight:800";
+ const title=doc.createElement("h2");title.textContent="กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียน";title.style.cssText="margin:0 0 12px;color:#211C8A;font-size:21px;font-weight:800;line-height:1.45";
+ const message=doc.createElement("p");message.textContent="ขณะนี้คุณเข้าสู่ระบบด้วยอีเมลอื่นที่ไม่ใช่อีเมลโรงเรียน โปรดเข้าสู่ระบบใหม่ด้วยบัญชี Google ที่ลงท้ายด้วย @yantakao.ac.th และต้องเป็นบัญชีที่ยืนยันอีเมลแล้ว";message.style.cssText="margin:0;color:#55465b;font-size:14px;line-height:1.9;overflow-wrap:anywhere";
+ const current=doc.createElement("p");current.textContent="บัญชีที่ใช้อยู่: "+(user.email||"ไม่พบอีเมล");current.style.cssText="margin:12px 0 0;color:#94007D;font-size:13px;font-weight:700;overflow-wrap:anywhere";
+ const error=doc.createElement("p");error.setAttribute("role","status");error.style.cssText="min-height:20px;margin:10px 0 0;color:#b42318;font-size:13px";
+ const login=doc.createElement("button");login.type="button";login.textContent="เข้าสู่ระบบด้วยอีเมลโรงเรียน";login.style.cssText="width:100%;min-height:48px;margin-top:20px;padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#a00083,#6e168f);color:#fff;font-size:14px;font-weight:800;cursor:pointer";
+ login.addEventListener("click",async()=>{
+  if(state.__ypSchoolEmailLoginPending||!auth)return;
+  state.__ypSchoolEmailLoginPending=true;login.disabled=true;login.textContent="กำลังเข้าสู่ระบบ...";
+  try{
+   if(auth.currentUser)await signOut(auth);
+   const credential=await signInWithPopup(auth,googleProvider);
+   const nextEmail=(credential.user.email||"").toLowerCase();
+   if(!credential.user.emailVerified||!nextEmail.endsWith("@yantakao.ac.th")){
+    await signOut(auth);
+    error.textContent="บัญชีที่เลือกยังไม่ใช่อีเมลโรงเรียนที่ได้รับอนุญาต กรุณาลองอีกครั้ง";
+    login.textContent="ลองเข้าสู่ระบบอีกครั้ง";
+   }else{overlay.remove();state.__ypSchoolEmailModal=undefined;}
+  }catch(e){error.textContent=e instanceof Error?e.message:"เข้าสู่ระบบไม่สำเร็จ กรุณาลองอีกครั้ง";login.textContent="ลองเข้าสู่ระบบอีกครั้ง";}
+  finally{state.__ypSchoolEmailLoginPending=false;login.disabled=false;}
+ });
+ panel.append(icon,title,message,current,error,login);overlay.appendChild(panel);doc.body.appendChild(overlay);state.__ypSchoolEmailModal=overlay;login.focus();
+}
+
 function parseClientPollDate(value: unknown): number | null {
  if (typeof value !== "string" || !value.trim()) return null;
  const raw = value.trim();
@@ -2436,7 +2471,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         votingItems=polls;
         renderVotingHub(frameDoc,polls,activeAcademicYear);
       }) : () => {};
-      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>{updateVotingAuthUI(frameDoc,user);const state=frameDoc as Document & {__ypVotingPolls?:PublicRow[];__ypSelectedPollId?:string};renderActivePoll(frameDoc,(state.__ypVotingPolls||[]).find(p=>p.id===state.__ypSelectedPollId));}) : () => {};
+      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>{updateVotingAuthUI(frameDoc,user);if(user)showSchoolEmailRequiredModal(frameDoc,user);else{const state=frameDoc as Document & {__ypSchoolEmailModal?:HTMLElement};if(!state.__ypSchoolEmailLoginPending){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;}}const state=frameDoc as Document & {__ypVotingPolls?:PublicRow[];__ypSelectedPollId?:string};renderActivePoll(frameDoc,(state.__ypVotingPolls||[]).find(p=>p.id===state.__ypSelectedPollId));}) : () => {};
       const stopText = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>
           typeof item.originalText === "string" && typeof item.replacementText === "string"

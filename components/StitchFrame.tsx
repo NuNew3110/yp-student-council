@@ -1716,7 +1716,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    const secretaryRows=byDepartment("ฝ่ายเลขานุการ");
    const secretary=secretaryRows.find(x=>/เลขานุการ/.test(String(x.position||""))&&!/ผู้ช่วย/.test(String(x.position||"")));
    const assistantSecretary=secretaryRows.find(x=>/ผู้ช่วย.*เลขานุการ/.test(String(x.position||"")));
-   [secretary,...secretaryRows.filter(x=>x!==secretary&&x!==assistantSecretary&&!/ผู้ช่วย.*เลขานุการ/.test(String(x.position||""))),assistantSecretary].filter(Boolean).forEach((member,index)=>{
+   [secretary,assistantSecretary].filter(Boolean).forEach((member,index)=>{
      if(index>0)secretaries.appendChild(makeLine("mx-auto h-5 w-px bg-[#b65a9b]"));
      secretaries.appendChild(makeCard(member as PublicRow));
    });

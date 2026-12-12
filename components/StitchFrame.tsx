@@ -1136,17 +1136,18 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
   if (!yearControl) {
     const wrap = doc.createElement("div");
     wrap.dataset.ypPolicyYearControl = "true";
-    wrap.className = "mb-3 flex items-center justify-end gap-2";
+    wrap.className = "mt-2 flex items-center justify-end gap-3";
     const label = doc.createElement("label");
-    label.className = "text-sm font-semibold text-light-on-surface";
+    label.className = "text-sm font-semibold text-light-on-surface whitespace-nowrap";
     label.textContent = "ดูปีการศึกษา";
     yearControl = doc.createElement("select");
     yearControl.dataset.ypPolicyYearSelect = "true";
     yearControl.className = "min-w-40 rounded-xl border border-light-outline-variant bg-white px-3 py-2 text-sm text-light-on-surface shadow-sm focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary/20";
     yearControl.setAttribute("aria-label", "เลือกปีการศึกษาที่ต้องการดู");
-    label.appendChild(yearControl);
-    wrap.appendChild(label);
-    list.parentElement?.insertBefore(wrap, list);
+    wrap.append(label, yearControl);
+    const headingSection = doc.querySelector<HTMLElement>("main h1")?.closest("section");
+    if (headingSection) headingSection.appendChild(wrap);
+    else list.parentElement?.insertBefore(wrap, list);
   }
   if (yearControl) {
     yearControl.replaceChildren(...years.map((year) => {

@@ -1682,12 +1682,52 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
   chart.className="grid gap-5 rounded-2xl border border-[#eaddea] bg-white p-4 sm:p-6";
   const heading=doc.createElement("h2");heading.className="text-lg font-bold text-[#211C8A]";heading.textContent="ผังโครงสร้างการบริหารงานคณะกรรมการสภานักเรียน";chart.appendChild(heading);
   const yearPicker=doc.createElement("div");yearPicker.className="flex flex-wrap items-center gap-3";const yearLabel=doc.createElement("label");yearLabel.className="text-sm font-medium text-[#55465b]";yearLabel.textContent="เลือกปีการศึกษา";const yearSelect=doc.createElement("select");yearSelect.className="w-[150px] max-w-full rounded-xl border border-[#eaddea] bg-white px-3 py-2 text-sm font-semibold text-[#94007D]";yearSelect.setAttribute("aria-label","เลือกปีการศึกษาของแผนผัง");available.forEach(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;yearSelect.appendChild(option);});yearSelect.value=year;yearSelect.addEventListener("change",()=>{state.__ypOrgSelectedYear=yearSelect.value;renderOrganization(doc,rows,centralYears,activeAcademicYear);});yearPicker.append(yearLabel,yearSelect);chart.appendChild(yearPicker);
+  const ensureProfileStyles=()=>{
+   if(doc.getElementById("yp-org-profile-motion"))return;
+   const style=doc.createElement("style");style.id="yp-org-profile-motion";
+   style.textContent=`
+    @keyframes ypOrgOverlayIn{from{opacity:0}to{opacity:1}}
+    @keyframes ypOrgProfileIn{from{opacity:0;transform:translateY(22px) scale(.82)}to{opacity:1;transform:translateY(0) scale(1)}}
+    #yp-org-profile-overlay{animation:ypOrgOverlayIn .22s ease both}
+    #yp-org-profile-panel{animation:ypOrgProfileIn .38s cubic-bezier(.2,.8,.2,1) both}
+    @media(prefers-reduced-motion:reduce){#yp-org-profile-overlay,#yp-org-profile-panel{animation:none!important}}
+   `;
+   doc.head.appendChild(style);
+  };
+  const openProfile=(member:PublicRow)=>{
+   ensureProfileStyles();doc.getElementById("yp-org-profile-overlay")?.remove();
+   const overlay=doc.createElement("div");overlay.id="yp-org-profile-overlay";
+   overlay.className="fixed inset-0 z-[2147483000] flex items-center justify-center bg-[#171126]/65 p-3 backdrop-blur-sm sm:p-6";
+   const panel=doc.createElement("section");panel.id="yp-org-profile-panel";
+   panel.className="relative flex max-h-[92dvh] w-full max-w-5xl flex-col items-center justify-center gap-5 overflow-y-auto rounded-3xl border border-white/70 bg-[#fffafd] p-6 text-center shadow-2xl sm:gap-7 sm:p-10";
+   panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
+   panel.setAttribute("aria-label","รายละเอียดสมาชิก "+String(member.fullName||member.position||"สภานักเรียน"));
+   const close=doc.createElement("button");close.type="button";close.textContent="×";
+   close.className="absolute right-4 top-3 grid size-11 place-items-center rounded-full bg-[#fbedf7] text-3xl leading-none text-[#94007D]";
+   close.setAttribute("aria-label","ปิดรายละเอียดสมาชิก");
+   const closeProfile=()=>{overlay.remove();doc.removeEventListener("keydown",onKeyDown);};
+   const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")closeProfile();};
+   close.addEventListener("click",closeProfile);
+   overlay.addEventListener("click",event=>{if(event.target===overlay)closeProfile();});
+   const url=resolvePublicImageUrl(String(member.imageUrl||""),doc);
+   if(url){const photo=doc.createElement("img");photo.src=url;photo.alt=String(member.fullName||"สมาชิกสภานักเรียน");photo.className="size-36 rounded-2xl object-cover shadow-lg sm:size-52";panel.appendChild(photo);}
+   else{const fallback=doc.createElement("div");fallback.className="grid size-36 place-items-center rounded-2xl bg-[#FFECF5] text-5xl font-bold text-[#94007D] sm:size-52";fallback.textContent=String(member.fullName||member.position||"ส").slice(0,1);panel.appendChild(fallback);}
+   const position=doc.createElement("p");position.className="text-base font-semibold text-[#94007D] sm:text-lg";position.textContent=String(member.position||"สมาชิกสภานักเรียน");
+   const name=doc.createElement("h2");name.className="break-words text-2xl font-bold text-[#211C8A] sm:text-4xl";name.textContent=String(member.fullName||"ยังไม่ระบุชื่อ");
+   const classroom=doc.createElement("p");classroom.className="text-base text-[#817584] sm:text-lg";classroom.textContent=String(member.className||"");
+   panel.append(close,position,name,classroom);overlay.appendChild(panel);doc.body.appendChild(overlay);
+   doc.addEventListener("keydown",onKeyDown);close.focus();
+  };
   const makeCard=(member:PublicRow)=>{
-   const card=doc.createElement("article");card.className="flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-[#eaddea] bg-[#fffafd] p-3 text-center sm:p-4";
+   const card=doc.createElement("article");card.className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#eaddea] bg-[#fffafd] p-3 text-left transition hover:-translate-y-0.5 hover:shadow-md sm:p-4";
+   card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-haspopup","dialog");
+   const open=()=>openProfile(member);
+   card.addEventListener("click",open);
+   card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
    const url=resolvePublicImageUrl(String(member.imageUrl||""),doc);
    if(url){const photo=doc.createElement("img");photo.src=url;photo.alt=String(member.fullName||member.position||"สมาชิกสภานักเรียน");photo.loading="lazy";photo.className="size-14 shrink-0 rounded-xl object-cover sm:size-16";card.appendChild(photo);}
    else{const fallback=doc.createElement("div");fallback.className="grid size-14 shrink-0 place-items-center rounded-xl bg-[#FFECF5] text-xl font-bold text-[#94007D] sm:size-16";fallback.textContent=String(member.fullName||member.position||"ส").slice(0,1);card.appendChild(fallback);}
-   const info=doc.createElement("div");info.className="w-full min-w-0 text-center";const position=doc.createElement("p");position.className="text-xs font-semibold text-[#94007D]";position.textContent=String(member.position||"สมาชิกสภานักเรียน");const name=doc.createElement("h3");name.className="mt-1 break-words font-semibold text-[#211C8A]";name.textContent=String(member.fullName||"ยังไม่ระบุชื่อ");const classroom=doc.createElement("p");classroom.className="mt-1 text-xs text-[#817584]";classroom.textContent=String(member.className||"");info.append(position,name,classroom);card.appendChild(info);return card;
+   const info=doc.createElement("div");info.className="min-w-0";const position=doc.createElement("p");position.className="text-xs font-semibold text-[#94007D]";position.textContent=String(member.position||"สมาชิกสภานักเรียน");const name=doc.createElement("h3");name.className="mt-1 break-words font-semibold text-[#211C8A]";name.textContent=String(member.fullName||"ยังไม่ระบุชื่อ");const classroom=doc.createElement("p");classroom.className="mt-1 text-xs text-[#817584]";classroom.textContent=String(member.className||"");info.append(position,name,classroom);card.appendChild(info);return card;
   };
   const addConnector=()=>{const line=doc.createElement("div");line.className="mx-auto h-6 w-px bg-[#c9b7ca]";chart.appendChild(line);};
   const addGroup=(members:PublicRow[],layout="grid")=>{
@@ -1723,7 +1763,16 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    const secretaryStack=doc.createElement("div");secretaryStack.className="relative z-10 flex min-w-0 flex-col items-stretch justify-center gap-0";
    const compactSecretaryCard=(member:PublicRow)=>{
      const card=makeCard(member);
-     card.className="flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-[#eaddea] bg-[#fffafd] p-3 text-center";
+     card.className="flex min-w-0 items-center gap-2 rounded-lg border border-[#eaddea] bg-[#fffafd] p-2 text-left";
+     card.querySelector("img, div.size-14")?.classList.remove("size-14","sm:size-16","rounded-xl");
+     const photo=card.querySelector("img, div");
+     if(photo)photo.className="size-10 shrink-0 rounded-lg object-cover";
+     const position=card.querySelector("p");
+     if(position)position.className="text-[11px] font-semibold leading-snug text-[#94007D]";
+     const name=card.querySelector("h3");
+     if(name)name.className="mt-0.5 break-words text-sm font-semibold leading-snug text-[#211C8A]";
+     const classroom=card.querySelectorAll("p")[1];
+     if(classroom)classroom.className="mt-0.5 text-[10px] leading-snug text-[#817584]";
      return card;
    };
    if(secretary)secretaryStack.appendChild(compactSecretaryCard(secretary));

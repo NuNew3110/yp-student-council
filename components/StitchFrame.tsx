@@ -1045,6 +1045,17 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[], selectedYear =
   }
 }
 
+function setAnimatedProgress(doc: Document, bar: HTMLElement, progress: number) {
+  if (!doc.getElementById("yp-progress-motion-style")) {
+    const style = doc.createElement("style");
+    style.id = "yp-progress-motion-style";
+    style.textContent = `@keyframes ypProgressWave{0%{background-position:100% 0}100%{background-position:-100% 0}}.yp-progress-wave{background-image:linear-gradient(100deg,#94007D 0%,#B51A9A 38%,#F4B7E5 50%,#B51A9A 62%,#94007D 100%)!important;background-size:220% 100%!important;animation:ypProgressWave 3.2s ease-in-out infinite;transition:width .9s cubic-bezier(.22,.75,.25,1)}@media(prefers-reduced-motion:reduce){.yp-progress-wave{animation:none;transition:none}}`;
+    doc.head.appendChild(style);
+  }
+  bar.classList.add("yp-progress-wave");
+  bar.style.width = Math.max(0, Math.min(100, progress)) + "%";
+}
+
 function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYear = "") {
   const list = doc.querySelector<HTMLElement>("[data-yp-project-list]");
   const template = list?.querySelector<HTMLElement>("article.project-card");
@@ -1075,7 +1086,7 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     card.style.display = "";
     const progress = Math.max(0, Math.min(100, Number(row.progress) || 0));
     const status = String(row.status || "upcoming");
-    const statusLabel = status === "completed" ? "เสร็จสิ้น" : status === "in-progress" ? "กำลังดำเนินการ" : status === "upcoming" ? "วางแผน" : status;
+    const statusLabel = status === "completed" || status === "สำเร็จ" ? "เสร็จสิ้น" : status === "in-progress" || status === "กำลังดำเนินการ" ? "กำลังดำเนินการ" : status === "upcoming" || status === "วางแผน" ? "วางแผน" : status === "ระงับ" ? "ระงับ" : status;
     const badge = card.querySelector<HTMLElement>(".badge-status");
     if (badge) badge.textContent = statusLabel;
     const percentage = Array.from(card.querySelectorAll<HTMLElement>("span")).find((node) => /%/.test(node.textContent || ""));
@@ -1084,11 +1095,11 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     if (title) title.textContent = String(row.title || "โครงการ");
     const description = card.querySelector<HTMLElement>("p");
     if (description) {
-      const details = [row.description, row.department ? "ฝ่ายรับผิดชอบ: " + row.department : "", row.owner ? "ผู้รับผิดชอบ: " + row.owner : ""].filter(Boolean);
+      const details = [row.description, row.department ? "ฝ่ายรับผิดชอบ: " + row.department : "", row.owner ? (row.department ? "ผู้รับผิดชอบ: " : "ฝ่ายรับผิดชอบ: ") + row.owner : ""].filter(Boolean);
       description.textContent = details.join(" • ");
     }
     const bar = card.querySelector<HTMLElement>(".h-full");
-    if (bar) bar.style.width = progress + "%";
+    if (bar) setAnimatedProgress(doc, bar, progress);
     const evidence = String(row.evidenceUrl || row.coverImage || "");
     const safeEvidence = resolvePublicImageUrl(evidence, doc);
     const image = card.querySelector<HTMLImageElement>("img");
@@ -1167,9 +1178,11 @@ function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], proj
       const details = [item.description, item.owner ? "ฝ่ายรับผิดชอบ: " + item.owner : ""].filter(Boolean);
       paragraph.textContent = details.join(" • ");
     }
-    card.querySelector<HTMLElement>(".h-full")?.parentElement?.remove();
+    const progress = Math.max(0, Math.min(100, Number(item.progress) || 0));
+    const progressBar = card.querySelector<HTMLElement>(".h-full");
+    if (progressBar) setAnimatedProgress(doc, progressBar, progress);
     const progressText = Array.from(card.querySelectorAll<HTMLElement>("span")).find((node) => /ความคืบหน้า|\d+%/.test(node.textContent || ""));
-    progressText?.parentElement?.remove();
+    if (progressText) progressText.textContent = progress + "%";
     card.querySelector("footer")?.remove();
     card.querySelector("a[href],button")?.remove();
     grid.appendChild(card);
@@ -1821,7 +1834,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const renderPageRows=()=>{
         if(pageKey==="policies"){
           renderPublicCards(frameDoc,"policies",publicRows,publicYears,activeAcademicYear);
-          renderPolicyProjects(frameDoc,projectRows,activeAcademicYear);
+          renderPolicyProjects(frameDoc,[...publicRows,...projectRows],activeAcademicYear);
           return;
         }
         if(pageKey==="faq")renderFaq(frameDoc,publicRows,faqCategories);else if(pageKey!=="calendar"&&pageConfig)renderPublicCards(frameDoc,pageKey,publicRows,publicYears,activeAcademicYear);

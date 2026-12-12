@@ -1422,7 +1422,44 @@ function parseClientPollDate(value: unknown): number | null {
  return Number.isNaN(date.getTime()) ? null : date.getTime();
 }
 
+function showVotingModal(doc: Document, options: { title: string; message: string; confirmText: string; cancelText?: string; }): Promise<boolean> {
+ return new Promise((resolve) => {
+  const overlay = doc.createElement("div");
+  overlay.setAttribute("role", "presentation");
+  overlay.style.cssText = "position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(22,12,32,.68);backdrop-filter:blur(7px)";
+  const panel = doc.createElement("section");
+  panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true"); panel.setAttribute("aria-labelledby", "yp-voting-modal-title");
+  panel.style.cssText = "width:min(100%,520px);max-height:90vh;overflow:auto;border:1px solid #f0d5e9;border-radius:26px;background:#fff;padding:clamp(24px,5vw,36px);box-shadow:0 24px 90px rgba(20,8,30,.34);font-family:sans-serif;text-align:center";
+  const icon = doc.createElement("div"); icon.textContent = "!"; icon.setAttribute("aria-hidden", "true");
+  icon.style.cssText = "width:58px;height:58px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:#fff0f8;color:#94007D;font-size:34px;font-weight:800;border:1px solid #f3cce6";
+  const title = doc.createElement("h2"); title.id = "yp-voting-modal-title"; title.textContent = options.title;
+  title.style.cssText = "margin:0 0 14px;color:#211C8A;font-size:clamp(20px,4vw,25px);font-weight:800;line-height:1.4";
+  const message = doc.createElement("p"); message.textContent = options.message;
+  message.style.cssText = "margin:0;color:#4b4050;font-size:15px;line-height:1.9;white-space:pre-line";
+  const actions = doc.createElement("div"); actions.style.cssText = "display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px";
+  const finish = (confirmed: boolean) => { overlay.remove(); resolve(confirmed); };
+  if (options.cancelText) { const cancel = doc.createElement("button"); cancel.type = "button"; cancel.textContent = options.cancelText;
+   cancel.style.cssText = "min-height:46px;padding:11px 20px;border:1px solid #dfd3e2;border-radius:999px;background:#fff;color:#51445a;font-size:14px;font-weight:700;cursor:pointer";
+   cancel.addEventListener("click", () => finish(false)); actions.appendChild(cancel); }
+  const confirm = doc.createElement("button"); confirm.type = "button"; confirm.textContent = options.confirmText;
+  confirm.style.cssText = "min-height:46px;padding:11px 24px;border:0;border-radius:999px;background:linear-gradient(135deg,#a00083,#6e168f);color:#fff;font-size:14px;font-weight:800;box-shadow:0 7px 20px rgba(148,0,125,.24);cursor:pointer";
+  confirm.addEventListener("click", () => finish(true)); actions.appendChild(confirm);
+  panel.append(icon, title, message, actions); overlay.appendChild(panel); doc.body.appendChild(overlay); confirm.focus();
+ });
+}
+
+function showVotingPrivacyNotice(doc: Document) {
+ const state = doc.documentElement.dataset;
+ if (state.ypVotingNoticeShown === "true") return;
+ state.ypVotingNoticeShown = "true";
+ void showVotingModal(doc, {
+  title: "โปรดอ่านก่อนใช้สิทธิ์ลงคะแนน",
+  message: "ระบบจะตรวจสอบสิทธิ์ผ่านอีเมลของโรงเรียนเท่านั้น เพื่อป้องกันการลงคะแนนซ้ำ\n\nระบบจะไม่เปิดเผยตัวตนหรือคำตอบรายบุคคลต่อสาธารณะ\n\nโปรดตรวจสอบตัวเลือกให้ถูกต้อง เพราะเมื่อส่งคะแนนแล้วจะไม่สามารถแก้ไขได้",
+  confirmText: "รับทราบและดำเนินการต่อ",
+ });
+}
 function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
+ showVotingPrivacyNotice(doc);
  const main=doc.querySelector("main");if(!main)return;
  let hub=doc.querySelector<HTMLElement>("[data-yp-voting-hub]");
  if(!hub||hub.parentElement!==main){hub?.remove();hub=doc.createElement("section");hub.dataset.ypVotingHub="true";hub.className="mb-8 grid gap-4";const heading=doc.createElement("h2");heading.className="text-xl font-bold text-[#211C8A]";heading.textContent="เลือกหัวข้อที่ต้องการโหวต";const cards=doc.createElement("div");cards.dataset.ypVotingCards="true";cards.className="grid gap-3 md:grid-cols-2";hub.append(heading,cards);const voteSection=main.querySelector("#vote-form")?.closest("section");const anchor=voteSection?Array.from(main.children).find(child=>child===voteSection||child.contains(voteSection)):main.firstChild;main.insertBefore(hub,anchor??null);}
@@ -1531,6 +1568,9 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
    if(!auth||!firebaseApp){if(message)message.textContent="ระบบยืนยันตัวตนยังไม่พร้อมใช้งาน";return;}
    const selected=form?.querySelector<HTMLInputElement>('input[name="poll_theme"]:checked');
    if(!selected){if(message)message.textContent="กรุณาเลือกตัวเลือกก่อนยืนยัน";return;}
+   const selectedOption=options[Number(selected.value)]||"ตัวเลือกที่เลือก";
+   const confirmed=await showVotingModal(doc,{title:"ยืนยันการส่งคะแนน",message:"คุณเลือก: "+selectedOption+" — เมื่อยืนยันส่งคะแนนแล้ว จะไม่สามารถแก้ไขหรือเปลี่ยนคำตอบได้ ต้องการยืนยันหรือไม่?",confirmText:"ยืนยันส่งคะแนน",cancelText:"กลับไปตรวจสอบ"});
+   if(!confirmed)return;
    button.disabled=true;button.textContent="กำลังบันทึกคะแนน...";
    try{
     let user=auth.currentUser;

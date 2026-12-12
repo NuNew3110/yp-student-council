@@ -1437,20 +1437,20 @@ function showVotingModal(doc: Document, options: { title: string; message: strin
   const message = doc.createElement("div");
   message.style.cssText = "margin:0;color:#4b4050;font-size:15px;line-height:1.9;text-align:left";
   if (options.highlightMessage) {
-   const addLine = (parts: Array<{ text: string; highlight?: boolean }>) => {
-    const line = doc.createElement("p"); line.style.cssText = "margin:0 0 12px";
-    parts.forEach((part) => {
-     if (part.highlight) {
-      const mark = doc.createElement("span"); mark.textContent = part.text;
-      mark.style.cssText = "display:inline;background:#FCE7F6;color:#94007D;font-weight:800;padding:2px 5px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone";
-      line.appendChild(mark);
-     } else line.appendChild(doc.createTextNode(part.text));
-    });
-    message.appendChild(line);
+   const line = doc.createElement("p");
+   const addText = (text: string) => line.appendChild(doc.createTextNode(text));
+   const addHighlight = (text: string) => {
+    const mark = doc.createElement("span"); mark.textContent = text;
+    mark.style.cssText = "display:inline;background:#FCE7F6;color:#94007D;font-weight:800;padding:2px 5px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone";
+    line.appendChild(mark);
    };
-   addLine([{ text: "ระบบจะตรวจสอบสิทธิ์ผ่าน " }, { text: "อีเมลของโรงเรียนเท่านั้น", highlight: true }, { text: " เพื่อป้องกันการลงคะแนนซ้ำ" }]);
-   addLine([{ text: "ระบบจะ " }, { text: "ไม่เปิดเผยตัวตนหรือคำตอบรายบุคคลต่อสาธารณะ", highlight: true }]);
-   addLine([{ text: "โปรดตรวจสอบตัวเลือกให้ถูกต้อง เพราะเมื่อส่งคะแนนแล้ว " }, { text: "จะไม่สามารถแก้ไขได้", highlight: true }]);
+   addText("ระบบจะตรวจสอบสิทธิ์ผ่าน ");
+   addHighlight("อีเมลของโรงเรียนเท่านั้น");
+   addText(" เพื่อป้องกันการลงคะแนนซ้ำ ระบบจะ ");
+   addHighlight("ไม่เปิดเผยตัวตนหรือคำตอบรายบุคคลต่อสาธารณะ");
+   addText(" โปรดตรวจสอบตัวเลือกให้ถูกต้อง เพราะเมื่อส่งคะแนนแล้ว ");
+   addHighlight("จะไม่สามารถแก้ไขได้");
+   message.appendChild(line);
   } else {
    message.textContent = options.message;
   }

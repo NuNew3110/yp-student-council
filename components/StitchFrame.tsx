@@ -2327,12 +2327,12 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           renderHomeAnnualActivities(frameDoc, homePolicyItems, homeProjectItems, activeAcademicYear);
         }
       };
-      const stopHomePolicies = pageKey === "home" ? onSnapshot(collection(firestore, "policies"), (snapshot) => {
+      const stopHomePolicies = pageKey === "home" ? onSnapshot(query(collection(firestore, "policies"), or(where("status", "==", "published"), where("visible", "==", true))), (snapshot) => {
         homePolicyItems = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as PublicRow));
         homePoliciesReady = true;
         renderHomePolicyActivities();
       }, (error) => console.error("Homepage policy subscription failed:", error)) : () => {};
-      const stopHomeProjects = pageKey === "home" ? onSnapshot(collection(firestore, "projects"), (snapshot) => {
+      const stopHomeProjects = pageKey === "home" ? onSnapshot(query(collection(firestore, "projects"), or(where("status", "==", "published"), where("visible", "==", true))), (snapshot) => {
         homeProjectItems = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as PublicRow));
         homeProjectsReady = true;
         renderHomePolicyActivities();
@@ -2379,7 +2379,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           mergeCalendarHolidays(calendarDoc.__ypCalendarAutomaticHolidays || []),
         );
       };
-      const publicSource = pageConfig ? (pageKey === "policies" ? collection(firestore, pageConfig.collection) : pageKey === "past-activities" ? query(collection(firestore, pageConfig.collection), or(where("status", "==", "published"), where("visible", "==", true))) : query(collection(firestore, pageConfig.collection), where("visible", "==", true))) : null;
+      const publicSource = pageConfig ? (pageKey === "policies" ? query(collection(firestore, pageConfig.collection), or(where("status", "==", "published"), where("visible", "==", true))) : pageKey === "past-activities" ? query(collection(firestore, pageConfig.collection), or(where("status", "==", "published"), where("visible", "==", true))) : query(collection(firestore, pageConfig.collection), where("visible", "==", true))) : null;
       const stopPublicCollection = publicSource ? onSnapshot(publicSource, (snapshot) => {
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));publicRows=pageKey==="past-activities"?rows.filter(row=>row.status==="published"||row.visible===true||(row.visible===undefined&&!row.status)).map(row=>({...row,visible:true})):rows;
         if (pageKey === "calendar") {
@@ -2430,7 +2430,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         },
       ) : () => {};
       const stopPolicyProjects = pageKey === "policies" ? onSnapshot(
-        collection(firestore, "projects"),
+        query(collection(firestore, "projects"), or(where("status", "==", "published"), where("visible", "==", true))),
         (snapshot) => {
           projectRows = snapshot.docs.map(item => ({ id: item.id, ...item.data() } as PublicRow));
           renderPageRows();

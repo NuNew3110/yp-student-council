@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { collection, onSnapshot, or, query, where } from "firebase/firestore";
+import { collection, doc, onSnapshot, or, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
 type News = {
@@ -111,10 +111,22 @@ export default function PublicNewsList({ type = "กิจกรรม" }: { typ
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [now, setNow] = useState(() => Date.now());
+  const [activeAcademicYear, setActiveAcademicYear] = useState("");
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!db) return;
+    return onSnapshot(doc(db, "settings", "global"), (snapshot) => {
+      const configuredYear = String(snapshot.data()?.activeAcademicYear || "");
+      setActiveAcademicYear(/^25\\d{2}$/.test(configuredYear) ? configuredYear : "");
+    }, (snapshotError) => {
+      console.error("Could not load the active academic year:", snapshotError);
+      setActiveAcademicYear("");
+    });
   }, []);
 
   useEffect(() => {
@@ -144,12 +156,15 @@ export default function PublicNewsList({ type = "กิจกรรม" }: { typ
   const isActivity = type === "กิจกรรม";
   const { currentItems, endedItems } = useMemo(() => {
     if (!isActivity) return { currentItems: items, endedItems: [] as News[] };
-    const current = items.filter((item) => activityEnd(item) >= now)
+    const yearItems = activeAcademicYear
+      ? items.filter((item) => !item.academicYear || String(item.academicYear) === activeAcademicYear)
+      : [];
+    const current = yearItems.filter((item) => activityEnd(item) >= now)
       .sort((a, b) => activityStart(a) - activityStart(b));
-    const ended = items.filter((item) => activityEnd(item) < now)
+    const ended = yearItems.filter((item) => activityEnd(item) < now)
       .sort((a, b) => activityEnd(b) - activityEnd(a));
     return { currentItems: current, endedItems: ended };
-  }, [items, isActivity, now]);
+  }, [items, isActivity, now, activeAcademicYear]);
 
   if (loading) {
     return <p className="mt-8 rounded-2xl bg-[#fcf9fc] p-10 text-center text-sm text-[#716b7c]">กำลังโหลด{type}...</p>;

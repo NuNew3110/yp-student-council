@@ -1524,7 +1524,7 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
   hub.className="mb-8 grid gap-4";
   const heading=doc.createElement("h2");
   heading.dataset.ypVotingHeading="true";
-  heading.className="text-2xl md:text-3xl font-extrabold leading-tight tracking-tight text-[#211C8A]";
+  heading.className="text-xl font-bold text-[#211C8A]";
   heading.textContent="เลือกหัวข้อที่ต้องการโหวต";
   const back=doc.createElement("button");
   back.type="button";
@@ -1572,7 +1572,7 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
   card.addEventListener("mouseenter",()=>{card.style.borderColor="#94007D";card.style.background="#fff5fb";});
   card.addEventListener("mouseleave",()=>{card.style.borderColor="#eaddea";card.style.background="#fff";});
   const title=doc.createElement("strong");
-  title.className="block text-base text-[#211C8A]";
+  title.className="block text-2xl md:text-3xl font-extrabold leading-snug tracking-tight text-[#211C8A]";
   title.textContent=poll.title||"หัวข้อโหวต";
   const desc=doc.createElement("span");
   desc.className="mt-2 block text-sm text-[#756879]";

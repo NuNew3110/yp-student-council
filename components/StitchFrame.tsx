@@ -1136,7 +1136,7 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
   if (!yearControl) {
     const wrap = doc.createElement("div");
     wrap.dataset.ypPolicyYearControl = "true";
-    wrap.className = "mt-2 flex items-center justify-end gap-3";
+    wrap.className = "mt-0 mb-2 flex items-center justify-end gap-4";
     const label = doc.createElement("label");
     label.className = "text-sm font-semibold text-light-on-surface whitespace-nowrap";
     label.textContent = "ดูปีการศึกษา";
@@ -1145,8 +1145,9 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     yearControl.className = "min-w-40 rounded-xl border border-light-outline-variant bg-white px-3 py-2 text-sm text-light-on-surface shadow-sm focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary/20";
     yearControl.setAttribute("aria-label", "เลือกปีการศึกษาที่ต้องการดู");
     wrap.append(label, yearControl);
-    const headingSection = doc.querySelector<HTMLElement>("main h1")?.closest("section");
-    if (headingSection) headingSection.appendChild(wrap);
+    const heading = doc.querySelector<HTMLElement>("main h1");
+    const headingSection = heading?.closest("section");
+    if (headingSection && heading) headingSection.insertBefore(wrap, heading);
     else list.parentElement?.insertBefore(wrap, list);
   }
   if (yearControl) {
@@ -1169,7 +1170,11 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
 
   const heading = doc.querySelector<HTMLElement>("main h1");
   if (heading && selectedYear) {
-    heading.textContent = "นโยบายและแผนงาน ปีการศึกษา " + selectedYear + " และความคืบหน้าการดำเนินงาน";
+    heading.replaceChildren(
+      doc.createTextNode("นโยบายและแผนงาน ปีการศึกษา " + selectedYear),
+      doc.createElement("br"),
+      doc.createTextNode("และความคืบหน้าการดำเนินงาน")
+    );
   }
 
   const visible = rows

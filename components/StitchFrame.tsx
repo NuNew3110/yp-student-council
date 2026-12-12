@@ -1027,6 +1027,69 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[], selectedYear =
   }
 }
 
+function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYear = "") {
+  const list = doc.querySelector<HTMLElement>("[data-yp-project-list]");
+  const template = list?.querySelector<HTMLElement>("article.project-card");
+  if (!list || !template) return;
+
+  const visible = rows
+    .filter((row) => row.visible !== false && (!activeAcademicYear || !row.academicYear || String(row.academicYear) === activeAcademicYear))
+    .sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
+
+  list.querySelectorAll("[data-yp-dynamic-project], [data-yp-project-empty]").forEach((node) => node.remove());
+  template.style.display = "none";
+
+  if (!visible.length) {
+    let empty = list.querySelector<HTMLElement>("[data-yp-project-empty]");
+    if (!empty) {
+      empty = doc.createElement("p");
+      empty.dataset.ypProjectEmpty = "true";
+      empty.className = "rounded-xl border border-dashed border-light-outline-variant p-6 text-center text-sm text-light-on-surface-variant";
+      list.appendChild(empty);
+    }
+    empty.textContent = "ยังไม่มีข้อมูลความคืบหน้าของโครงการในปีการศึกษานี้";
+    return;
+  }
+
+  visible.forEach((row) => {
+    const card = template.cloneNode(true) as HTMLElement;
+    card.dataset.ypDynamicProject = "true";
+    card.style.display = "";
+    const progress = Math.max(0, Math.min(100, Number(row.progress) || 0));
+    const status = String(row.status || "upcoming");
+    const statusLabel = status === "completed" ? "เสร็จสิ้น" : status === "in-progress" ? "กำลังดำเนินการ" : status === "upcoming" ? "วางแผน" : status;
+    const badge = card.querySelector<HTMLElement>(".badge-status");
+    if (badge) badge.textContent = statusLabel;
+    const percentage = Array.from(card.querySelectorAll<HTMLElement>("span")).find((node) => /%/.test(node.textContent || ""));
+    if (percentage) percentage.textContent = progress + "%";
+    const title = card.querySelector<HTMLElement>("h3");
+    if (title) title.textContent = String(row.title || "โครงการ");
+    const description = card.querySelector<HTMLElement>("p");
+    if (description) {
+      const details = [row.description, row.department ? "ฝ่ายรับผิดชอบ: " + row.department : "", row.owner ? "ผู้รับผิดชอบ: " + row.owner : ""].filter(Boolean);
+      description.textContent = details.join(" • ");
+    }
+    const bar = card.querySelector<HTMLElement>(".h-full");
+    if (bar) bar.style.width = progress + "%";
+    const evidence = String(row.evidenceUrl || row.coverImage || "");
+    const safeEvidence = resolvePublicImageUrl(evidence, doc);
+    const image = card.querySelector<HTMLImageElement>("img");
+    if (image && safeEvidence) {
+      image.src = safeEvidence;
+      image.alt = String(row.title || "ภาพหลักฐานโครงการ");
+    } else image?.remove();
+
+    const metadata = doc.createElement("p");
+    metadata.className = "text-xs text-light-on-surface-variant";
+    metadata.textContent = [
+      row.budget ? "งบประมาณ " + Number(row.budget).toLocaleString("th-TH") + " บาท" : "",
+      row.dueDate ? "กำหนดเสร็จ " + String(row.dueDate) : "",
+    ].filter(Boolean).join(" • ");
+    if (metadata.textContent) (description || title)?.after(metadata);
+    list.appendChild(card);
+  });
+}
+
 function renderHomeAnnualActivities(doc: Document, items: HomeNews[], selectedYear = "") {
   if (!selectedYear) return;
   const visible = items
@@ -1733,6 +1796,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         const render = () => {
           renderHomeAnnouncement(frameDoc, items, activeAcademicYear);
           renderHomeNews(frameDoc, items, activeAcademicYear);
+          renderHomeAnnualActivities(frameDoc, items, activeAcademicYear);
         };
         render();
       }) : () => {};
@@ -1740,8 +1804,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       let publicRows:PublicRow[]=[];let projectRows:PublicRow[]=[];let publicYears:string[]=[];let faqCategories:FaqCategoryRow[]=[];
       const renderPageRows=()=>{
         if(pageKey==="policies"){
-          const combined=[...publicRows,...projectRows.map(row=>({...row,owner:String(row.department||row.owner||""),coverImage:String(row.evidenceUrl||row.coverImage||""),status:row.status==="completed"?"สำเร็จ":row.status==="in-progress"?"กำลังดำเนินการ":row.status==="upcoming"?"วางแผน":String(row.status||"วางแผน")}))];
-          renderPublicCards(frameDoc,"policies",combined,publicYears,activeAcademicYear);
+          renderPublicCards(frameDoc,"policies",publicRows,publicYears,activeAcademicYear);
+          renderPolicyProjects(frameDoc,projectRows,activeAcademicYear);
           return;
         }
         if(pageKey==="faq")renderFaq(frameDoc,publicRows,faqCategories);else if(pageKey!=="calendar"&&pageConfig)renderPublicCards(frameDoc,pageKey,publicRows,publicYears,activeAcademicYear);

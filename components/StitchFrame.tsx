@@ -1136,7 +1136,7 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
   if (!yearControl) {
     const wrap = doc.createElement("div");
     wrap.dataset.ypPolicyYearControl = "true";
-    wrap.className = "mt-0 mb-2 flex items-center justify-end gap-4";
+    wrap.className = "mt-4 mb-4 flex items-center justify-end gap-4";
     const label = doc.createElement("label");
     label.className = "text-sm font-semibold text-light-on-surface whitespace-nowrap";
     label.textContent = "ดูปีการศึกษา";
@@ -1148,7 +1148,7 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     const heading = doc.querySelector<HTMLElement>("main h1");
     const headingParent = heading?.parentNode;
     if (heading && headingParent && heading.isConnected && headingParent.isConnected) {
-      headingParent.insertBefore(wrap, heading);
+      headingParent.insertBefore(wrap, heading.nextSibling);
     } else if (list.parentElement?.isConnected) {
       list.parentElement.insertBefore(wrap, list);
     }

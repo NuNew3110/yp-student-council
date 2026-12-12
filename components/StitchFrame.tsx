@@ -1692,7 +1692,9 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
   const addGroup=(label:string,members:PublicRow[],layout="grid")=>{
    if(!members.length)return;
    const group=doc.createElement("section");group.className="grid gap-3";
-   const sub=doc.createElement("h3");sub.className="text-sm font-bold text-[#94007D]";sub.textContent=label;group.appendChild(sub);
+   // The president's position is already shown inside the member card.
+   // Do not repeat it as a heading outside the card.
+   if(label!=="ประธานสภานักเรียน"){const sub=doc.createElement("h3");sub.className="text-sm font-bold text-[#94007D]";sub.textContent=label;group.appendChild(sub);}
    const grid=doc.createElement("div");grid.className=layout==="grid"?"grid gap-3 sm:grid-cols-2 xl:grid-cols-3":"mx-auto grid w-full max-w-md gap-3";
    members.forEach(member=>grid.appendChild(makeCard(member)));group.appendChild(grid);chart.appendChild(group);
   };

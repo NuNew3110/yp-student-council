@@ -1136,7 +1136,7 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
   if (!yearControl) {
     const wrap = doc.createElement("div");
     wrap.dataset.ypPolicyYearControl = "true";
-    wrap.className = "mt-3 mb-2 flex w-full items-center justify-start gap-4";
+    wrap.className = "mt-3 mb-0 flex w-full items-center justify-start gap-4";
     const label = doc.createElement("label");
     label.className = "text-sm font-semibold text-light-on-surface whitespace-nowrap";
     label.textContent = "ดูปีการศึกษา";

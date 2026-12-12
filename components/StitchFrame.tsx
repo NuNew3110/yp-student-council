@@ -1672,8 +1672,42 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
  doc.querySelector("#header-year-select")?.previousElementSibling?.remove();doc.querySelector("#header-year-select")?.remove();
  const oldYearControl=doc.querySelector("#archive-year-select");const oldYearControlWrap=oldYearControl?.closest("div");if(doc.getElementById("org-title"))oldYearControlWrap?.parentElement?.remove();else oldYearControlWrap?.remove();
  doc.querySelector("#archive-drawer")?.remove();
- const legacyHeading=Array.from(main.querySelectorAll("h2")).find(x=>x.textContent?.includes("ผังโครงสร้างการบริหารงานคณะกรรมการสภานักเรียน"));
- const legacySection=legacyHeading?.closest("section");if(legacySection)(legacySection as HTMLElement).style.display="none";
+
+ // Restore the organization chart as a live view of organizationMembers.
+ const chartHeading=Array.from(main.querySelectorAll("h2")).find(x=>x.textContent?.includes("ผังโครงสร้างการบริหารงานคณะกรรมการสภานักเรียน"));
+ const chart=chartHeading?.closest("section") as HTMLElement|null;
+ if(chart){
+  chart.classList.remove("hidden");chart.style.display="";chart.replaceChildren();
+  chart.className="grid gap-5 rounded-2xl border border-[#eaddea] bg-white p-4 sm:p-6";
+  const heading=doc.createElement("h2");heading.className="text-lg font-bold text-[#211C8A]";heading.textContent="ผังโครงสร้างการบริหารงานคณะกรรมการสภานักเรียน";chart.appendChild(heading);
+  const makeCard=(member:PublicRow)=>{
+   const card=doc.createElement("article");card.className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#eaddea] bg-[#fffafd] p-3 sm:p-4";
+   const url=resolvePublicImageUrl(String(member.imageUrl||""),doc);
+   if(url){const photo=doc.createElement("img");photo.src=url;photo.alt=String(member.fullName||member.position||"สมาชิกสภานักเรียน");photo.loading="lazy";photo.className="size-14 shrink-0 rounded-xl object-cover sm:size-16";card.appendChild(photo);}
+   else{const fallback=doc.createElement("div");fallback.className="grid size-14 shrink-0 place-items-center rounded-xl bg-[#FFECF5] text-xl font-bold text-[#94007D] sm:size-16";fallback.textContent=String(member.fullName||member.position||"ส").slice(0,1);card.appendChild(fallback);}
+   const info=doc.createElement("div");info.className="min-w-0";const position=doc.createElement("p");position.className="text-xs font-semibold text-[#94007D]";position.textContent=String(member.position||"สมาชิกสภานักเรียน");const name=doc.createElement("h3");name.className="mt-1 break-words font-semibold text-[#211C8A]";name.textContent=String(member.fullName||"ยังไม่ระบุชื่อ");const classroom=doc.createElement("p");classroom.className="mt-1 text-xs text-[#817584]";classroom.textContent=String(member.className||"");info.append(position,name,classroom);card.appendChild(info);return card;
+  };
+  const addConnector=()=>{const line=doc.createElement("div");line.className="mx-auto h-6 w-px bg-[#c9b7ca]";chart.appendChild(line);};
+  const addGroup=(label:string,members:PublicRow[],layout="grid")=>{
+   if(!members.length)return;
+   const group=doc.createElement("section");group.className="grid gap-3";
+   const sub=doc.createElement("h3");sub.className="text-sm font-bold text-[#94007D]";sub.textContent=label;group.appendChild(sub);
+   const grid=doc.createElement("div");grid.className=layout==="grid"?"grid gap-3 sm:grid-cols-2 xl:grid-cols-3":"mx-auto grid w-full max-w-md gap-3";
+   members.forEach(member=>grid.appendChild(makeCard(member)));group.appendChild(grid);chart.appendChild(group);
+  };
+  if(!current.length){const empty=doc.createElement("p");empty.className="rounded-xl border border-dashed border-[#eaddea] p-6 text-center text-sm text-[#817584]";empty.textContent="ยังไม่มีข้อมูลตำแหน่งที่เผยแพร่ในปีการศึกษานี้";chart.appendChild(empty);}
+  else{
+   const byDepartment=(department:string)=>current.filter(x=>String(x.department||"")===department);
+   addGroup("ประธานสภานักเรียน",byDepartment("ตำแหน่งสูงสุด"),"single");
+   addConnector();
+   addGroup("คณะที่ปรึกษาและคณะกรรมการระดับชั้น",byDepartment("ส่วนที่ปรึกษ"));
+   addConnector();
+   addGroup("ฝ่ายเลขานุการ",byDepartment("ฝ่ายเลขานุการ"),"single");
+   const divisions=["ฝ่ายบริหารวิชาการ","ฝ่ายบริหารกิจการนักเรียน","ฝ่ายบริหารงบประมาณ","ฝ่ายบริหารทั่วไป"];
+   const present=divisions.map(name=>({name,members:byDepartment(name)})).filter(group=>group.members.length);
+   if(present.length){addConnector();const grid=doc.createElement("div");grid.className="grid gap-4 lg:grid-cols-2";present.forEach(group=>{const section=doc.createElement("section");section.className="grid content-start gap-3 rounded-xl border border-[#eaddea] p-3";const label=doc.createElement("h3");label.className="text-sm font-bold text-[#211C8A]";label.textContent=group.name;const members=doc.createElement("div");members.className="grid gap-2";group.members.forEach(member=>members.appendChild(makeCard(member)));section.append(label,members);grid.appendChild(section);});chart.appendChild(grid);}
+  }
+ }
  let archive=doc.querySelector<HTMLElement>("[data-yp-org-archive]");
  if(!archive){archive=doc.createElement("section");archive.dataset.ypOrgArchive="true";archive.className="grid gap-4";const heading=doc.createElement("h2");heading.className="text-lg font-bold text-[#211C8A]";heading.textContent="ทำเนียบสภานักเรียนทุกรุ่น";const yearsWrap=doc.createElement("div");yearsWrap.dataset.ypOrgYears="true";yearsWrap.className="flex flex-wrap gap-3";const content=doc.createElement("div");content.dataset.ypOrgYearContent="true";content.className="mt-2 grid gap-5";archive.append(heading,yearsWrap,content);const header=title?.closest("section");if(header)header.insertAdjacentElement("afterend",archive);else main.insertBefore(archive,main.firstChild);}
  const yearButtons=archive.querySelector<HTMLElement>("[data-yp-org-years]")!;
@@ -1929,12 +1963,6 @@ function hidePublicExamples(doc: Document, pageKey: string) {
     if (mobileHero) mobileHero.style.visibility = "hidden";
   }
 
-  if (pageKey === "organization") {
-    const legacyHeading = Array.from(doc.querySelectorAll<HTMLElement>("main h2"))
-      .find((heading) => heading.textContent?.includes("ผังโครงสร้างการบริหารงานคณะกรรมการสภานักเรียน"));
-    const legacySection = legacyHeading?.closest<HTMLElement>("section");
-    if (legacySection) legacySection.style.display = "none";
-  }
 }
 
 type Props = { desktopSrc: string; mobileSrc: string; title: string; pageKey: string };

@@ -1689,26 +1689,24 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    const info=doc.createElement("div");info.className="min-w-0";const position=doc.createElement("p");position.className="text-xs font-semibold text-[#94007D]";position.textContent=String(member.position||"สมาชิกสภานักเรียน");const name=doc.createElement("h3");name.className="mt-1 break-words font-semibold text-[#211C8A]";name.textContent=String(member.fullName||"ยังไม่ระบุชื่อ");const classroom=doc.createElement("p");classroom.className="mt-1 text-xs text-[#817584]";classroom.textContent=String(member.className||"");info.append(position,name,classroom);card.appendChild(info);return card;
   };
   const addConnector=()=>{const line=doc.createElement("div");line.className="mx-auto h-6 w-px bg-[#c9b7ca]";chart.appendChild(line);};
-  const addGroup=(label:string,members:PublicRow[],layout="grid")=>{
+  const addGroup=(members:PublicRow[],layout="grid")=>{
    if(!members.length)return;
    const group=doc.createElement("section");group.className="grid gap-3";
-   // The president's position is already shown inside the member card.
-   // Do not repeat it as a heading outside the card.
-   if(label!=="ประธานสภานักเรียน"){const sub=doc.createElement("h3");sub.className="text-sm font-bold text-[#94007D]";sub.textContent=label;group.appendChild(sub);}
+   // Department and position labels are displayed only inside each member card.
    const grid=doc.createElement("div");grid.className=layout==="grid"?"grid gap-3 sm:grid-cols-2 xl:grid-cols-3":"mx-auto grid w-full max-w-md gap-3";
    members.forEach(member=>grid.appendChild(makeCard(member)));group.appendChild(grid);chart.appendChild(group);
   };
   if(!current.length){const empty=doc.createElement("p");empty.className="rounded-xl border border-dashed border-[#eaddea] p-6 text-center text-sm text-[#817584]";empty.textContent="ยังไม่มีข้อมูลตำแหน่งที่เผยแพร่ในปีการศึกษานี้";chart.appendChild(empty);}
   else{
    const byDepartment=(department:string)=>current.filter(x=>String(x.department||"")===department);
-   addGroup("ประธานสภานักเรียน",byDepartment("ตำแหน่งสูงสุด"),"single");
+   addGroup(byDepartment("ตำแหน่งสูงสุด"),"single");
    addConnector();
-   addGroup("คณะที่ปรึกษาและคณะกรรมการระดับชั้น",byDepartment("ส่วนที่ปรึกษ"));
+   addGroup(byDepartment("ส่วนที่ปรึกษ"));
    addConnector();
-   addGroup("ฝ่ายเลขานุการ",byDepartment("ฝ่ายเลขานุการ"),"single");
+   addGroup(byDepartment("ฝ่ายเลขานุการ"),"single");
    const divisions=["ฝ่ายบริหารวิชาการ","ฝ่ายบริหารกิจการนักเรียน","ฝ่ายบริหารงบประมาณ","ฝ่ายบริหารทั่วไป"];
    const present=divisions.map(name=>({name,members:byDepartment(name)})).filter(group=>group.members.length);
-   if(present.length){addConnector();const grid=doc.createElement("div");grid.className="grid gap-4 lg:grid-cols-2";present.forEach(group=>{const section=doc.createElement("section");section.className="grid content-start gap-3 rounded-xl border border-[#eaddea] p-3";const label=doc.createElement("h3");label.className="text-sm font-bold text-[#211C8A]";label.textContent=group.name;const members=doc.createElement("div");members.className="grid gap-2";group.members.forEach(member=>members.appendChild(makeCard(member)));section.append(label,members);grid.appendChild(section);});chart.appendChild(grid);}
+   if(present.length){addConnector();const grid=doc.createElement("div");grid.className="grid gap-4 lg:grid-cols-2";present.forEach(group=>{const section=doc.createElement("section");section.className="grid content-start gap-3 rounded-xl border border-[#eaddea] p-3";const members=doc.createElement("div");members.className="grid gap-2";group.members.forEach(member=>members.appendChild(makeCard(member)));section.appendChild(members);grid.appendChild(section);});chart.appendChild(grid);}
   }
  }
  // The public organization page displays only the live position chart.

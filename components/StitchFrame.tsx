@@ -1508,13 +1508,15 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
   hub.append(heading,back,cards);
   const voteSection=main.querySelector("#vote-form")?.closest("section")||main.querySelector("#vote-form") as HTMLElement|null;
   if(voteSection)voteSection.dataset.ypVotingSection="true";
-  const anchor=voteSection?Array.from(main.children).find(child=>child===voteSection||child.contains(voteSection)):main.firstChild;
+  const detailView=voteSection?.parentElement||voteSection;
+  const anchor=detailView?Array.from(main.children).find(child=>child===detailView||child.contains(detailView)):main.firstChild;
   main.insertBefore(hub,anchor??null);
  }
  const cards=hub.querySelector<HTMLElement>("[data-yp-voting-cards]")!;
  const heading=hub.querySelector<HTMLElement>("[data-yp-voting-heading]");
  const back=hub.querySelector<HTMLButtonElement>("[data-yp-voting-back]");
  const voteSection=main.querySelector<HTMLElement>("[data-yp-voting-section]")||main.querySelector("#vote-form")?.closest("section") as HTMLElement|null;
+ const detailView=voteSection?.parentElement||voteSection;
  if(!polls.some(p=>p.id===state.__ypSelectedPollId)){
   state.__ypSelectedPollId=undefined;
   state.__ypVotingView="list";
@@ -1526,7 +1528,7 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
  cards.style.display=isDetail?"none":"grid";
  if(heading)heading.style.display=isDetail?"none":"block";
  if(back)back.style.display=isDetail?"inline-flex":"none";
- if(voteSection)voteSection.style.display=isDetail?"":"none";
+ if(detailView)detailView.style.display=isDetail?"":"none";
  polls.forEach(poll=>{
   const card=doc.createElement("button");
   card.type="button";

@@ -1699,14 +1699,50 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
   if(!current.length){const empty=doc.createElement("p");empty.className="rounded-xl border border-dashed border-[#eaddea] p-6 text-center text-sm text-[#817584]";empty.textContent="ยังไม่มีข้อมูลตำแหน่งที่เผยแพร่ในปีการศึกษานี้";chart.appendChild(empty);}
   else{
    const byDepartment=(department:string)=>current.filter(x=>String(x.department||"")===department);
-   addGroup(byDepartment("ตำแหน่งสูงสุด"),"single");
-   addConnector();
-   addGroup(byDepartment("ส่วนที่ปรึกษ"));
-   addConnector();
-   addGroup(byDepartment("ฝ่ายเลขานุการ"),"single");
+   const makeLine=(className:string)=>{const line=doc.createElement("div");line.className=className;line.setAttribute("aria-hidden","true");return line;};
+   const makePositionBox=(member:PublicRow)=>{const box=doc.createElement("div");box.className="rounded-xl border border-dashed border-[#c9a6c5] bg-[#fffafd] px-3 py-2 text-center text-sm font-medium text-[#55465b]";box.textContent=String(member.position||member.fullName||"");return box;};
+   const center=doc.createElement("div");center.className="mx-auto flex w-full max-w-5xl flex-col items-center";
+   const president=byDepartment("ตำแหน่งสูงสุด");
+   president.forEach(member=>center.appendChild(makeCard(member)));
+   const spineTop=makeLine("h-7 w-px bg-[#b65a9b]");center.appendChild(spineTop);
+   const sideRow=doc.createElement("div");sideRow.className="grid w-full grid-cols-[minmax(0,1fr)_16px_minmax(0,1fr)] items-stretch gap-2 sm:gap-4";
+   const advisors=doc.createElement("section");advisors.className="flex min-w-0 flex-col justify-center gap-2";
+   byDepartment("ส่วนที่ปรึกษ").slice(0,4).forEach(member=>advisors.appendChild(makePositionBox(member)));
+   const middle=doc.createElement("div");middle.className="relative flex flex-col items-center justify-center";
+   const sideConnector=makeLine("absolute left-0 right-0 top-1/2 h-px border-t border-dashed border-[#b65a9b]");
+   const spine=makeLine("relative z-10 h-full min-h-16 w-0.5 bg-[#b65a9b]");
+   middle.append(sideConnector,spine);
+   const secretaries=doc.createElement("section");secretaries.className="flex min-w-0 flex-col items-stretch justify-center gap-2";
+   const secretaryRows=byDepartment("ฝ่ายเลขานุการ");
+   const secretary=secretaryRows.find(x=>/เลขานุการ/.test(String(x.position||""))&&!/ผู้ช่วย/.test(String(x.position||"")));
+   const assistantSecretary=secretaryRows.find(x=>/ผู้ช่วย.*เลขานุการ/.test(String(x.position||"")));
+   [secretary,...secretaryRows.filter(x=>x!==secretary&&x!==assistantSecretary&&!/ผู้ช่วย.*เลขานุการ/.test(String(x.position||""))),assistantSecretary].filter(Boolean).forEach((member,index)=>{
+     if(index>0)secretaries.appendChild(makeLine("mx-auto h-5 w-px bg-[#b65a9b]"));
+     secretaries.appendChild(makeCard(member as PublicRow));
+   });
+   sideRow.append(advisors,middle,secretaries);center.appendChild(sideRow);
+   const stem=makeLine("h-8 w-px bg-[#b65a9b]");center.appendChild(stem);
    const divisions=["ฝ่ายบริหารวิชาการ","ฝ่ายบริหารกิจการนักเรียน","ฝ่ายบริหารงบประมาณ","ฝ่ายบริหารทั่วไป"];
-   const present=divisions.map(name=>({name,members:byDepartment(name)})).filter(group=>group.members.length);
-   if(present.length){addConnector();const grid=doc.createElement("div");grid.className="grid gap-4 lg:grid-cols-2";present.forEach(group=>{const section=doc.createElement("section");section.className="grid content-start gap-3 rounded-xl border border-[#eaddea] p-3";const members=doc.createElement("div");members.className="grid gap-2";group.members.forEach(member=>members.appendChild(makeCard(member)));section.appendChild(members);grid.appendChild(section);});chart.appendChild(grid);}
+   const divisionGrid=doc.createElement("div");divisionGrid.className="relative grid w-full grid-cols-2 gap-3 pt-5 lg:grid-cols-4 lg:gap-4";
+   const branchBar=makeLine("absolute left-[12.5%] right-[12.5%] top-0 hidden h-px bg-[#b65a9b] lg:block");
+   divisionGrid.appendChild(branchBar);
+   divisions.forEach(department=>{
+     const members=byDepartment(department);
+     if(!members.length){const emptyColumn=doc.createElement("section");emptyColumn.className="min-w-0";divisionGrid.appendChild(emptyColumn);return;}
+     const section=doc.createElement("section");section.className="relative grid min-w-0 content-start justify-items-center gap-2";
+     const branch=makeLine("absolute left-1/2 top-[-20px] h-5 w-px bg-[#b65a9b]");
+     section.appendChild(branch);
+     const heading=doc.createElement("h3");heading.className="w-full rounded-xl bg-[#fbedf7] px-2 py-2 text-center text-xs font-bold leading-relaxed text-[#94007D] sm:text-sm";heading.textContent=department;section.appendChild(heading);
+     const viceIndex=members.findIndex(member=>/รองประธาน/.test(String(member.position||"")));
+     const ordered=viceIndex>0?[members[viceIndex],...members.filter((_,index)=>index!==viceIndex)]:members;
+     ordered.forEach((member,index)=>{
+       if(index>0)section.appendChild(makeLine("h-4 w-px bg-[#b65a9b]"));
+       section.appendChild(makeCard(member));
+     });
+     divisionGrid.appendChild(section);
+   });
+   center.appendChild(divisionGrid);
+   chart.appendChild(center);
   }
  }
  // The public organization page displays only the live position chart.

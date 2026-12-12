@@ -9,7 +9,7 @@ import { auth, db, firebaseApp, googleProvider } from "@/lib/firebase";
 const ACADEMIC_YEAR_PATTERN = /^25\d{2}$/;
 
 const routeByAnchor: Record<string, string> = {
-  top: "/", categories: "/#categories", activities: "/activities", all: "/activities", announcements: "/announcements", news: "/announcements", projects: "/policies",
+  top: "/", categories: "/#categories", activities: "/activities", all: "/activities", announcements: "/announcements", news: "/announcements", projects: "/policies", "project-tracking": "/policies",
   voting: "/online-voting", organization: "/organization", contact: "/contact",
   calendar: "/calendar", "past-activities": "/past-activities", gallery: "/gallery",
   policies: "/policies", achievements: "/achievements", faq: "/faq",
@@ -362,10 +362,10 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
 
   const activeAnchorByPage: Record<string, string> = {
     home: "top", activities: "activities", announcements: "activities",
-    "project-tracking": "projects", projects: "projects",
+    "project-tracking": "projects", projects: "projects", policies: "projects",
     "online-voting": "voting", voting: "voting", organization: "categories",
     contact: "contact", feedback: "categories", calendar: "activities",
-    "past-activities": "activities", gallery: "categories", policies: "categories",
+    "past-activities": "activities", gallery: "categories",
     achievements: "categories", faq: "categories"
   };
   const mobileActiveAnchorByPage: Record<string, string> = {
@@ -1049,7 +1049,39 @@ function setAnimatedProgress(doc: Document, bar: HTMLElement, progress: number) 
   if (!doc.getElementById("yp-progress-motion-style")) {
     const style = doc.createElement("style");
     style.id = "yp-progress-motion-style";
-    style.textContent = `@keyframes ypProgressWave{0%{background-position:100% 0}100%{background-position:-100% 0}}.yp-progress-wave{background-image:linear-gradient(100deg,#94007D 0%,#B51A9A 38%,#F4B7E5 50%,#B51A9A 62%,#94007D 100%)!important;background-size:220% 100%!important;animation:ypProgressWave 3.2s ease-in-out infinite;transition:width .9s cubic-bezier(.22,.75,.25,1)}@media(prefers-reduced-motion:reduce){.yp-progress-wave{animation:none;transition:none}}`;
+    style.textContent = `
+      @keyframes ypProgressShimmer {
+        from { transform: translateX(-110%); }
+        to { transform: translateX(245%); }
+      }
+      @keyframes ypPolicyCardEnter {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .yp-progress-wave {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(100deg,#94007D 0%,#B51A9A 38%,#D946EF 50%,#B51A9A 62%,#94007D 100%) !important;
+        transition: width .9s cubic-bezier(.22,.75,.25,1);
+      }
+      .yp-progress-wave::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 45%;
+        pointer-events: none;
+        background: linear-gradient(110deg,transparent 0%,rgba(255,255,255,.05) 25%,rgba(255,255,255,.5) 50%,rgba(255,255,255,.05) 75%,transparent 100%);
+        animation: ypProgressShimmer 2.8s linear infinite;
+      }
+      .yp-policy-card-enter {
+        animation: ypPolicyCardEnter .52s cubic-bezier(.22,1,.36,1) both;
+      }
+      @media(prefers-reduced-motion:reduce) {
+        .yp-progress-wave, .yp-policy-card-enter { animation: none; transition: none; }
+        .yp-progress-wave::after { animation: none; }
+      }`;
     doc.head.appendChild(style);
   }
   bar.classList.add("yp-progress-wave");
@@ -1080,9 +1112,11 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     return;
   }
 
-  visible.forEach((row) => {
+  visible.forEach((row, index) => {
     const card = template.cloneNode(true) as HTMLElement;
     card.dataset.ypDynamicProject = "true";
+    card.classList.add("yp-policy-card-enter");
+    card.style.animationDelay = Math.min(index * 45, 405) + "ms";
     card.style.display = "";
     const progress = Math.max(0, Math.min(100, Number(row.progress) || 0));
     const status = String(row.status || "upcoming");
@@ -1770,7 +1804,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         const heading = frameDoc.querySelector<HTMLElement>("main h1");
         if (heading) heading.textContent = "นโยบายและแผนงาน";
         const progressHeading = frameDoc.getElementById("project-progress-heading");
-        progressHeading?.closest("section")?.remove();
+        if (progressHeading) progressHeading.textContent = "นโยบายและแผนงาน";
       }
       // Hide legacy/demo content immediately. It must not flash while Firestore is loading.
       if (pageKey === "home") {
@@ -1846,8 +1880,11 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         frameDoc.documentElement.dataset.ypAcademicYear=activeAcademicYear;
         applyCouncilIdentity(frameDoc,activeAcademicYear);
         if(pageKey==="policies"){
-          const heading=frameDoc.querySelector<HTMLElement>("main h1");
-          if(heading) heading.textContent="นโยบายและแผนงาน ปีการศึกษา "+activeAcademicYear+" และความคืบหน้าการดำเนินงาน";
+          const pageHeading=frameDoc.querySelector<HTMLElement>("main h1");
+          const progressHeading=frameDoc.getElementById("project-progress-heading");
+          const headingText="นโยบายและแผนงาน ปีการศึกษา "+activeAcademicYear+" และความคืบหน้าการดำเนินงาน";
+          if(pageHeading) pageHeading.textContent=headingText;
+          if(progressHeading) progressHeading.textContent=headingText;
         }
         if(pageKey==="home"){
           if(homeNewsItems.length){

@@ -11,6 +11,114 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/adminMembers/$(request.auth.uid)).data.active == true;
     }
 
+
+    function isSchoolStudent() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('.*@yantakao\\.ac\\.th');
+    }
+
+    function pollPath(pollId) {
+      return /databases/$(database)/documents/polls/$(pollId);
+    }
+
+    function voterPath(pollId, uid) {
+      return /databases/$(database)/documents/polls/$(pollId)/voters/$(uid);
+    }
+
+    function startOk(poll) {
+      let ts = poll.get("startAtTs", null);
+      return (ts == null && poll.get("startAt", "") == "")
+        || (ts is timestamp && request.time >= ts);
+    }
+
+    function endOk(poll) {
+      let ts = poll.get("endAtTs", null);
+      return (ts == null && poll.get("endAt", "") == "")
+        || (ts is timestamp && request.time < ts);
+    }
+
+    function pollAcceptsVotes(poll) {
+      return poll.get("status", "") == "open"
+        && poll.get("visible", true) != false
+        && poll.get("options", []) is list
+        && poll.get("options", []).size() >= 2
+        && poll.get("options", []).size() <= 8
+        && startOk(poll)
+        && endOk(poll);
+    }
+
+    function indexKeys() {
+      return ["0", "1", "2", "3", "4", "5", "6", "7"];
+    }
+
+    function countOk(counts, key) {
+      return !(key in counts)
+        || (counts[key] is int && counts[key] >= 0);
+    }
+
+    function allCountsOk(counts) {
+      return countOk(counts, "0")
+        && countOk(counts, "1")
+        && countOk(counts, "2")
+        && countOk(counts, "3")
+        && countOk(counts, "4")
+        && countOk(counts, "5")
+        && countOk(counts, "6")
+        && countOk(counts, "7");
+    }
+
+    function sumCounts(counts) {
+      return counts.get("0", 0) + counts.get("1", 0)
+        + counts.get("2", 0) + counts.get("3", 0)
+        + counts.get("4", 0) + counts.get("5", 0)
+        + counts.get("6", 0) + counts.get("7", 0);
+    }
+
+    function noIndexBeyond(counts, optionCount) {
+      return (optionCount > 2 || !("2" in counts))
+        && (optionCount > 3 || !("3" in counts))
+        && (optionCount > 4 || !("4" in counts))
+        && (optionCount > 5 || !("5" in counts))
+        && (optionCount > 6 || !("6" in counts))
+        && (optionCount > 7 || !("7" in counts));
+    }
+
+    function nonNegInt(value) {
+      return value is int && value >= 0;
+    }
+
+    function storedTotalsValid(poll) {
+      let counts = poll.get("counts", {});
+      return counts is map
+        && counts.keys().hasOnly(indexKeys())
+        && allCountsOk(counts)
+        && noIndexBeyond(counts, poll.get("options", []).size())
+        && nonNegInt(poll.get("voteCount", 0))
+        && sumCounts(counts) == poll.get("voteCount", 0);
+    }
+
+    function isVoteIncrement(pollId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let changed = after.get("counts", {}).diff(before.get("counts", {})).affectedKeys();
+
+      return isSchoolStudent()
+        && pollAcceptsVotes(before)
+        && storedTotalsValid(before)
+        && after.diff(before).affectedKeys().hasOnly(["counts", "voteCount", "updatedAt"])
+        && after.get("updatedAt", null) == request.time
+        && after.get("counts", null) is map
+        && after.get("voteCount", -1) == before.get("voteCount", 0) + 1
+        && changed.size() == 1
+        && changed.hasOnly(indexKeys())
+        && noIndexBeyond(after.counts, before.options.size())
+        && allCountsOk(after.counts)
+        && sumCounts(after.counts) == after.voteCount
+        && !exists(voterPath(pollId, request.auth.uid))
+        && existsAfter(voterPath(pollId, request.auth.uid));
+    }
+
     function isPublished() {
       return resource.data.get("status", "") == "published"
         || resource.data.get("visible", false) == true;
@@ -120,14 +228,21 @@ service cloud.firestore {
 
     match /polls/{pollId} {
       allow read: if isAdmin() || resource.data.get("status", "") == "open" || resource.data.get("status", "") == "published";
-      allow create, update, delete: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || isVoteIncrement(pollId);
     }
 
-    // Vote creation must be implemented through a trusted server transaction.
-    // Clients cannot write votes or alter aggregate results directly.
     match /polls/{pollId}/voters/{uid} {
-      // Individual vote records are private to the trusted Cloud Function.
-      allow read, write: if false;
+      allow get: if isSchoolStudent() && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if isSchoolStudent()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["createdAt"])
+        && request.resource.data.createdAt == request.time
+        && pollAcceptsVotes(get(pollPath(pollId)).data)
+        && getAfter(pollPath(pollId)).data.get("voteCount", 0)
+          == get(pollPath(pollId)).data.get("voteCount", 0) + 1;
+      allow update, delete: if false;
     }
 
     match /votes/{voteId} {

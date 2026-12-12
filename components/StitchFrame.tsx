@@ -677,7 +677,6 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
 
 
 type HomeNews = { id: string; title?: string; type?: string; featured?: boolean; summary?: string; content?: string; coverImage?: string; eventDate?: string; eventEndDate?: string; startTime?: string; endTime?: string; link?: string; academicYear?: string; status?: string; visible?: boolean };
-type HomeProject = { id: string; title?: string; description?: string; owner?: string; department?: string; progress?: number; status?: string; academicYear?: string; visible?: boolean };
 
 function normalizeStoredDate(value: string): string {
   const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -1720,7 +1719,6 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       }
       let activeAcademicYear = "";
       let homeNewsItems: HomeNews[] = [];
-      let homeProjectItems: HomeProject[] = [];
       let votingItems: PublicRow[] = [];
       const stopBranding = onSnapshot(doc(firestore, "settings", "global"), (snapshot) => {
         applyBranding(frameDoc, snapshot.data()?.branding as Branding | undefined);

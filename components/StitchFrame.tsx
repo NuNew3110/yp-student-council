@@ -603,7 +603,12 @@ type ContactSettings = {
 };
 
 function applyContactSettings(doc: Document, contact: ContactSettings | undefined) {
-  if (!contact || !doc.body) return;
+  if (!doc.body) return;
+  const contactCards = Array.from(doc.querySelectorAll<HTMLElement>("main article"));
+  if (!contact) {
+    contactCards.forEach((card) => { card.style.display = "none"; card.setAttribute("aria-hidden", "true"); });
+    return;
+  }
   const findCard = (name: string) => Array.from(doc.querySelectorAll<HTMLElement>("article")).find((card) =>
     Array.from(card.querySelectorAll("h2, h3, span")).some((node) => node.textContent?.trim() === name)
   );
@@ -612,6 +617,10 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
     if (!card) return;
     const handleNode = card.querySelector<HTMLElement>(".font-mono");
     if (handle && handleNode) handleNode.textContent = handle;
+    const hasRealContact = !!(url && /^https:\/\//i.test(url.trim())) || !!handle;
+    card.style.display = hasRealContact ? "" : "none";
+    if (hasRealContact) card.removeAttribute("aria-hidden");
+    else card.setAttribute("aria-hidden", "true");
 
     // Make the whole visual card an unobtrusive link. The URL stays hidden;
     // tapping anywhere on the card opens the platform's app when supported.
@@ -650,6 +659,10 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
   // Desktop email/location card.
   const emailCard = findCard("ห้องสภานักเรียนและอีเมล");
   if (emailCard) {
+    const hasEmailDetails = !!(contact.email || contact.location || contact.hours);
+    emailCard.style.display = hasEmailDetails ? "" : "none";
+    if (hasEmailDetails) emailCard.removeAttribute("aria-hidden");
+    else emailCard.setAttribute("aria-hidden", "true");
     const emailNode = Array.from(emailCard.querySelectorAll<HTMLElement>(".font-mono")).find((node) => node.textContent?.includes("@"));
     if (contact.email && emailNode) emailNode.textContent = contact.email;
     const mailLink = emailCard.querySelector<HTMLAnchorElement>('a[href^="mailto:"]');
@@ -670,6 +683,10 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
     Array.from(card.querySelectorAll("p, span")).some((node) => node.textContent?.includes("เปิดทำการ"))
   );
   if (mobileLocationCard) {
+    const hasLocationDetails = !!(contact.location || contact.hours);
+    mobileLocationCard.style.display = hasLocationDetails ? "" : "none";
+    if (hasLocationDetails) mobileLocationCard.removeAttribute("aria-hidden");
+    else mobileLocationCard.setAttribute("aria-hidden", "true");
     const heading = mobileLocationCard.querySelector<HTMLElement>("span.font-title");
     const hoursNode = mobileLocationCard.querySelector<HTMLElement>("span.font-body");
     if (contact.location && heading) heading.textContent = contact.location;
@@ -1093,7 +1110,7 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
   if (!list || !template) return;
 
   const visible = rows
-    .filter((row) => row.visible !== false && (!activeAcademicYear || !row.academicYear || String(row.academicYear) === activeAcademicYear))
+    .filter((row) => row.visible !== false && !!String(row.title || "").trim() && (!activeAcademicYear || !row.academicYear || String(row.academicYear) === activeAcademicYear))
     .sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
 
   list.querySelectorAll("[data-yp-dynamic-project], [data-yp-project-empty]").forEach((node) => node.remove());
@@ -1485,7 +1502,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
  if(!selector&&years.length){const host=template.parentElement?.parentElement||template.parentElement;if(host){const wrap=doc.createElement("div");wrap.className="mb-5 flex flex-wrap items-center justify-end gap-2";const label=doc.createElement("label");label.className="text-sm font-semibold";label.textContent="ดูตามปีการศึกษา";selector=doc.createElement("select");selector.dataset.ypYearSelect="true";selector.className="rounded-xl border border-[#e7dce8] bg-white px-3 py-2 text-sm";label.appendChild(selector);wrap.appendChild(label);host.insertBefore(wrap,template.parentElement);}}
  if(selector){const current=selector.value;const previousActiveYear=selector.dataset.ypActiveYear||"";selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));const followActiveYear=!!activeAcademicYear&&previousActiveYear!==activeAcademicYear;const preferredYear=followActiveYear?activeAcademicYear:(current||activeAcademicYear);if(years.includes(activeAcademicYear))selector.dataset.ypActiveYear=activeAcademicYear;selector.value=years.includes(preferredYear)?preferredYear:(years[0]||"");if(!selector.dataset.ypYearBound){selector.dataset.ypYearBound="true";selector.addEventListener("change",()=>renderPublicCards(doc,pageKey,rows,availableYears,activeAcademicYear));}if(pageKey==="past-activities"){const wrap=selector.closest<HTMLElement>("label")?.parentElement||selector.parentElement; selector.style.display="none";if(selector.dataset.ypYearSelect==="true"&&wrap)wrap.style.display="none"; let archive=doc.querySelector<HTMLElement>("[data-yp-year-archive]");if(!archive){archive=doc.createElement("div");archive.dataset.ypYearArchive="true";archive.className="mb-5 flex flex-wrap gap-3";const host=template.parentElement?.parentElement;if(host&&template.parentElement)host.insertBefore(archive,template.parentElement);}const archiveHeading=archive.querySelector("h2");archive.replaceChildren();if(archiveHeading)archive.appendChild(archiveHeading);years.forEach(y=>{const button=doc.createElement("button");button.type="button";button.className="group inline-flex min-h-12 items-center gap-2 rounded-full border-2 px-5 py-3 text-sm font-bold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#94007D]/20";const isSelected=y===selector!.value;button.style.borderColor=isSelected?"#94007D":"#d9c5d7";button.style.background=isSelected?"#94007D":"#FFFFFF";button.style.color=isSelected?"#FFFFFF":"#55465b";button.style.boxShadow=isSelected?"0 5px 14px rgba(148,0,125,.20)":"0 2px 6px rgba(65,35,65,.06)";const icon=doc.createElement("span");icon.className="material-symbols-outlined text-lg";icon.setAttribute("aria-hidden","true");icon.textContent="calendar_month";const text=doc.createElement("span");text.textContent="ปีการศึกษา "+y;button.append(icon,text);if(isSelected)button.setAttribute("aria-pressed","true");else button.setAttribute("aria-pressed","false");button.addEventListener("click",()=>{selector!.value=y;renderPublicCards(doc,pageKey,rows,availableYears,activeAcademicYear);});archive!.appendChild(button);});}}
  const year=selector?.value||years[0]||"";
- const yearRows=rows.filter(x=>x.visible!==false&&(pageKey!=="past-activities"||x.type==="กิจกรรม")&&(!year||(pageKey==="past-activities"?String(x.academicYear||availableYears[0]||"")===year:!x.academicYear||String(x.academicYear)===year)));
+ const yearRows=rows.filter(x=>x.visible!==false&&!!String(x.title||x.question||"").trim()&&(pageKey!=="past-activities"||x.type==="กิจกรรม")&&(!year||(pageKey==="past-activities"?String(x.academicYear||availableYears[0]||"")===year:!x.academicYear||String(x.academicYear)===year)));
  const visible=yearRows
    .sort((a,b)=>pageKey==="faq"?(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0):(b.eventDate||"").localeCompare(a.eventDate||"")).slice(0,pageKey==="faq"?30:pageKey==="past-activities"?Number.MAX_SAFE_INTEGER:12);
  if(pageKey==="past-activities"){const heading=doc.getElementById("past-title");if(heading)heading.textContent=year?"กิจกรรมที่ผ่านมา ปีการศึกษา "+year:"กิจกรรมที่ผ่านมา";}
@@ -1799,6 +1816,13 @@ function hidePublicExamples(doc: Document, pageKey: string) {
       element.setAttribute("aria-hidden", "true");
     });
   });
+
+  if (pageKey === "contact") {
+    doc.querySelectorAll<HTMLElement>("main article").forEach((card) => {
+      card.style.display = "none";
+      card.setAttribute("aria-hidden", "true");
+    });
+  }
 
   if (pageKey === "home") {
     const hero = doc.querySelector<HTMLElement>("#hero-slides");

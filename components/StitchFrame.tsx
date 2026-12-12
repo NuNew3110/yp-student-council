@@ -1728,7 +1728,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    const info=doc.createElement("div");info.className="flex min-w-0 flex-1 flex-col items-center gap-4 sm:items-start sm:pr-8";
    const position=doc.createElement("p");position.className="text-xl font-semibold text-[#94007D] sm:text-2xl";position.textContent=String(member.position||"สมาชิกสภานักเรียน");
    const name=doc.createElement("h2");name.className="break-words text-3xl font-bold leading-tight text-[#211C8A] sm:text-5xl lg:text-6xl";name.textContent=String(member.fullName||"ยังไม่ระบุชื่อ");
-   const classroom=doc.createElement("p");classroom.className="text-xl text-[#817584] sm:text-2xl";classroom.textContent=String(member.className||"");
+   const classroom=doc.createElement("p");classroom.className="text-xl text-[#817584] sm:text-2xl";const classValue=String(member.className||"").trim().replace(/^มัธยมศึกษาปีที่\\s*/,"").replace(/^ม\\.\\s*/,"");classroom.textContent=classValue?"นักเรียนชั้นมัธยมศึกษาปีที่ "+classValue:"";
    info.append(position,name,classroom);panel.append(close,photoWrap,info);overlay.appendChild(panel);doc.body.appendChild(overlay);
    doc.addEventListener("keydown",onKeyDown);close.focus();
   };

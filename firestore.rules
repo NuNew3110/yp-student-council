@@ -1,0 +1,276 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/adminMembers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/adminMembers/$(request.auth.uid)).data.active == true;
+    }
+
+
+    function isSchoolStudent() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('.*@yantakao\\.ac\\.th');
+    }
+
+    function pollPath(pollId) {
+      return /databases/$(database)/documents/polls/$(pollId);
+    }
+
+    function voterPath(pollId, uid) {
+      return /databases/$(database)/documents/polls/$(pollId)/voters/$(uid);
+    }
+
+    function startOk(poll) {
+      let ts = poll.get("startAtTs", null);
+      return (ts == null && poll.get("startAt", "") == "")
+        || (ts is timestamp && request.time >= ts);
+    }
+
+    function endOk(poll) {
+      let ts = poll.get("endAtTs", null);
+      return (ts == null && poll.get("endAt", "") == "")
+        || (ts is timestamp && request.time < ts);
+    }
+
+    function pollAcceptsVotes(poll) {
+      return poll.get("status", "") == "open"
+        && poll.get("visible", true) != false
+        && poll.get("options", []) is list
+        && poll.get("options", []).size() >= 2
+        && poll.get("options", []).size() <= 8
+        && startOk(poll)
+        && endOk(poll);
+    }
+
+    function indexKeys() {
+      return ["0", "1", "2", "3", "4", "5", "6", "7"];
+    }
+
+    function countOk(counts, key) {
+      return !(key in counts)
+        || (counts[key] is int && counts[key] >= 0);
+    }
+
+    function allCountsOk(counts) {
+      return countOk(counts, "0")
+        && countOk(counts, "1")
+        && countOk(counts, "2")
+        && countOk(counts, "3")
+        && countOk(counts, "4")
+        && countOk(counts, "5")
+        && countOk(counts, "6")
+        && countOk(counts, "7");
+    }
+
+    function sumCounts(counts) {
+      return counts.get("0", 0) + counts.get("1", 0)
+        + counts.get("2", 0) + counts.get("3", 0)
+        + counts.get("4", 0) + counts.get("5", 0)
+        + counts.get("6", 0) + counts.get("7", 0);
+    }
+
+    function noIndexBeyond(counts, optionCount) {
+      return (optionCount > 2 || !("2" in counts))
+        && (optionCount > 3 || !("3" in counts))
+        && (optionCount > 4 || !("4" in counts))
+        && (optionCount > 5 || !("5" in counts))
+        && (optionCount > 6 || !("6" in counts))
+        && (optionCount > 7 || !("7" in counts));
+    }
+
+    function nonNegInt(value) {
+      return value is int && value >= 0;
+    }
+
+    function storedTotalsValid(poll) {
+      let counts = poll.get("counts", {});
+      return counts is map
+        && counts.keys().hasOnly(indexKeys())
+        && allCountsOk(counts)
+        && noIndexBeyond(counts, poll.get("options", []).size())
+        && nonNegInt(poll.get("voteCount", 0))
+        && sumCounts(counts) == poll.get("voteCount", 0);
+    }
+
+    function isVoteIncrement(pollId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let beforeCounts = before.get("counts", {});
+      let afterCounts = after.get("counts", {});
+
+      return isSchoolStudent()
+        && pollAcceptsVotes(before)
+        && beforeCounts is map
+        && afterCounts is map
+        && storedTotalsValid(before)
+        && after.diff(before).affectedKeys()
+          .hasOnly(["counts", "voteCount", "updatedAt"])
+        && after.get("updatedAt", null) == request.time
+        && after.get("voteCount", null) is int
+        && after.get("voteCount", -1)
+          == before.get("voteCount", 0) + 1
+        && afterCounts.diff(beforeCounts).affectedKeys().size() == 1
+        && afterCounts.diff(beforeCounts).affectedKeys()
+          .hasOnly(indexKeys())
+        && allCountsOk(afterCounts)
+        && noIndexBeyond(afterCounts, before.options.size())
+        && sumCounts(afterCounts) == sumCounts(beforeCounts) + 1
+        && !exists(voterPath(pollId, request.auth.uid))
+        && existsAfter(voterPath(pollId, request.auth.uid));
+    }
+
+    function isPublished() {
+      return resource.data.get("status", "") == "published"
+        || resource.data.get("visible", false) == true;
+    }
+
+    match /adminMembers/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if settingId == "global" || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /academicYears/{yearId} {
+      // Academic-year labels and archive metadata are public so the website can
+      // build historical year selectors from the central settings collection.
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /uiTextOverrides/{overrideId} {
+      // Text override records contain only public-facing website copy.
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /pageContents/{contentId} {
+      allow read: if isAdmin() || isPublished();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /news/{itemId} {
+      allow read: if isAdmin() || isPublished();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /projects/{itemId} {
+      allow read: if isAdmin() || isPublished();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /events/{itemId} {
+      allow read: if isAdmin() || isPublished();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /albums/{itemId} {
+      allow read: if isAdmin() || isPublished();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /policies/{itemId} {
+      allow read: if isAdmin() || isPublished();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /achievements/{itemId} {
+      allow read: if isAdmin() || isPublished();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /faqs/{itemId} {
+      allow read: if isAdmin() || isPublished();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /faqCategories/{categoryId} {
+      allow read: if isAdmin() || resource.data.get("visible", false) == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /organizationGroups/{groupId} {
+      allow read: if isAdmin() || resource.data.get("visible", false) == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /organizationMembers/{memberId} {
+      allow read: if isAdmin() || resource.data.visible == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+
+    match /feedback/{feedbackId} {
+      // Students may submit a new feedback item, but cannot read or modify submissions.
+      allow create: if request.resource.data.keys().hasOnly([
+          "category", "message", "createdAt", "isAnonymous", "contact"
+        ])
+        && request.resource.data.keys().hasAll([
+          "category", "message", "createdAt", "isAnonymous"
+        ])
+        && request.resource.data.category in [
+          "เสนอไอเดีย", "แสดงความเห็นการทำงาน", "แจ้งปัญหา"
+        ]
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 3000
+        && request.resource.data.isAnonymous is bool
+        && request.resource.data.createdAt == request.time
+        && (!("contact" in request.resource.data)
+          || (request.resource.data.contact is string
+            && request.resource.data.contact.size() <= 200));
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /polls/{pollId} {
+      allow read: if isAdmin() || resource.data.get("status", "") == "open" || resource.data.get("status", "") == "published";
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || isVoteIncrement(pollId);
+    }
+
+    match /polls/{pollId}/voters/{uid} {
+      allow get: if isSchoolStudent() && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if isSchoolStudent()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(["createdAt"])
+        && request.resource.data.keys().hasOnly(["createdAt"])
+        && request.resource.data.get("createdAt", null) == request.time
+        && exists(pollPath(pollId))
+        && pollAcceptsVotes(get(pollPath(pollId)).data)
+        && getAfter(pollPath(pollId)).data.get("voteCount", -1)
+          == get(pollPath(pollId)).data.get("voteCount", 0) + 1;
+      allow update, delete: if false;
+    }
+
+    match /votes/{voteId} {
+      allow read, write: if false;
+    }
+
+    match /calendarHolidays/{holidayId} {
+      // Public calendar can read only items explicitly approved by an administrator.
+      allow read: if isAdmin() || resource.data.get("status", "") == "approved";
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -189,48 +189,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="font-label text-label-sm text-light-primary">บันทึกประวัติกิจกรรมสภานักเรียน</span>
           <h1 id="past-title" class="font-headline text-headline-lg text-light-on-surface">กิจกรรมที่ผ่านมา ปีการศึกษา 2569</h1>
         </div>
-        <div class="flex flex-wrap items-center gap-gutter-sm">
-          <div class="inline-flex items-center gap-gutter-xs p-1 rounded-full bg-light-surface-container border border-light-outline-variant">
-            <button type="button" onclick="stepPastYear(-1)" aria-label="ดูปีก่อนหน้า" class="w-9 h-9 rounded-full bg-light-surface text-light-on-surface hover:bg-light-surface-variant flex items-center justify-center transition-colors">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
-            </button>
-            <label for="past-year-select" class="sr-only">เลือกปีการศึกษา</label>
-            <select id="past-year-select" onchange="switchPastYear(this.value)" class="bg-transparent border-0 py-1.5 pl-2 pr-8 font-mono text-mono-md text-light-primary font-semibold focus:ring-0">
-              <option value="2569" selected>ปีการศึกษา 2569 (ปัจจุบัน)</option>
-              <option value="2568">ปีการศึกษา 2568</option>
-              <option value="2567">ปีการศึกษา 2567</option>
-              <option value="2566">ปีการศึกษา 2566</option>
-              <option value="2565">ปีการศึกษา 2565</option>
-              <option value="2564">ปีการศึกษา 2564</option>
-              <option value="2563">ปีการศึกษา 2563</option>
-              <option value="2562">ปีการศึกษา 2562</option>
-              <option value="2561">ปีการศึกษา 2561</option>
-              <option value="2560">ปีการศึกษา 2560</option>
-              <option value="2559">ปีการศึกษา 2559</option>
-              <option value="2558">ปีการศึกษา 2558</option>
-              <option value="2557">ปีการศึกษา 2557</option>
-              <option value="2556">ปีการศึกษา 2556</option>
-            </select>
-            <button type="button" onclick="stepPastYear(1)" aria-label="ดูปีถัดไป" class="w-9 h-9 rounded-full bg-light-surface text-light-on-surface hover:bg-light-surface-variant flex items-center justify-center transition-colors">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
-            </button>
-          </div>
-          <button type="button" onclick="togglePastArchive()" class="inline-flex items-center gap-gutter-xs px-4 py-2.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-lg text-light-secondary hover:bg-light-surface-variant transition-colors">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
-            <span>เลือกจากทุกปี (14 ปี)</span>
-          </button>
-        </div>
       </section>
 
-      <!-- Expandable Multi-Year Archive Grid -->
-      <section id="past-archive-drawer" class="hidden rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex-col gap-gutter-md">
-        <div class="flex items-center justify-between">
-          <h2 class="font-title text-title-lg text-light-on-surface">เลือกดูประวัติกิจกรรมตามปีการศึกษา (2556 – 2569)</h2>
-          <button type="button" onclick="togglePastArchive()" aria-label="ปิดรายการปีการศึกษา" class="w-9 h-9 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
-          </button>
-        </div>
-        <div id="past-archive-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-gutter-sm"></div>
+      <section id="past-archive-drawer" class="flex flex-wrap items-center gap-gutter-sm" aria-label="เลือกปีการศึกษา">
+        <h2 class="mr-2 font-title text-title-md text-light-on-surface">ดูตามปีการศึกษา</h2>
+        <div id="past-archive-grid" data-yp-year-archive class="flex flex-wrap gap-gutter-sm"></div>
       </section>
 
       <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
@@ -315,34 +278,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
-  <script>
-    const pastYears = ['2569','2568','2567','2566','2565','2564','2563','2562','2561','2560','2559','2558','2557','2556'];
-    function renderPastGrid(active) {
-      const grid = document.getElementById('past-archive-grid');
-      if (!grid) return;
-      grid.innerHTML = pastYears.map(y => {
-        const isActive = y === active;
-        return `<button type="button" onclick="switchPastYear('${y}'); togglePastArchive();" class="px-3 py-2.5 rounded-lg border font-mono text-mono-md transition-colors ${isActive ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface text-light-on-surface border-light-outline-variant hover:border-light-primary'}">${y}${y === '2569' ? ' ★' : ''}</button>`;
-      }).join('');
-    }
-    function switchPastYear(year) {
-      document.getElementById('past-title').textContent = `กิจกรรมที่ผ่านมา ปีการศึกษา ${year}`;
-      document.getElementById('past-year-select').value = year;
-      renderPastGrid(year);
-    }
-    function stepPastYear(delta) {
-      const cur = document.getElementById('past-year-select').value;
-      const idx = pastYears.indexOf(cur);
-      const next = Math.min(Math.max(idx - delta, 0), pastYears.length - 1);
-      switchPastYear(pastYears[next]);
-    }
-    function togglePastArchive() {
-      const d = document.getElementById('past-archive-drawer');
-      d.classList.toggle('hidden');
-      d.classList.toggle('flex');
-    }
-    renderPastGrid('2569');
-  </script>
 
 
 </body></html>

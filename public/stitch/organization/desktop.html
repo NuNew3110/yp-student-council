@@ -179,12 +179,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </nav>
 
         <div class="flex items-center gap-gutter-sm">
-          <label for="header-year-select" class="sr-only">เลือกปีการศึกษา</label>
-          <select id="header-year-select" onchange="switchYear(this.value)" class="rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-mono text-mono-md text-light-secondary focus:ring-light-primary focus:border-light-primary">
-            <option value="2569" selected>ปีการศึกษา 2569</option>
-            <option value="2568">ปีการศึกษา 2568</option>
-            <option value="2567">ปีการศึกษา 2567</option>
-          </select>
+          
 
           <a href="#contact" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-transform duration-state-change ease-state-change active:scale-95">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">contact_support</span>
@@ -201,7 +196,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col gap-gutter-xs">
           <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">ทำเนียบคณะกรรมการและประวัติสภานักเรียน</span>
           <h1 id="org-title" class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">โครงสร้างสภานักเรียน ปีการศึกษา 2569</h1>
-          <p id="org-subtitle" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">พรรคพลังย่านตาขาว • วาระการดำรงตำแหน่ง พ.ค. 2569 – มี.ค. 2570</p>
+          
         </div>
 
         <div class="flex flex-wrap items-center gap-gutter-sm">
@@ -253,10 +248,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <!-- Official Organization Chart with Connector Lines -->
-      <section class="flex flex-col gap-gutter-lg">
+      <section class="hidden flex flex-col gap-gutter-lg">
         <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
           <h2 class="font-headline text-headline-md text-light-secondary" data-design-text-token="headline-md">ผังโครงสร้างการบริหารงานคณะกรรมการสภานักเรียน</h2>
-          <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">ระเบียบโรงเรียน พ.ศ. 2565</span>
+          
         </div>
 
         <div class="flex flex-col items-center">
@@ -511,67 +506,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
-  <script>
-    const yearsList = ['2569','2568','2567','2566','2565','2564','2563','2562','2561','2560','2559','2558','2557','2556'];
-    const orgData = {
-      '2569': { title: 'โครงสร้างสภานักเรียน ปีการศึกษา 2569', subtitle: 'พรรคพลังย่านตาขาว • วาระการดำรงตำแหน่ง พ.ค. 2569 – มี.ค. 2570', presName: 'นายธนกฤต วัฒนากูล', presClass: 'ม.6/1', vp1Name: 'น.ส.พิชญาพร ศรีสุวรรณ', vp2Name: 'นายกิตติภพ จันทร์เพ็ญ' },
-      '2568': { title: 'โครงสร้างสภานักเรียน ปีการศึกษา 2568 (ประวัติย้อนหลัง)', subtitle: 'พรรคก้าวหน้า ย.ร.ป. • วาระ พ.ค. 2568 – มี.ค. 2569', presName: 'น.ส.วรรณิศา รัตนโชติ', presClass: 'รุ่น 2568', vp1Name: 'นายภูมิพัฒน์ ทองดี', vp2Name: 'น.ส.ปวีณา สงวนสิทธิ์' },
-      '2567': { title: 'โครงสร้างสภานักเรียน ปีการศึกษา 2567 (ประวัติย้อนหลัง)', subtitle: 'พรรคร่วมใจพัฒนา • วาระ พ.ค. 2567 – มี.ค. 2568', presName: 'นายชนาธิป ศรีสวัสดิ์', presClass: 'รุ่น 2567', vp1Name: 'น.ส.พิมพ์ชนก นาคสุวรรณ', vp2Name: 'นายพีรพล เกตุแก้ว' }
-    };
-
-    function getYearData(year) {
-      if (orgData[year]) return orgData[year];
-      return {
-        title: `โครงสร้างสภานักเรียน ปีการศึกษา ${year} (ประวัติย้อนหลัง)`,
-        subtitle: `คณะกรรมการสภานักเรียน รุ่นปีการศึกษา ${year} • บันทึกในคลังประวัติถาวร`,
-        presName: `ประธานสภานักเรียน รุ่น ${year}`,
-        presClass: `สำเร็จการศึกษา (รุ่น ${year})`,
-        vp1Name: `รองประธานฯ คนที่ 1 (รุ่น ${year})`,
-        vp2Name: `รองประธานฯ คนที่ 2 (รุ่น ${year})`
-      };
-    }
-
-    function renderArchiveGrid(activeYear) {
-      const grid = document.getElementById('archive-grid');
-      if (!grid) return;
-      grid.innerHTML = yearsList.map(y => {
-        const isActive = y === activeYear;
-        return `<button type="button" onclick="switchYear('${y}'); toggleArchiveDrawer();" class="px-3 py-2.5 rounded-lg border font-mono text-mono-md transition-colors ${isActive ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface text-light-on-surface border-light-outline-variant hover:border-light-primary'}">${y}${y === '2569' ? ' ★' : ''}</button>`;
-      }).join('');
-    }
-
-    function switchYear(year) {
-      const data = getYearData(year);
-      document.getElementById('org-title').textContent = data.title;
-      document.getElementById('org-subtitle').textContent = data.subtitle;
-      document.getElementById('pres-name').textContent = data.presName;
-      document.getElementById('pres-class').textContent = data.presClass;
-      document.getElementById('vp1-name').textContent = data.vp1Name;
-      document.getElementById('vp2-name').textContent = data.vp2Name;
-      document.getElementById('archive-year-select').value = year;
-      const headerSelect = document.getElementById('header-year-select');
-      if (headerSelect && Array.from(headerSelect.options).some(o => o.value === year)) {
-        headerSelect.value = year;
-      }
-      renderArchiveGrid(year);
-    }
-
-    function stepYear(delta) {
-      const current = document.getElementById('archive-year-select').value;
-      const idx = yearsList.indexOf(current);
-      // delta -1 means older year (higher index), +1 means newer year (lower index)
-      const nextIdx = Math.min(Math.max(idx - delta, 0), yearsList.length - 1);
-      switchYear(yearsList[nextIdx]);
-    }
-
-    function toggleArchiveDrawer() {
-      const drawer = document.getElementById('archive-drawer');
-      drawer.classList.toggle('hidden');
-      drawer.classList.toggle('flex');
-    }
-
-    renderArchiveGrid('2569');
-  </script>
+t>
 
 
 </body></html>

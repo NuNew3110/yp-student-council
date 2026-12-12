@@ -155,22 +155,67 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     @keyframes marqueeLeft {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-50%, 0, 0); }
     }
     @keyframes marqueeRight {
-      0% { transform: translateX(-50%); }
-      100% { transform: translateX(0); }
+      from { transform: translate3d(-50%, 0, 0); }
+      to { transform: translate3d(0, 0, 0); }
     }
-    .marquee-track-left {
-      display: flex;
-      width: max-content;
-      animation: marqueeLeft 38s linear infinite;
+    .marquee-row {
+      overflow: hidden;
+      padding-block: 20px;
+      margin-block: -8px;
     }
+    .marquee-track-left,
     .marquee-track-right {
       display: flex;
       width: max-content;
-      animation: marqueeRight 42s linear infinite;
+      will-change: transform;
+    }
+    .marquee-group {
+      display: flex;
+      flex: none;
+      gap: 24px;
+      padding-right: 24px;
+    }
+    .marquee-track-left { animation: marqueeLeft 42s linear infinite; }
+    .marquee-track-right { animation: marqueeRight 46s linear infinite; }
+    .marquee-group > a {
+      transition: transform .24s ease, box-shadow .24s ease, background-color .24s ease, border-color .24s ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .marquee-group > a:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 28px rgba(33, 28, 138, .13), 0 0 18px rgba(217, 54, 217, .12);
+        position: relative;
+        z-index: 2;
+      }
+    }
+    #hero-slides .hero-slide {
+      grid-area: 1 / 1;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate3d(18px, 0, 0);
+      transition: opacity .72s cubic-bezier(.22, 1, .36, 1), transform .72s cubic-bezier(.22, 1, .36, 1), visibility .72s;
+      pointer-events: none;
+    }
+    #hero-slides .hero-slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+      z-index: 1;
+    }
+    #hero-slides .hero-slide:not(.is-active) { display: flex; }
+    #hero-slides .hero-slide.is-active img { animation: heroImageReveal .9s cubic-bezier(.22, 1, .36, 1) both; }
+    @keyframes heroImageReveal {
+      from { opacity: .72; transform: scale(1.018); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #hero-slides .hero-slide,
+      #hero-slides .hero-slide.is-active img { transition: none; animation: none; transform: none; }
     }
     .marquee-row:hover .marquee-track-left,
     .marquee-row:hover .marquee-track-right,
@@ -201,18 +246,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <nav aria-label="เมนูหลัก" class="hidden lg:flex items-center gap-gutter-lg">
           <a href="#top" class="font-label text-label-lg text-light-primary" data-design-text-token="label-lg">หน้าหลัก</a>
           <a href="#activities" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors" data-design-text-token="label-lg">กิจกรรม</a>
-          <a href="#projects" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors" data-design-text-token="label-lg">ติดตามโครงการ</a>
+          <a href="#policies" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors" data-design-text-token="label-lg">นโยบายและแผนงาน</a>
           <a href="#voting" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors" data-design-text-token="label-lg">โหวตออนไลน์</a>
-          <a href="#categories" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors" data-design-text-token="label-lg">หมวดหมู่ทั้งหมด</a>
         </nav>
 
         <div class="flex items-center gap-gutter-sm">
-          <label for="year-select" class="sr-only">เลือกปีการศึกษา</label>
-          <select id="year-select" class="rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-mono text-mono-md text-light-secondary focus:ring-light-primary focus:border-light-primary">
-            <option value="2569" selected>ปีการศึกษา 2569</option>
-            <option value="2568">ปีการศึกษา 2568</option>
-            <option value="2567">ปีการศึกษา 2567</option>
-          </select>
+          <span class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-secondary">สภานักเรียน ปีการศึกษา 2569</span>
 
           <a href="#contact" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-transform duration-state-change ease-state-change active:scale-95">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">contact_support</span>
@@ -225,11 +264,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main id="top" class="flex-1">
       <!-- 1. Hero Slider Section (Apple Store Editorial Style) -->
       <section class="w-full max-w-[1200px] mx-auto pt-gutter-xl pb-section-sm" aria-label="แบนเนอร์ประชาสัมพันธ์">
-        <div class="relative aspect-[8/3] w-full rounded-xl overflow-hidden bg-light-surface-container-low border border-light-outline-variant">
-          <div id="hero-slides" class="relative h-full min-h-0 grid grid-cols-1 lg:grid-cols-12 items-center">
+        <div class="relative w-full rounded-xl overflow-hidden bg-light-surface-container-low border border-light-outline-variant">
+          <div id="hero-slides" class="relative grid grid-cols-1">
             <!-- Slide 1 -->
-            <div class="hero-slide h-full lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 items-center transition-opacity duration-slide-transition ease-slide-transition">
-              <div class="lg:col-span-6 p-gutter-xl lg:p-section-sm flex flex-col gap-gutter-md">
+            <div class="hero-slide is-active relative flex flex-col transition-opacity duration-slide-transition ease-slide-transition" aria-hidden="false">
+              <div class="relative order-2 w-full p-5 lg:p-7 bg-light-surface flex flex-col gap-gutter-sm">
                 <span class="inline-flex w-fit items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm" data-design-text-token="label-sm">
                   <span class="inline-block w-2 h-2 rounded-full bg-light-primary"></span>
                   ปีการศึกษา 2569 • เปิดใช้งานแล้ว
@@ -249,14 +288,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   </button>
                 </div>
               </div>
-              <div class="lg:col-span-6 h-full min-h-0">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDfCaAgz-Id8j9ZRheB4cWmPt6yuj0RNmBgRwta9yUO2Q7fK1T3opuAQJNw74o7Rp0DI27q2rHiwmMtB3N-UhyeSDdaHlSfkyyX1L_tQu2yFEH1XuyWHkU5yxr3m8bHDQ7BePrSnAt91lzh50PkGIZxmg1BySQliB08CV-GdNJVCX1_zzcbD-1-8tdNA0Lv__Sl1uQZYxN2r87u5SYZwMnWmNFEazPmt44hVB-saG24pa4B4-GhsPcw" alt="คณะกรรมการสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์ร่วมวางแผนงาน" class="w-full h-full object-cover">
+              <div class="relative order-1 w-full">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDfCaAgz-Id8j9ZRheB4cWmPt6yuj0RNmBgRwta9yUO2Q7fK1T3opuAQJNw74o7Rp0DI27q2rHiwmMtB3N-UhyeSDdaHlSfkyyX1L_tQu2yFEH1XuyWHkU5yxr3m8bHDQ7BePrSnAt91lzh50PkGIZxmg1BySQliB08CV-GdNJVCX1_zzcbD-1-8tdNA0Lv__Sl1uQZYxN2r87u5SYZwMnWmNFEazPmt44hVB-saG24pa4B4-GhsPcw" alt="คณะกรรมการสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์ร่วมวางแผนงาน" class="block w-full h-auto object-contain">
               </div>
             </div>
 
             <!-- Slide 2 (Hidden by default) -->
-            <div class="hero-slide hidden h-full lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 items-center transition-opacity duration-slide-transition ease-slide-transition">
-              <div class="lg:col-span-6 p-gutter-xl lg:p-section-sm flex flex-col gap-gutter-md">
+            <div class="hero-slide relative flex flex-col transition-opacity duration-slide-transition ease-slide-transition" aria-hidden="true">
+              <div class="relative order-2 w-full p-5 lg:p-7 bg-light-surface flex flex-col gap-gutter-sm">
                 <span class="inline-flex w-fit items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">
                   กิจกรรมเด่น • มกราคม 2570
                 </span>
@@ -272,24 +311,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   </button>
                 </div>
               </div>
-              <div class="lg:col-span-6 h-full min-h-0">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDoCIz5r-G8JIeLNwKvKwepdDR2sbYqnbOayQtuWPOPfPQMIYAZ9NCKlOgOpQjEh2g8XH-ZI73zzaIPXWpkGdg8ekSyqMyGqTaS-btKSdkcbsUNO7fRd5Ycp2G2Poijash_SKYCuCo8Ec9R6bT2pKUcn69eHxQXFVYom4P307ld_KT9rTxZYGwJ6BuUOJTS0rmPRX8Vde0AyvoRE7D3YQ-H0nsB0-YQl7zNWhhXgRkNibZG2_S64bD5Rw" alt="บรรยากาศงานกีฬาสีสัมพันธ์โรงเรียนย่านตาขาวรัฐชนูปถัมภ์" class="w-full h-full object-cover">
+              <div class="relative order-1 w-full">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDoCIz5r-G8JIeLNwKvKwepdDR2sbYqnbOayQtuWPOPfPQMIYAZ9NCKlOgOpQjEh2g8XH-ZI73zzaIPXWpkGdg8ekSyqMyGqTaS-btKSdkcbsUNO7fRd5Ycp2G2Poijash_SKYCuCo8Ec9R6bT2pKUcn69eHxQXFVYom4P307ld_KT9rTxZYGwJ6BuUOJTS0rmPRX8Vde0AyvoRE7D3YQ-H0nsB0-YQl7zNWhhXgRkNibZG2_S64bD5Rw" alt="บรรยากาศงานกีฬาสีสัมพันธ์โรงเรียนย่านตาขาวรัฐชนูปถัมภ์" class="block w-full h-auto object-contain">
               </div>
             </div>
           </div>
 
           <!-- Slider Controls -->
-          <div class="absolute bottom-4 left-6 flex items-center gap-gutter-sm">
-            <button type="button" onclick="showSlide(0)" aria-label="สไลด์ที่ 1" class="slide-dot w-8 h-2 rounded-full bg-light-primary transition-all"></button>
-            <button type="button" onclick="showSlide(1)" aria-label="สไลด์ที่ 2" class="slide-dot w-2.5 h-2 rounded-full bg-light-outline-variant hover:bg-light-outline transition-all"></button>
-          </div>
-          <div class="absolute bottom-4 right-6 flex items-center gap-gutter-xs">
+          <div class="flex items-center justify-between px-6 py-3 bg-light-surface-container-low border-t border-light-outline-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" onclick="showSlide(0)" aria-label="สไลด์ที่ 1" class="slide-dot w-8 h-2 rounded-full bg-light-primary transition-all"></button>
+              <button type="button" onclick="showSlide(1)" aria-label="สไลด์ที่ 2" class="slide-dot w-2.5 h-2 rounded-full bg-light-outline-variant hover:bg-light-outline transition-all"></button>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
             <button type="button" onclick="prevSlide()" aria-label="สไลด์ก่อนหน้า" class="w-9 h-9 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center text-light-on-surface hover:bg-light-surface-container">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
             </button>
             <button type="button" onclick="nextSlide()" aria-label="สไลด์ถัดไป" class="w-9 h-9 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center text-light-on-surface hover:bg-light-surface-container">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
             </button>
+            </div>
           </div>
         </div>
       </section>
@@ -299,10 +340,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
           <div class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">สำรวจบริการของสภานักเรียน</span>
-            <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">เข้าถึงทุกเรื่องในโรงเรียนได้ง่ายขึ้น</h2>
+            <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">เข้าถึงทุกเรื่องในสภานักเรียนได้ง่ายขึ้น</h2>
           </div>
           <button type="button" onclick="toggleAllCategories()" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
-            <span data-design-text-token="label-lg">ดูครบทั้ง 13 หมวดหมู่</span>
+            <span data-design-text-token="label-lg">ดูครบทั้ง 11 หมวดหมู่</span>
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">apps</span>
           </button>
         </div>
@@ -322,16 +363,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
               </a>
 
-              <a href="#projects" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
-                <div class="flex items-center justify-between">
-                  <span class="w-11 h-11 rounded-lg bg-light-secondary text-light-on-secondary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">track_changes</span></span>
-                  <span class="material-symbols-outlined text-light-on-surface-variant group-hover:text-light-primary group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
-                </div>
-                <div class="flex flex-col gap-gutter-xs">
-                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">ติดตามโครงการ</h3>
-                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">เช็กสถานะและความคืบหน้าโครงการตามนโยบายแบบเรียลไทม์</p>
-                </div>
-              </a>
+              
 
               <a href="#feedback" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
                 <div class="flex items-center justify-between">
@@ -389,16 +421,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
               </a>
 
-              <a href="#projects" aria-hidden="true" tabindex="-1" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
-                <div class="flex items-center justify-between">
-                  <span class="w-11 h-11 rounded-lg bg-light-secondary text-light-on-secondary flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">track_changes</span></span>
-                  <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
-                </div>
-                <div class="flex flex-col gap-gutter-xs">
-                  <h3 class="font-title text-title-lg text-light-on-surface">ติดตามโครงการ</h3>
-                  <p class="font-body text-body-md text-light-on-surface-variant">เช็กสถานะและความคืบหน้าโครงการตามนโยบายแบบเรียลไทม์</p>
-                </div>
-              </a>
+              
 
               <a href="#feedback" aria-hidden="true" tabindex="-1" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group w-[290px] shrink-0 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-light-surface-variant hover:border-light-primary transition-colors duration-state-change">
                 <div class="flex items-center justify-between">
@@ -434,7 +457,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
                 <div class="flex flex-col gap-gutter-xs">
                   <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">นโยบายและแผนงาน</h3>
-                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ดูแผนยุทธศาสตร์และพันธกิจของสภาฯ ประจำปีการศึกษา</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ติดตามแผนงานและความคืบหน้าการดำเนินงานของสภานักเรียน</p>
                 </div>
               </a>
 
@@ -501,7 +524,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
                 <div class="flex flex-col gap-gutter-xs">
                   <h3 class="font-title text-title-lg text-light-on-surface">นโยบายและแผนงาน</h3>
-                  <p class="font-body text-body-md text-light-on-surface-variant">ดูแผนยุทธศาสตร์และพันธกิจของสภาฯ ประจำปีการศึกษา</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">ติดตามแผนงานและความคืบหน้าการดำเนินงานของสภานักเรียน</p>
                 </div>
               </a>
 
@@ -522,25 +545,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Expandable 13 Categories Directory Drawer -->
         <div id="all-categories-panel" class="hidden mt-gutter-lg rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg">
           <div class="flex items-center justify-between mb-gutter-md">
-            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">หมวดหมู่ทั้งหมด 13 หมวด</h3>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">หมวดหมู่ทั้งหมด 11 หมวด</h3>
             <button type="button" onclick="toggleAllCategories()" class="text-light-on-surface-variant hover:text-light-on-surface" aria-label="ปิดรายการหมวดหมู่">
               <span class="material-symbols-outlined" aria-hidden="true">close</span>
             </button>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-sm">
-            <a href="#top" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">1. หน้าหลัก</a>
-            <a href="#activities" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">2. กิจกรรม</a>
-            <a href="#organization" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">3. โครงสร้างสภาฯ</a>
-            <a href="#contact" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">4. ติดต่อเรา</a>
-            <a href="#calendar" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">5. ปฏิทินกิจกรรม</a>
-            <a href="#past-activities" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">6. กิจกรรมที่ผ่านมา</a>
-            <a href="#gallery" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">7. คลังภาพ (Drive)</a>
-            <a href="#policies" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">8. นโยบายและแผนงาน</a>
-            <a href="#achievements" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">9. ผลงานสภาฯ</a>
-            <a href="#feedback" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">10. เสนอความคิดเห็น</a>
-            <a href="#voting" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">11. โหวตออนไลน์</a>
-            <a href="#faq" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">12. คำถามที่พบบ่อย</a>
-            <a href="#projects" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">13. ติดตามโครงการ</a>
+            <a href="#activities" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">1. กิจกรรม</a>
+            <a href="#organization" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">2. โครงสร้างสภาฯ</a>
+            <a href="#calendar" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">3. ปฏิทินกิจกรรม</a>
+            <a href="#past-activities" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">4. กิจกรรมที่ผ่านมา</a>
+            <a href="#gallery" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">5. คลังภาพ (Drive)</a>
+            <a href="#policies" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">6. นโยบายและแผนงาน</a>
+            <a href="#achievements" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">7. ผลงานสภาฯ</a>
+            <a href="#feedback" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">8. เสนอความคิดเห็น</a>
+            <a href="#voting" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">9. โหวตออนไลน์</a>
+            <a href="#faq" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">10. คำถามที่พบบ่อย</a>
+            <a href="#contact" class="px-3 py-2 rounded-lg bg-light-surface border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:border-light-primary">11. ติดต่อเรา</a>
           </div>
         </div>
       </section>
@@ -550,7 +571,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="max-w-[1200px] mx-auto px-gutter-lg">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-xl">
             <div class="flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-secondary uppercase tracking-wider" data-design-text-token="label-sm">ข่าวสารและกิจกรรม</span>
               <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">กำลังจะเกิดขึ้นเร็ว ๆ นี้</h2>
             </div>
             <a href="#calendar" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
@@ -573,7 +593,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
               </div>
               <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex items-center justify-between">
-                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">ลิงก์ภายนอก: Google Forms</span>
                 <button type="button" class="inline-flex items-center gap-gutter-xs px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors" data-design-text-token="label-lg">
                   <span>ลงทะเบียน</span>
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
@@ -609,8 +628,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section id="projects" class="max-w-[1200px] mx-auto px-gutter-lg py-section-sm">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-xl">
           <div class="flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">ความโปร่งใสในการทำงาน</span>
-            <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">โครงการเด่นและผลงานปี 2569</h2>
+            <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">กิจกรรมประจำปีการศึกษา 2569</h2>
           </div>
           <a href="#projects" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
             <span data-design-text-token="label-lg">ติดตามทั้งหมด</span>
@@ -697,24 +715,73 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
+    // Keep the desktop navigation limited to the four approved menu items.
+    document.querySelectorAll('header nav a[href="#categories"]').forEach((link) => link.remove());
+
     let currentSlide = 0;
-    const slides = document.querySelectorAll('.hero-slide');
-    const dots = document.querySelectorAll('.slide-dot');
+    const slides = Array.from(document.querySelectorAll('.hero-slide'));
+    const dots = Array.from(document.querySelectorAll('.slide-dot'));
+    let heroTimer = null;
+    const heroSection = document.querySelector('[aria-label="แบนเนอร์ประชาสัมพันธ์"]');
 
     function showSlide(index) {
+      if (!slides.length) return;
       currentSlide = (index + slides.length) % slides.length;
-      slides.forEach((s, i) => {
-        s.classList.toggle('hidden', i !== currentSlide);
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('is-active', i === currentSlide);
+        slide.setAttribute('aria-hidden', String(i !== currentSlide));
       });
-      dots.forEach((d, i) => {
-        d.classList.toggle('w-8', i === currentSlide);
-        d.classList.toggle('bg-light-primary', i === currentSlide);
-        d.classList.toggle('w-2.5', i !== currentSlide);
-        d.classList.toggle('bg-light-outline-variant', i !== currentSlide);
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('w-8', i === currentSlide);
+        dot.classList.toggle('bg-light-primary', i === currentSlide);
+        dot.classList.toggle('w-2.5', i !== currentSlide);
+        dot.classList.toggle('bg-light-outline-variant', i !== currentSlide);
+        dot.setAttribute('aria-pressed', String(i === currentSlide));
       });
     }
     function nextSlide() { showSlide(currentSlide + 1); }
     function prevSlide() { showSlide(currentSlide - 1); }
+    function startHeroRotation() {
+      if (heroTimer || slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      heroTimer = window.setInterval(nextSlide, 6500);
+    }
+    function stopHeroRotation() {
+      if (!heroTimer) return;
+      window.clearInterval(heroTimer);
+      heroTimer = null;
+    }
+    showSlide(0);
+    startHeroRotation();
+    heroSection?.addEventListener('mouseenter', stopHeroRotation);
+    heroSection?.addEventListener('mouseleave', startHeroRotation);
+    heroSection?.addEventListener('focusin', stopHeroRotation);
+    heroSection?.addEventListener('focusout', startHeroRotation);
+
+    // Rebuild each marquee as two exactly equal groups so the loop has no jump.
+    document.querySelectorAll('.marquee-track-left, .marquee-track-right').forEach((track) => {
+      const cards = Array.from(track.children).filter((node) => {
+        const el = node;
+        return el instanceof HTMLElement && !el.hasAttribute('aria-hidden');
+      });
+      if (!cards.length) return;
+      track.replaceChildren();
+      const firstGroup = document.createElement('div');
+      const secondGroup = document.createElement('div');
+      firstGroup.className = 'marquee-group';
+      secondGroup.className = 'marquee-group';
+      cards.forEach((card) => firstGroup.appendChild(card));
+      Array.from(firstGroup.children).forEach((card) => {
+        const clone = card.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        clone.setAttribute('tabindex', '-1');
+        clone.querySelectorAll('a, button, input, select, textarea, [tabindex]').forEach((focusable) => {
+          focusable.setAttribute('tabindex', '-1');
+        });
+        secondGroup.appendChild(clone);
+      });
+      track.append(firstGroup, secondGroup);
+    });
+
     function toggleAllCategories() {
       document.getElementById('all-categories-panel').classList.toggle('hidden');
     }

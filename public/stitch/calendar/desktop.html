@@ -187,14 +187,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
           <span class="font-label text-label-sm text-light-primary">กำหนดการและกิจกรรมสภานักเรียน</span>
-          <h1 class="font-headline text-headline-lg text-light-on-surface">ปฏิทินกิจกรรม ธันวาคม 2569</h1>
+          <h1 data-calendar-title class="font-headline text-headline-lg text-light-on-surface">ปฏิทินกิจกรรม</h1>
         </div>
         <div class="inline-flex items-center gap-gutter-sm">
-          <button type="button" class="w-10 h-10 rounded-full bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container" aria-label="เดือนก่อนหน้า">
+          <button type="button" class="w-10 h-10 rounded-full bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container" aria-label="เดือนก่อนหน้า" data-calendar-prev>
             <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
           </button>
-          <span class="px-4 py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant font-title text-title-md text-light-secondary">ธันวาคม 2569</span>
-          <button type="button" class="w-10 h-10 rounded-full bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container" aria-label="เดือนถัดไป">
+          <span data-calendar-month class="px-4 py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant font-title text-title-md text-light-secondary">กำลังโหลด...</span>
+          <button type="button" class="w-10 h-10 rounded-full bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container" aria-label="เดือนถัดไป" data-calendar-next>
             <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
           </button>
         </div>
@@ -206,78 +206,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="grid grid-cols-7 gap-gutter-xs text-center font-label text-label-sm text-light-on-surface-variant pb-gutter-sm border-b border-light-outline-variant">
             <span>อา.</span><span>จ.</span><span>อ.</span><span>พ.</span><span>พฤ.</span><span>ศ.</span><span>ส.</span>
           </div>
-          <div class="grid grid-cols-7 gap-gutter-xs pt-gutter-sm font-mono text-mono-md tabular-nums">
-            <div class="h-14 p-1 text-light-on-surface-variant">29</div>
-            <div class="h-14 p-1 text-light-on-surface-variant">30</div>
-            <div class="h-14 p-1.5 rounded-lg">1</div>
-            <div class="h-14 p-1.5 rounded-lg">2</div>
-            <div class="h-14 p-1.5 rounded-lg">3</div>
-            <div class="h-14 p-1.5 rounded-lg">4</div>
-            <div class="h-14 p-1.5 rounded-lg bg-light-surface-variant text-light-primary font-semibold flex flex-col justify-between"><span>5</span><span class="w-2 h-2 rounded-full bg-light-primary"></span></div>
-            <div class="h-14 p-1.5 rounded-lg">6</div>
-            <div class="h-14 p-1.5 rounded-lg">7</div>
-            <div class="h-14 p-1.5 rounded-lg">8</div>
-            <div class="h-14 p-1.5 rounded-lg bg-light-primary text-light-on-primary font-semibold flex flex-col justify-between"><span>9</span><span class="font-label text-label-sm">วันนี้</span></div>
-            <div class="h-14 p-1.5 rounded-lg">10</div>
-            <div class="h-14 p-1.5 rounded-lg">11</div>
-            <div class="h-14 p-1.5 rounded-lg">12</div>
-            <div class="h-14 p-1.5 rounded-lg">13</div>
-            <div class="h-14 p-1.5 rounded-lg">14</div>
-            <div class="h-14 p-1.5 rounded-lg">15</div>
-            <div class="h-14 p-1.5 rounded-lg">16</div>
-            <div class="h-14 p-1.5 rounded-lg">17</div>
-            <div class="h-14 p-1.5 rounded-lg bg-warning-container text-on-warning-container font-semibold flex flex-col justify-between"><span>18</span><span class="w-2 h-2 rounded-full bg-warning"></span></div>
-            <div class="h-14 p-1.5 rounded-lg">19</div>
-            <div class="h-14 p-1.5 rounded-lg bg-light-secondary-container text-light-on-secondary-container font-semibold flex flex-col justify-between"><span>20</span><span class="w-2 h-2 rounded-full bg-light-secondary"></span></div>
-            <div class="h-14 p-1.5 rounded-lg">21</div>
-            <div class="h-14 p-1.5 rounded-lg">22</div>
-            <div class="h-14 p-1.5 rounded-lg">23</div>
-            <div class="h-14 p-1.5 rounded-lg">24</div>
-            <div class="h-14 p-1.5 rounded-lg bg-light-surface-variant text-light-primary font-semibold flex flex-col justify-between"><span>25</span><span class="w-2 h-2 rounded-full bg-light-primary"></span></div>
-            <div class="h-14 p-1.5 rounded-lg">26</div>
-            <div class="h-14 p-1.5 rounded-lg">27</div>
-            <div class="h-14 p-1.5 rounded-lg">28</div>
-            <div class="h-14 p-1.5 rounded-lg">29</div>
-            <div class="h-14 p-1.5 rounded-lg">30</div>
-            <div class="h-14 p-1.5 rounded-lg">31</div>
-          </div>
+          <div data-calendar-grid class="grid grid-cols-7 gap-1 pt-gutter-sm"></div>
+          <div class="mt-4 flex flex-wrap gap-4 text-xs text-[#756879]"><span class="inline-flex items-center gap-2"><i class="h-2.5 w-2.5 rounded-full bg-[#94007D]"></i>กิจกรรมโรงเรียน</span><span class="inline-flex items-center gap-2"><i class="h-2.5 w-2.5 rounded-full bg-[#211C8A]"></i>วันสำคัญประเทศไทย</span></div>
         </section>
 
         <!-- Upcoming Schedule List -->
         <aside class="lg:col-span-5 flex flex-col gap-gutter-md">
-          <h2 class="font-title text-title-lg text-light-on-surface">กำหนดการสำคัญในเดือนนี้</h2>
-          <article class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-start gap-gutter-md">
-            <div class="w-14 py-2 rounded-lg bg-light-primary text-light-on-primary text-center shrink-0">
-              <span class="block font-headline text-headline-md leading-none tabular-nums">18</span>
-              <span class="font-label text-label-sm">ธ.ค.</span>
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <h3 class="font-title text-title-md text-light-on-surface">Y.P. Eco School คัดแยกขยะ</h3>
-              <p class="font-body text-body-md text-light-on-surface-variant">ลานอเนกประสงค์ • 12:00 – 13:00 น.</p>
-            </div>
-          </article>
-
-          <article class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-start gap-gutter-md">
-            <div class="w-14 py-2 rounded-lg bg-light-secondary text-light-on-secondary text-center shrink-0">
-              <span class="block font-headline text-headline-md leading-none tabular-nums">20</span>
-              <span class="font-label text-label-sm">ธ.ค.</span>
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <h3 class="font-title text-title-md text-light-on-surface">ปิดรับคะแนนโหวตธีมกีฬาสี</h3>
-              <p class="font-body text-body-md text-light-on-surface-variant">ระบบโหวตออนไลน์ • ปิด 16:30 น.</p>
-            </div>
-          </article>
-
-          <article class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-start gap-gutter-md">
-            <div class="w-14 py-2 rounded-lg bg-light-surface border border-light-outline-variant text-light-primary text-center shrink-0">
-              <span class="block font-headline text-headline-md leading-none tabular-nums">25</span>
-              <span class="font-label text-label-sm">ธ.ค.</span>
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <h3 class="font-title text-title-md text-light-on-surface">Y.P. Acoustic Winter Fest</h3>
-              <p class="font-body text-body-md text-light-on-surface-variant">เวทีกลางแจ้ง • 12:00 – 12:50 น.</p>
-            </div>
-          </article>
+          <h2 data-calendar-schedule-title class="font-title text-title-lg text-light-on-surface">กำหนดการสำคัญในเดือนนี้</h2>
+          <div data-calendar-schedule class="flex flex-col gap-3"></div>
+          <p data-calendar-error role="status" class="text-xs text-red-700"></p>
         </aside>
       </div>
     </main>

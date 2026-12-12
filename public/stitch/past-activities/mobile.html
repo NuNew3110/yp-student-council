@@ -192,16 +192,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section class="flex flex-col gap-gutter-sm">
         <h1 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">กิจกรรมที่ผ่านมา</h1>
         <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">บันทึกภาพความทรงจำและสรุปผลกิจกรรมย้อนหลัง</p>
-        <select aria-label="เลือกปีการศึกษา" class="w-full rounded-full bg-light-surface-container-low border border-light-outline-variant px-4 py-2 font-mono text-mono-md text-light-secondary">
-          <option value="2569" selected>ปีการศึกษา 2569 (ปัจจุบัน)</option>
-          <option value="2568">ปีการศึกษา 2568</option>
-          <option value="2567">ปีการศึกษา 2567</option>
-          <option value="2556">ย้อนหลังถึง ปีการศึกษา 2556 (14 ปี)</option>
-        </select>
+        <div id="past-archive-drawer" class="mt-2 flex flex-wrap items-center gap-2" aria-label="เลือกปีการศึกษา">
+          <h2 class="mr-1 font-label text-label-lg text-light-on-surface">ดูตามปีการศึกษา</h2>
+          <div id="past-archive-grid" data-yp-year-archive class="flex flex-wrap gap-2"></div>
+        </div>
       </section>
 
       <section class="flex flex-col gap-gutter-md">
-        <article class="rounded-xl bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
+        <article data-component-id="card-past" class="rounded-xl bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
           <img src="https://lh3.googleusercontent.com/aida/ALJJyrDxlwM_m-QNgmCF2sulbp_mzfqTMWArxLZOrPgatr0HA69PEnEnU1RMx15aqqlD3mMtF4M3sQA-r95FOxYLJ85rsZzYnOQHNSL9V0wP6QmJAmjAJ-bCBWKd-rjqx1T1BCX6Mn3jJ6tdXKAaNg4xhHLnPzmpzKl8vM9C42YbtrtW0ueIYL9lbgmiMtDE9SCdUyqGvT5NqyWrOkVoGY9hGghew9_cBH5oiFpz9JXYs4l_FhYVXxsVKBzYH4veEYg" alt="Y.P. Music Fest" class="w-full h-40 object-cover">
           <div class="p-gutter-md flex flex-col gap-gutter-xs">
             <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">22 พ.ย. 2569</span>

@@ -196,9 +196,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">ระบบโหวตออนไลน์</h1>
         </div>
 
-        <div class="flex items-center gap-gutter-sm px-4 py-2.5 rounded-full bg-success-container text-on-success-container border border-light-outline-variant">
+        <div id="voter-auth-panel" class="flex flex-wrap items-center gap-3 rounded-2xl bg-success-container px-4 py-3 text-on-success-container border border-light-outline-variant">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
-          <span class="font-label text-label-lg tabular-nums" data-design-text-token="label-lg">ยืนยันตัวตนแล้ว: student69042@yantarath.ac.th</span>
+          <span id="voter-auth-status" class="font-label text-label-sm">กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียน</span>
+          <button id="voter-signin-btn" type="button" class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-light-secondary">เข้าสู่ระบบด้วย Google</button>
         </div>
       </section>
 
@@ -215,16 +216,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Voting Ballot -->
         <section class="lg:col-span-7 rounded-xl bg-light-surface border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
           <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm" data-design-text-token="label-sm">
+            <span id="poll-status" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm" data-design-text-token="label-sm">
               <span class="w-2 h-2 rounded-full bg-light-primary"></span>
               กำลังเปิดลงคะแนน
             </span>
-            <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">ปิดรับคะแนน: 20 ธ.ค. 2569 เวลา 16:30 น.</span>
+            <span id="poll-end-at" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">กำลังโหลดกำหนดเวลาปิดรับ</span>
           </div>
 
           <div class="flex flex-col gap-gutter-xs">
-            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">เลือกธีมงานกีฬาสีสัมพันธ์ ประจำปีการศึกษา 2569</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">กรุณาเลือก 1 ตัวเลือกที่ต้องการ จากนั้นกดปุ่มยืนยันการลงคะแนน</p>
+            <h2 id="active-poll-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">กำลังโหลดหัวข้อโหวต</h2>
+            <p id="active-poll-description" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">กรุณาเลือก 1 ตัวเลือกที่ต้องการ จากนั้นกดปุ่มยืนยันการลงคะแนน</p>
           </div>
 
           <form id="vote-form" class="flex flex-col gap-gutter-md">
@@ -260,7 +261,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
             <div class="pt-gutter-sm flex items-center justify-between gap-gutter-md">
               <span id="vote-status-msg" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">คุณยังไม่ได้ลงคะแนนในหัวข้อนี้</span>
-              <button id="submit-vote-btn" type="button" onclick="submitVote()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-transform active:scale-95 disabled:opacity-40 disabled:pointer-events-none" data-design-text-token="label-lg">
+              <button id="submit-vote-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-transform active:scale-95 disabled:opacity-40 disabled:pointer-events-none" data-design-text-token="label-lg">
                 ยืนยันการลงคะแนน
               </button>
             </div>
@@ -269,43 +270,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Aggregated Public Statistics -->
         <aside class="lg:col-span-5 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-gutter-sm">
             <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">ผลคะแนนรวมปัจจุบัน</h2>
-            <span id="total-votes" class="font-mono text-mono-md text-light-secondary tabular-nums">842 คนโหวต</span>
+            <span id="total-votes" class="font-mono text-mono-md text-light-secondary tabular-nums">0 คนโหวต</span>
           </div>
-
-          <div class="flex flex-col gap-gutter-md">
-            <div class="flex flex-col gap-gutter-xs">
-              <div class="flex justify-between font-label text-label-lg tabular-nums">
-                <span>1. มรดกไทยร่วมสมัย</span>
-                <span id="pct-0" class="font-mono text-light-primary">46% (387)</span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-light-surface-container-high overflow-hidden">
-                <div id="bar-0" class="h-full bg-light-primary rounded-full" style="width: 46%"></div>
-              </div>
-            </div>
-
-            <div class="flex flex-col gap-gutter-xs">
-              <div class="flex justify-between font-label text-label-lg tabular-nums">
-                <span>2. รักษ์โลกสีเขียว</span>
-                <span id="pct-1" class="font-mono text-light-secondary">34% (286)</span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-light-surface-container-high overflow-hidden">
-                <div id="bar-1" class="h-full bg-light-secondary rounded-full" style="width: 34%"></div>
-              </div>
-            </div>
-
-            <div class="flex flex-col gap-gutter-xs">
-              <div class="flex justify-between font-label text-label-lg tabular-nums">
-                <span>3. ท่องอวกาศและอนาคต</span>
-                <span id="pct-2" class="font-mono text-light-on-surface-variant">20% (169)</span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-light-surface-container-high overflow-hidden">
-                <div id="bar-2" class="h-full bg-light-tertiary rounded-full" style="width: 20%"></div>
-              </div>
-            </div>
-          </div>
-
+          <div id="vote-results-list" class="flex flex-col gap-gutter-md"></div>
           <div class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-between font-label text-label-sm text-light-on-surface-variant">
             <span>อัปเดตแบบเรียลไทม์</span>
             <span>ข้อมูลรวมเท่านั้น (ไม่ระบุตัวตน)</span>
@@ -333,34 +302,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
-  <script>
-    const counts = [387, 286, 169];
-    let hasVoted = false;
 
-    function submitVote() {
-      if (hasVoted) return;
-      const selected = document.querySelector('input[name="poll_theme"]:checked');
-      if (!selected) return;
-      const idx = parseInt(selected.value, 10);
-      counts[idx] += 1;
-      hasVoted = true;
-
-      const total = counts[0] + counts[1] + counts[2];
-      document.getElementById('total-votes').textContent = `${total} คนโหวต`;
-      counts.forEach((c, i) => {
-        const pct = Math.round((c / total) * 100);
-        document.getElementById(`pct-${i}`).textContent = `${pct}% (${c})`;
-        document.getElementById(`bar-${i}`).style.width = `${pct}%`;
-      });
-
-      const btn = document.getElementById('submit-vote-btn');
-      btn.disabled = true;
-      btn.textContent = 'บันทึกคะแนนเรียบร้อยแล้ว';
-      document.getElementById('vote-status-msg').textContent = 'ขอบคุณที่ใช้สิทธิ์ ระบบล็อกการแก้ไขคะแนนแล้ว';
-      document.getElementById('vote-status-msg').classList.add('text-success');
-      document.querySelectorAll('input[name="poll_theme"]').forEach(r => r.disabled = true);
-    }
-  </script>
 
 
 </body></html>

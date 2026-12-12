@@ -213,6 +213,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ระบบโหวตออนไลน์และกล่องรับฟังความเห็นที่ตรวจสอบผลได้จริง</p>
         </article>
       </section>
+
+      <section class="flex flex-col gap-gutter-sm" aria-label="นโยบายและแผนงาน">
+        <article data-component-id="card-policy" class="rounded-2xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-3">
+            <span class="rounded-full bg-light-surface-variant px-3 py-1 text-xs font-semibold text-light-primary">นโยบายและแผนงาน</span>
+            <span class="text-xs text-light-on-surface-variant">ปีการศึกษา</span>
+          </div>
+          <h2 class="font-title text-title-lg text-light-secondary">กำลังโหลดข้อมูล</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">กำลังดึงข้อมูลล่าสุดจากสภานักเรียน</p>
+        </article>
+      </section>
+
+      <section class="mt-4 flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm" data-yp-project-list>
+          <article class="project-card rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-3"><span class="badge-status rounded-full bg-light-surface-variant px-3 py-1 text-xs font-semibold text-light-primary">กำลังโหลด</span><span class="font-mono text-mono-md">—%</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface">กำลังโหลดโครงการ</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant">กำลังดึงข้อมูลล่าสุด</p>
+            <div class="h-2 overflow-hidden rounded-full bg-light-surface-container-high"><div class="h-full w-0 rounded-full bg-light-primary"></div></div>
+          </article>
+        </div>
+      </section>
     </main>
 
     <!-- Mobile Footer -->

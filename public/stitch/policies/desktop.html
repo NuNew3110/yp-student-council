@@ -186,13 +186,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main id="top" class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-lg py-section-sm flex flex-col gap-gutter-xl">
       <section class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-sm text-light-primary">พันธกิจและแผนยุทธศาสตร์ 5 ด้าน</span>
           <h1 class="font-headline text-headline-lg text-light-on-surface">นโยบายและแผนงาน ปีการศึกษา 2569</h1>
         </div>
-        <a href="#projects" class="inline-flex items-center gap-gutter-xs px-5 py-2.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-lg text-light-secondary hover:bg-light-surface-variant">
-          <span>ดูความคืบหน้าโครงการจริง</span>
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
-        </a>
       </section>
 
       <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
@@ -231,6 +226,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <h2 class="font-headline text-headline-md text-light-on-surface">เวทีแสดงความสามารถและกีฬาสีสัมพันธ์</h2>
           <p class="font-body text-body-md text-light-on-surface-variant text-pretty">เปิดพื้นที่ Y.P. Open Mic ให้แสดงออกทางดนตรี ศิลปะ และกีฬา พร้อมรับฟังเสียงนักเรียนในการออกแบบธีมงาน</p>
         </article>
+      </section>
+
+      <section class="mt-4 flex flex-col gap-gutter-lg">
+        <div class="grid grid-cols-1 gap-gutter-lg md:grid-cols-2" data-yp-project-list>
+          <article class="project-card rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-3"><span class="badge-status rounded-full bg-light-surface-variant px-3 py-1 text-xs font-semibold text-light-primary">กำลังโหลด</span><span class="font-mono text-mono-md">—%</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface">กำลังโหลดโครงการ</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">กำลังดึงข้อมูลล่าสุด</p>
+            <div class="h-2 overflow-hidden rounded-full bg-light-surface-container-high"><div class="h-full w-0 rounded-full bg-light-primary"></div></div>
+          </article>
+        </div>
       </section>
     </main>
 

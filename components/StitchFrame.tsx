@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
 import { getFunctions, httpsCallable } from "firebase/functions";
-import { collection, doc, onSnapshot, or, query, where } from "firebase/firestore";
+import { collection, doc, getDoc, onSnapshot, or, query, where } from "firebase/firestore";
 import { auth, db, firebaseApp, googleProvider } from "@/lib/firebase";
 
 const ACADEMIC_YEAR_PATTERN = /^25\d{2}$/;
@@ -1710,10 +1710,33 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     }
     const castVote=httpsCallable(getFunctions(firebaseApp,"asia-southeast1"),"castVote");
     await castVote({pollId:poll.id,optionIndex:Number(selected.value)});
-    votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
-    voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));
+
+    // Build the voter key after sign-in so first-time voters are tracked correctly.
+    const successfulVoteKey=user.uid+":"+poll.id;
+    votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),successfulVoteKey]));
+    voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),successfulVoteKey]));
+    voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==successfulVoteKey);
+
+    // Refresh the aggregate poll counts immediately after the callable succeeds.
+    try {
+     const refreshedPoll=await getDoc(doc(db,"polls",poll.id));
+     if(refreshedPoll.exists()){
+      const updatedPoll={...poll,...refreshedPoll.data()} as PublicRow;
+      const currentPolls=(doc as Document & {__ypVotingPolls?:PublicRow[]}).__ypVotingPolls||[];
+      (doc as Document & {__ypVotingPolls?:PublicRow[]}).__ypVotingPolls=currentPolls.map(item=>item.id===poll.id?updatedPoll:item);
+      renderActivePoll(doc,updatedPoll);
+     }
+    } catch(refreshError) {
+     console.warn("Could not refresh poll totals after successful vote:",refreshError);
+    }
+
     if(message)message.textContent="บันทึกคะแนนเรียบร้อยแล้ว ขอบคุณที่ใช้สิทธิ์";
     button.disabled=true;button.textContent="ใช้สิทธิ์แล้ว";
+    await showVotingModal(doc,{
+     title:"ขอบคุณที่ร่วมลงคะแนน",
+     message:"ระบบบันทึกคะแนนของคุณเรียบร้อยแล้ว สามารถตรวจสอบผลคะแนนรวมล่าสุดได้ด้านล่าง",
+     confirmText:"ดูผลคะแนน",
+    });
    }catch(error){
     const code=(error as {code?:string})?.code||"";
     if(code.includes("already-exists")){votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));}

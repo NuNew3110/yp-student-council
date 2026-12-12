@@ -1694,13 +1694,18 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
    const selectedOption=options[Number(selected.value)]||"ตัวเลือกที่เลือก";
    const confirmed=await showVotingModal(doc,{title:"ยืนยันการส่งคะแนน",message:"คุณเลือก: "+selectedOption+" — เมื่อยืนยันส่งคะแนนแล้ว จะไม่สามารถแก้ไขหรือเปลี่ยนคำตอบได้ ต้องการยืนยันหรือไม่?",confirmText:"ยืนยันส่งคะแนน",cancelText:"กลับไปตรวจสอบ"});
    if(!confirmed)return;
+   let user=auth.currentUser;
+   if(user&&(!user.emailVerified||!(user.email||"").toLowerCase().endsWith("@yantakao.ac.th"))){
+    showSchoolEmailRequiredModal(doc,user);
+    if(message)message.textContent="ไม่สามารถส่งคะแนนได้ กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียนที่ยืนยันแล้ว";
+    return;
+   }
    button.disabled=true;button.textContent="กำลังบันทึกคะแนน...";
    try{
-    let user=auth.currentUser;
     if(!user)user=(await signInWithPopup(auth,googleProvider)).user;
     const email=(user.email||"").toLowerCase();
     if(!user.emailVerified||!email.endsWith("@yantakao.ac.th")){
-     await signOut(auth);
+     showSchoolEmailRequiredModal(doc,user);
      throw new Error("กรุณาใช้บัญชี Google ของโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)");
     }
     const castVote=httpsCallable(getFunctions(firebaseApp,"asia-southeast1"),"castVote");

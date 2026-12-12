@@ -616,7 +616,7 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
     const card = findCard(name);
     if (!card) return;
     const handleNode = card.querySelector<HTMLElement>(".font-mono");
-    if (handle && handleNode) handleNode.textContent = handle;
+    if (handleNode) handleNode.textContent = handle || "";
     const hasRealContact = !!(url && /^https:\/\//i.test(url.trim())) || !!handle;
     card.style.display = hasRealContact ? "" : "none";
     if (hasRealContact) card.removeAttribute("aria-hidden");
@@ -645,10 +645,13 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
 
     const buttonLink = Array.from(card.querySelectorAll<HTMLAnchorElement>("a[href]"))
       .find((anchor) => anchor !== cardLink && !anchor.hasAttribute("data-yp-contact-link"));
-    if (url && buttonLink) {
-      buttonLink.href = url;
+    if (url && /^https:\/\//i.test(url.trim()) && buttonLink) {
+      buttonLink.href = url.trim();
       buttonLink.target = "_blank";
       buttonLink.rel = "noopener noreferrer";
+    } else if (buttonLink) {
+      buttonLink.removeAttribute("href");
+      buttonLink.setAttribute("aria-disabled", "true");
     }
   };
   updateSocial("Instagram", contact.instagramUrl, contact.instagramHandle);
@@ -664,18 +667,20 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
     if (hasEmailDetails) emailCard.removeAttribute("aria-hidden");
     else emailCard.setAttribute("aria-hidden", "true");
     const emailNode = Array.from(emailCard.querySelectorAll<HTMLElement>(".font-mono")).find((node) => node.textContent?.includes("@"));
-    if (contact.email && emailNode) emailNode.textContent = contact.email;
+    if (emailNode) emailNode.textContent = contact.email || "";
     const mailLink = emailCard.querySelector<HTMLAnchorElement>('a[href^="mailto:"]');
     if (mailLink) {
-      if (contact.email) mailLink.href = "mailto:" + contact.email;
-      // Mail handlers may redirect to Gmail; open outside the embedded iframe.
-      mailLink.target = "_blank";
-      mailLink.rel = "noopener noreferrer";
+      if (contact.email) {
+        mailLink.href = "mailto:" + contact.email;
+        // Mail handlers may redirect to Gmail; open outside the embedded iframe.
+        mailLink.target = "_blank";
+        mailLink.rel = "noopener noreferrer";
+      } else {
+        mailLink.remove();
+      }
     }
     const detail = emailCard.querySelector("p");
-    if (detail && (contact.location || contact.hours)) {
-      detail.textContent = [contact.location, contact.hours].filter(Boolean).join(" • ");
-    }
+    if (detail) detail.textContent = [contact.location, contact.hours].filter(Boolean).join(" • ");
   }
 
   // Mobile contact layout has a separate room-hours card.
@@ -689,8 +694,8 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
     else mobileLocationCard.setAttribute("aria-hidden", "true");
     const heading = mobileLocationCard.querySelector<HTMLElement>("span.font-title");
     const hoursNode = mobileLocationCard.querySelector<HTMLElement>("span.font-body");
-    if (contact.location && heading) heading.textContent = contact.location;
-    if (contact.hours && hoursNode) hoursNode.textContent = "เปิดทำการ " + contact.hours;
+    if (heading) heading.textContent = contact.location || "";
+    if (hoursNode) hoursNode.textContent = contact.hours ? "เปิดทำการ " + contact.hours : "";
   }
 }
 

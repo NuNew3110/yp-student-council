@@ -1698,6 +1698,19 @@ type CalendarDocument = Document & {
   __ypHolidayLoadStarted?: boolean;
 };
 
+function mergeCalendarEventRows(calendarRows: PublicRow[], activityRows: PublicRow[]) {
+  const unique = new Map<string, PublicRow>();
+  [...calendarRows, ...activityRows].forEach((row) => {
+    const date = calendarDate(row.eventDate);
+    const title = String(row.title || "").trim();
+    if (!date || !title) return;
+    const normalizedTitle = title.normalize("NFKC").toLocaleLowerCase("th-TH").replace(/[^ก-๙a-z0-9]/gi, "");
+    const key = date + "|" + normalizedTitle;
+    unique.set(key, { ...(unique.get(key) || {}), ...row });
+  });
+  return Array.from(unique.values());
+}
+
 function mergeCalendarHolidays(...groups: CalendarHoliday[][]) {
   const unique = new Map<string, CalendarHoliday>();
   groups.flat().forEach((item) => {
@@ -2042,17 +2055,27 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         renderPageRows();
       });
       const stopAcademicYears=onSnapshot(collection(firestore,"academicYears"),snapshot=>{publicYears=snapshot.docs.map(item=>String(item.id||item.data().year||item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));renderPageRows();});
+      let calendarBaseRows: PublicRow[] = [];
+      let calendarActivityRows: PublicRow[] = [];
+      const renderCombinedCalendar = () => {
+        if (pageKey !== "calendar") return;
+        const calendarDoc = frameDoc as CalendarDocument;
+        renderCalendar(
+          frameDoc,
+          mergeCalendarEventRows(calendarBaseRows, calendarActivityRows),
+          mergeCalendarHolidays(calendarDoc.__ypCalendarAutomaticHolidays || []),
+        );
+      };
       const publicSource = pageConfig ? (pageKey === "policies" ? collection(firestore, pageConfig.collection) : pageKey === "past-activities" ? query(collection(firestore, pageConfig.collection), or(where("status", "==", "published"), where("visible", "==", true))) : query(collection(firestore, pageConfig.collection), where("visible", "==", true))) : null;
       const stopPublicCollection = publicSource ? onSnapshot(publicSource, (snapshot) => {
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));publicRows=pageKey==="past-activities"?rows.filter(row=>row.status==="published"||row.visible===true||(row.visible===undefined&&!row.status)).map(row=>({...row,visible:true})):rows;
         if (pageKey === "calendar") {
-          const calendarDoc = frameDoc as CalendarDocument;
+          calendarBaseRows = rows;
           const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
           if (errorNode) errorNode.textContent = "";
-          renderCalendar(frameDoc, rows, mergeCalendarHolidays(calendarDoc.__ypCalendarAutomaticHolidays || []));
-
+          renderCombinedCalendar();
         } else {
-          if(pageKey!=="calendar")renderPageRows();
+          renderPageRows();
         }
       }, (error) => {
         if (pageKey === "calendar") {
@@ -2062,6 +2085,22 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           console.error("Public content subscription failed:", pageKey, error);
         }
       }) : () => {};
+      const stopCalendarActivities = pageKey === "calendar" ? onSnapshot(
+        query(collection(firestore, "news"), or(where("status", "==", "published"), where("visible", "==", true))),
+        (snapshot) => {
+          calendarActivityRows = snapshot.docs
+            .map(item => ({ id: item.id, ...item.data() } as PublicRow))
+            .filter(row => row.type === "กิจกรรม" && (row.status === "published" || row.visible === true) && !!row.eventDate)
+            .map(row => ({ ...row, eventEndDate: row.eventEndDate || row.eventDate, visible: true }));
+          const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
+          if (errorNode) errorNode.textContent = "";
+          renderCombinedCalendar();
+        },
+        (error) => {
+          const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
+          if (errorNode) errorNode.textContent = "โหลดกิจกรรมจากหน้ากิจกรรมไม่สำเร็จ: " + error.message;
+        },
+      ) : () => {};
       const stopPolicyProjects = pageKey === "policies" ? onSnapshot(
         collection(firestore, "projects"),
         (snapshot) => {
@@ -2081,7 +2120,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           .then((result) => {
             calendarDoc.__ypCalendarAutomaticHolidays = mergeCalendarHolidays(Array.isArray(result.holidays) ? result.holidays : []);
             calendarDoc.__ypCalendarHolidays = calendarDoc.__ypCalendarAutomaticHolidays;
-            renderCalendar(frameDoc, calendarDoc.__ypCalendarRows || [], calendarDoc.__ypCalendarAutomaticHolidays);
+            renderCombinedCalendar();
           })
           .catch((error: unknown) => {
             if (error instanceof Error && error.name === "AbortError") return;
@@ -2116,7 +2155,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomePolicies, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopPolicyProjects, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
+      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomePolicies, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopCalendarActivities, stopPolicyProjects, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
       frameCleanups.set(frame, localCleanups);
     };
 

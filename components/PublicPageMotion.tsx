@@ -10,23 +10,23 @@ export default function PublicPageMotion() {
       const style = document.createElement("style");
       style.id = styleId;
       style.textContent = `
-        main > section,
-        main article,
-        main [class*="rounded-3xl"],
-        main details {
+        main:not(.admin-content) > section,
+        main:not(.admin-content) article,
+        main:not(.admin-content) [class*="rounded-3xl"],
+        main:not(.admin-content) details {
           opacity: 0;
           transform: translate3d(0, 18px, 0);
           transition: opacity .68s cubic-bezier(.22, 1, .36, 1), transform .68s cubic-bezier(.22, 1, .36, 1);
         }
-        main > section.scyp-revealed,
-        main article.scyp-revealed,
-        main [class*="rounded-3xl"].scyp-revealed,
-        main details.scyp-revealed {
+        main:not(.admin-content) > section.scyp-revealed,
+        main:not(.admin-content) article.scyp-revealed,
+        main:not(.admin-content) [class*="rounded-3xl"].scyp-revealed,
+        main:not(.admin-content) details.scyp-revealed {
           opacity: 1;
           transform: translate3d(0, 0, 0);
         }
         @media (prefers-reduced-motion: reduce) {
-          main > section, main article, main [class*="rounded-3xl"], main details {
+          main:not(.admin-content) > section, main:not(.admin-content) article, main:not(.admin-content) [class*="rounded-3xl"], main:not(.admin-content) details {
             opacity: 1 !important;
             transform: none !important;
             transition: none !important;
@@ -68,7 +68,7 @@ export default function PublicPageMotion() {
 
     const observeNewTargets = (root: ParentNode) => {
       const candidates = Array.from(root.querySelectorAll<HTMLElement>(
-        "main > section, main article, main [class*='rounded-3xl'], main details"
+        "main:not(.admin-content) > section, main:not(.admin-content) article, main:not(.admin-content) [class*='rounded-3xl'], main:not(.admin-content) details"
       ));
       candidates.forEach((element) => {
         if (element.dataset.scypMotionObserved === "true") return;

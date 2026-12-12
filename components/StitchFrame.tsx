@@ -1407,7 +1407,7 @@ function updateVotingAuthUI(doc: Document, user: User | null) {
  const button = doc.getElementById("voter-signin-btn") as HTMLButtonElement | null;
  if (status) {
   status.textContent = user?.email
-   ? (user.emailVerified && user.email.toLowerCase().endsWith("@yantarath.ac.th") ? "เข้าสู่ระบบแล้ว: " + user.email : "บัญชีนี้ไม่ใช่อีเมลโรงเรียนที่ได้รับอนุญาต")
+   ? (user.emailVerified && user.email.toLowerCase().endsWith("@yantakao.ac.th") ? "เข้าสู่ระบบแล้ว: " + user.email : "บัญชีนี้ไม่ใช่อีเมลโรงเรียนที่ได้รับอนุญาต")
    : "กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียน";
  }
  if (button) button.textContent = user ? "ออกจากระบบ" : "เข้าสู่ระบบด้วย Google";
@@ -1536,9 +1536,9 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     let user=auth.currentUser;
     if(!user)user=(await signInWithPopup(auth,googleProvider)).user;
     const email=(user.email||"").toLowerCase();
-    if(!user.emailVerified||!email.endsWith("@yantarath.ac.th")){
+    if(!user.emailVerified||!email.endsWith("@yantakao.ac.th")){
      await signOut(auth);
-     throw new Error("กรุณาใช้บัญชี Google ของโรงเรียนที่ยืนยันแล้ว (@yantarath.ac.th)");
+     throw new Error("กรุณาใช้บัญชี Google ของโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)");
     }
     const castVote=httpsCallable(getFunctions(firebaseApp,"asia-southeast1"),"castVote");
     await castVote({pollId:poll.id,optionIndex:Number(selected.value)});

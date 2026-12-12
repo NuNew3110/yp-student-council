@@ -2086,12 +2086,26 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         }
       }) : () => {};
       const stopCalendarActivities = pageKey === "calendar" ? onSnapshot(
-        query(collection(firestore, "news"), or(where("status", "==", "published"), where("visible", "==", true))),
+        // Published activities are saved with visible=true by AdminNewsManager.
+        // Query this public visibility field directly so Firestore rules can
+        // authorize the listener consistently (the previous OR query could
+        // fail when the status branch was not permitted by the rules).
+        query(collection(firestore, "news"), where("visible", "==", true)),
         (snapshot) => {
           calendarActivityRows = snapshot.docs
             .map(item => ({ id: item.id, ...item.data() } as PublicRow))
-            .filter(row => row.type === "กิจกรรม" && (row.status === "published" || row.visible === true) && !!row.eventDate)
-            .map(row => ({ ...row, eventEndDate: row.eventEndDate || row.eventDate, visible: true }));
+            .filter(row => {
+              const rawType = String(row.type ?? row.category ?? row.contentType ?? "").trim().toLocaleLowerCase("th-TH");
+              const isActivity = ["กิจกรรม", "activity", "activities", "event", "events"].includes(rawType);
+              const hasDate = !!calendarDate(row.eventDate);
+              return isActivity && hasDate && row.visible === true && row.status !== "draft";
+            })
+            .map(row => ({
+              ...row,
+              eventDate: calendarDate(row.eventDate),
+              eventEndDate: calendarDate(row.eventEndDate) || calendarDate(row.eventDate),
+              visible: true,
+            }));
           const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
           if (errorNode) errorNode.textContent = "";
           renderCombinedCalendar();
@@ -2099,6 +2113,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         (error) => {
           const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
           if (errorNode) errorNode.textContent = "โหลดกิจกรรมจากหน้ากิจกรรมไม่สำเร็จ: " + error.message;
+          console.error("Calendar activity subscription failed:", error);
         },
       ) : () => {};
       const stopPolicyProjects = pageKey === "policies" ? onSnapshot(

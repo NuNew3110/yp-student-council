@@ -268,13 +268,15 @@ function installSharedMotionStyles(doc: Document) {
       0%, 100% { opacity: .58; transform: scaleX(.94); }
       50% { opacity: 1; transform: scaleX(1); }
     }
+    /* Keep public sections visible if an observer misses an intersection event.
+       Motion is progressive enhancement, never a prerequisite for page content. */
     main > section,
     main article,
     main [data-component-type="card"],
     main details {
-      opacity: 0;
+      opacity: 1;
       transform: translate3d(0, 18px, 0);
-      transition: opacity .68s cubic-bezier(.22, 1, .36, 1), transform .68s cubic-bezier(.22, 1, .36, 1);
+      transition: transform .68s cubic-bezier(.22, 1, .36, 1);
     }
     main > section.yp-revealed,
     main article.yp-revealed,
@@ -676,7 +678,23 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
 }
 
 
-type HomeNews = { id: string; title?: string; type?: string; featured?: boolean; summary?: string; content?: string; coverImage?: string; eventDate?: string; eventEndDate?: string; startTime?: string; endTime?: string; link?: string; academicYear?: string; status?: string; visible?: boolean };
+type HomeNews = { id: string; title?: string; type?: string; category?: string; contentType?: string; featured?: boolean; summary?: string; content?: string; coverImage?: string; eventDate?: string; eventEndDate?: string; startTime?: string; endTime?: string; link?: string; academicYear?: string | number; academic_year?: string | number; year?: string | number; status?: string; visible?: boolean };
+
+function normalizeHomeAcademicYear(value: unknown, fallback = "") {
+  const year = String(value ?? "").trim();
+  return /^25\d{2}$/.test(year) ? year : fallback;
+}
+
+function isHomeActivity(item: HomeNews) {
+  const rawType = String(item.type ?? item.category ?? item.contentType ?? "").trim().toLocaleLowerCase("th");
+  if (["กิจกรรม", "activity", "activities", "event", "events"].includes(rawType)) return true;
+  if (["ประกาศ", "announcement", "announcements", "news"].includes(rawType)) return false;
+  return Boolean(item.eventDate || item.eventEndDate || item.startTime || item.endTime);
+}
+
+function homeActivityYear(item: HomeNews, fallback = "") {
+  return normalizeHomeAcademicYear(item.academicYear ?? item.academic_year ?? item.year, fallback);
+}
 
 function normalizeStoredDate(value: string): string {
   const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -746,7 +764,7 @@ function renderHomeNews(doc: Document, items: HomeNews[], selectedYear = "") {
   const now = new Date();
   const visible = items
     .filter((item) => {
-      if (item.type !== "กิจกรรม" || (item.academicYear || selectedYear) !== selectedYear || !item.eventDate) return false;
+      if (!isHomeActivity(item) || homeActivityYear(item, selectedYear) !== selectedYear || !item.eventDate) return false;
       const startAt = activityBoundary(item.eventDate, item.startTime);
       const endAt = activityBoundary(item.eventEndDate || item.eventDate, item.endTime, !item.endTime);
       return !Number.isNaN(startAt.getTime()) && !Number.isNaN(endAt.getTime()) && endAt.getTime() >= now.getTime();
@@ -1093,7 +1111,7 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
 function renderHomeAnnualActivities(doc: Document, items: HomeNews[], selectedYear = "") {
   if (!selectedYear) return;
   const visible = items
-    .filter((item) => item.type === "กิจกรรม" && (item.academicYear || selectedYear) === selectedYear)
+    .filter((item) => isHomeActivity(item) && homeActivityYear(item, selectedYear) === selectedYear)
     .sort((a, b) => activityBoundary(b.eventDate || "0001-01-01", b.startTime).getTime()
       - activityBoundary(a.eventDate || "0001-01-01", a.startTime).getTime());
   const section = doc.querySelector<HTMLElement>("section#projects");
@@ -1831,7 +1849,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         renderPageRows();
       });
       const stopAcademicYears=onSnapshot(collection(firestore,"academicYears"),snapshot=>{publicYears=snapshot.docs.map(item=>String(item.id||item.data().year||item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));renderPageRows();});
-      const publicSource = pageConfig ? (pageKey==="past-activities" ? query(collection(firestore,pageConfig.collection),or(where("status","==","published"),where("visible","==",true))) : query(collection(firestore,pageConfig.collection),where("visible","==",true))) : null;
+      const publicSource = pageConfig ? (pageKey === "policies" ? collection(firestore, pageConfig.collection) : pageKey === "past-activities" ? query(collection(firestore, pageConfig.collection), or(where("status", "==", "published"), where("visible", "==", true))) : query(collection(firestore, pageConfig.collection), where("visible", "==", true))) : null;
       const stopPublicCollection = publicSource ? onSnapshot(publicSource, (snapshot) => {
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));publicRows=pageKey==="past-activities"?rows.filter(row=>row.status==="published"||row.visible===true||(row.visible===undefined&&!row.status)).map(row=>({...row,visible:true})):rows;
         if (pageKey === "calendar") {
@@ -1852,7 +1870,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         }
       }) : () => {};
       const stopPolicyProjects = pageKey === "policies" ? onSnapshot(
-        query(collection(firestore, "projects"), where("visible", "==", true)),
+        collection(firestore, "projects"),
         (snapshot) => {
           projectRows = snapshot.docs.map(item => ({ id: item.id, ...item.data() } as PublicRow));
           renderPageRows();

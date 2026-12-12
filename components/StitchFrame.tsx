@@ -1572,7 +1572,7 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
   card.addEventListener("mouseenter",()=>{card.style.borderColor="#94007D";card.style.background="#fff5fb";});
   card.addEventListener("mouseleave",()=>{card.style.borderColor="#eaddea";card.style.background="#fff";});
   const title=doc.createElement("strong");
-  title.className="block text-base text-[#211C8A]";
+  title.className="block text-xl md:text-2xl font-extrabold leading-snug tracking-tight text-[#211C8A]";
   title.textContent=poll.title||"หัวข้อโหวต";
   const desc=doc.createElement("span");
   desc.className="mt-2 block text-sm text-[#756879]";

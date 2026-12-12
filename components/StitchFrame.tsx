@@ -1829,6 +1829,12 @@ function hidePublicExamples(doc: Document, pageKey: string) {
     });
   }
 
+  if (pageKey === "online-voting") {
+    doc.querySelectorAll<HTMLElement>("#vote-form label.vote-option, #vote-results-list > *").forEach((element) => {
+      element.remove();
+    });
+  }
+
   if (pageKey === "home") {
     const hero = doc.querySelector<HTMLElement>("#hero-slides");
     if (hero) { hero.style.visibility = "hidden"; hero.style.display = "none"; }

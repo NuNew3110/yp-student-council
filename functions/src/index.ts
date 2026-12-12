@@ -462,11 +462,11 @@ export const castVote = onCall(
     const email = String(request.auth.token.email || "").trim().toLowerCase();
     if (
       request.auth.token.email_verified !== true ||
-      !email.endsWith("@yantarath.ac.th")
+      !email.endsWith("@yantakao.ac.th")
     ) {
       throw new HttpsError(
         "permission-denied",
-        "ระบบนี้อนุญาตเฉพาะบัญชีอีเมลโรงเรียนที่ยืนยันแล้ว (@yantarath.ac.th)",
+        "ระบบนี้อนุญาตเฉพาะบัญชีอีเมลโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)",
       );
     }
 
@@ -557,8 +557,8 @@ export const getVoteStatus = onCall(
       throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนตรวจสอบสิทธิ์");
     }
     const email = String(request.auth.token.email || "").trim().toLowerCase();
-    if (request.auth.token.email_verified !== true || !email.endsWith("@yantarath.ac.th")) {
-      throw new HttpsError("permission-denied", "ระบบนี้อนุญาตเฉพาะบัญชีอีเมลโรงเรียนที่ยืนยันแล้ว (@yantarath.ac.th)");
+    if (request.auth.token.email_verified !== true || !email.endsWith("@yantakao.ac.th")) {
+      throw new HttpsError("permission-denied", "ระบบนี้อนุญาตเฉพาะบัญชีอีเมลโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)");
     }
     const pollId = typeof request.data?.pollId === "string" ? request.data.pollId.trim() : "";
     if (!/^[A-Za-z0-9_-]{1,150}$/.test(pollId)) {

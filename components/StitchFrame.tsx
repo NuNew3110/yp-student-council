@@ -1568,8 +1568,9 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
 
 function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  const form=doc.getElementById("vote-form") as HTMLElement|null;
- const heading=doc.getElementById("active-poll-title")||form?.querySelector<HTMLElement>("h2")||null;
- const description=doc.getElementById("active-poll-description");
+ const ballotSection=form?.closest("section") as HTMLElement|null;
+ const heading=doc.getElementById("active-poll-title")||ballotSection?.querySelector<HTMLElement>("h2")||form?.querySelector<HTMLElement>("h2")||null;
+ const description=doc.getElementById("active-poll-description")||heading?.parentElement?.querySelector<HTMLElement>("p")||null;
  const button=doc.getElementById("submit-vote-btn") as HTMLButtonElement|null;
  const message=doc.getElementById("vote-status-msg");
  const status=doc.getElementById("poll-status");

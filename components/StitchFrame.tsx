@@ -1711,7 +1711,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    const secretaryRows=byDepartment("ฝ่ายเลขานุการ");
    const secretary=secretaryRows.find(x=>/เลขานุการ/.test(String(x.position||""))&&!/ผู้ช่วย/.test(String(x.position||"")));
    const assistantSecretary=secretaryRows.find(x=>/ผู้ช่วย.*เลขานุการ/.test(String(x.position||"")));
-   const secretaryStack=doc.createElement("div");secretaryStack.className="relative z-10 flex min-w-0 flex-col items-stretch gap-0";
+   const secretaryStack=doc.createElement("div");secretaryStack.className="relative z-10 flex min-w-0 flex-col items-stretch gap-0"+(assistantSecretary?" translate-y-10":"");
    const compactSecretaryCard=(member:PublicRow)=>{
      const card=makeCard(member);
      card.className="flex min-w-0 items-center gap-2 rounded-lg border border-[#eaddea] bg-[#fffafd] p-2";

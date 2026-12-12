@@ -122,7 +122,7 @@ export default function PublicNewsList({ type = "กิจกรรม" }: { typ
     if (!db) return;
     return onSnapshot(doc(db, "settings", "global"), (snapshot) => {
       const configuredYear = String(snapshot.data()?.activeAcademicYear || "");
-      setActiveAcademicYear(/^25\\d{2}$/.test(configuredYear) ? configuredYear : "");
+      setActiveAcademicYear(/^25\d{2}$/.test(configuredYear) ? configuredYear : "");
     }, (snapshotError) => {
       console.error("Could not load the active academic year:", snapshotError);
       setActiveAcademicYear("");

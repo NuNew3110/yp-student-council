@@ -1731,9 +1731,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
      secretaryStack.appendChild(makeLine("mx-auto h-5 w-px bg-[#b65a9b]"));
      secretaryStack.appendChild(compactSecretaryCard(assistantSecretary));
    }
-   const connector=makeLine("absolute left-1/2 right-1/2 top-1/2 z-0 h-px bg-[#b65a9b]");
-   connector.style.width="calc(50% - 1.5rem)";
-   connector.style.left="calc(50% - 1.5rem)";
+   const connector=makeLine("absolute left-[calc(50%-0.75rem)] top-1/2 z-0 h-px w-6 -translate-y-1/2 bg-[#b65a9b] sm:left-[calc(50%-1.25rem)] sm:w-10");
    sideRow.append(advisors,secretaryStack,connector);
    center.appendChild(sideRow);
    const stem=makeLine("h-8 w-px bg-[#b65a9b]");center.appendChild(stem);

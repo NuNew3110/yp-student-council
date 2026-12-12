@@ -1711,7 +1711,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    const advisorList=doc.createElement("ul");advisorList.className="grid gap-2 text-xs leading-relaxed text-[#55465b] sm:text-sm";
    advisorPositions.forEach(position=>{const item=doc.createElement("li");item.className="flex min-w-0 items-start gap-2";const dot=doc.createElement("span");dot.className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#94007D]";const label=doc.createElement("span");label.textContent=position;item.append(dot,label);advisorList.appendChild(item);});
    advisors.appendChild(advisorList);
-   const middle=doc.createElement("div");middle.className="relative z-10 flex min-h-full items-stretch justify-center";
+   const middle=doc.createElement("div");middle.className="relative z-10 flex h-full self-stretch items-stretch justify-center";
    const spine=makeLine("h-full min-h-24 w-0.5 bg-[#b65a9b]");
    middle.appendChild(spine);
    const secretaryRows=byDepartment("ฝ่ายเลขานุการ");
@@ -1737,8 +1737,8 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
      secretaryStack.appendChild(makeLine("mx-auto h-5 w-px bg-[#b65a9b]"));
      secretaryStack.appendChild(compactSecretaryCard(assistantSecretary));
    }
-   const leftBranch=makeLine("absolute left-0 right-[calc(50%+6px)] top-1/2 z-0 h-px -translate-y-1/2 bg-[#b65a9b]");
-   const rightBranch=makeLine("absolute left-[calc(50%+6px)] right-0 top-1/2 z-0 h-px -translate-y-1/2 bg-[#b65a9b]");
+   const leftBranch=makeLine("absolute left-0 right-[calc(50%+6px)] top-1/2 z-0 -translate-y-1/2 border-t border-dashed border-[#b65a9b]");
+   const rightBranch=makeLine("absolute left-[calc(50%+6px)] right-0 top-[24%] z-0 h-px bg-[#b65a9b]");
    sideRow.append(leftBranch,rightBranch,advisors,middle,secretaryStack);
    center.appendChild(sideRow);
    const stem=makeLine("h-8 w-px bg-[#b65a9b]");center.appendChild(stem);

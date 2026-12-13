@@ -30,14 +30,15 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
   const desktopLinks = [
     { href: "/", id: "top", label: "หน้าหลัก" },
     { href: "/activities", id: "activities", label: "กิจกรรม" },
-    { href: "/project-tracking", id: "projects", label: "ติดตามโครงการ" },
+    { href: "/projects", id: "projects", label: "ติดตามโครงการ" },
     { href: "/online-voting", id: "voting", label: "โหวตออนไลน์" },
+    { href: "/organization", id: "organization", label: "โครงสร้างสภาฯ" },
   ];
   const mobileLinks = [
     { href: "/", id: "top", label: "หน้าหลัก" },
     { href: "/activities", id: "activities", label: "กิจกรรม" },
     { href: "/online-voting", id: "voting", label: "โหวตออนไลน์" },
-    { href: "/project-tracking", id: "projects", label: "ติดตามโครงการ" },
+    { href: "/projects", id: "projects", label: "ติดตามโครงการ" },
     { href: "/organization", id: "organization", label: "โครงสร้างสภาฯ" },
     { href: "/feedback", id: "feedback", label: "เสนอความเห็น" },
   ];
@@ -90,7 +91,7 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
             className="scyp-home-logo-mobile"
           />
           <span className="scyp-mobile-brand-copy">
-            <span className="scyp-mobile-brand-title">Y.P. Council</span>
+            <span className="scyp-mobile-brand-title">SCYP STUDENT COUNCIL</span>
             <span className="scyp-mobile-brand-year">สภานักเรียน{academicYear ? " ปีการศึกษา " + academicYear : ""}</span>
           </span>
         </div>

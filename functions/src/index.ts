@@ -496,8 +496,8 @@ export const castVote = onCall(
         throw new HttpsError("failed-precondition", "หัวข้อนี้ไม่ได้เปิดรับคะแนน");
       }
 
-      const startAt = parseBangkokDateTime(poll.startAt);
-      const endAt = parseBangkokDateTime(poll.endAt);
+      const startAt = poll.startAtTs instanceof Timestamp ? poll.startAtTs.toDate() : parseBangkokDateTime(poll.startAt);
+      const endAt = poll.endAtTs instanceof Timestamp ? poll.endAtTs.toDate() : parseBangkokDateTime(poll.endAt);
       if (poll.startAt && !startAt) {
         throw new HttpsError("failed-precondition", "เวลาเริ่มรับคะแนนของหัวข้อนี้ไม่ถูกต้อง");
       }

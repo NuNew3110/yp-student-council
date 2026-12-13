@@ -53,10 +53,22 @@ export default function PublicPageMotion() {
     window.setTimeout(revealPage, 1200);
 
     const reveal = (element: HTMLElement) => {
-      void (document.fonts?.ready ?? Promise.resolve()).then(() => {
-        if (!disposed && element.isConnected) requestAnimationFrame(() => element.classList.add("scyp-revealed"));
+      // Visibility must not depend on a remote font request resolving.
+      requestAnimationFrame(() => {
+        if (!disposed && element.isConnected) element.classList.add("scyp-revealed");
       });
     };
+
+    const deferOffscreenImages = (root: ParentNode) => {
+      const images: HTMLImageElement[] = [];
+      if (root instanceof HTMLImageElement) images.push(root);
+      images.push(...Array.from(root.querySelectorAll<HTMLImageElement>("img:not([loading])")));
+      images.forEach((image) => {
+        if (image.getBoundingClientRect().top > window.innerHeight + 400) image.loading = "lazy";
+        image.decoding = "async";
+      });
+    };
+    deferOffscreenImages(document);
 
     const observer = "IntersectionObserver" in window
       ? new IntersectionObserver((entries) => entries.forEach((entry) => {
@@ -80,7 +92,10 @@ export default function PublicPageMotion() {
     observeNewTargets(document);
     const mutationObserver = new MutationObserver((records) => {
       records.forEach((record) => record.addedNodes.forEach((node) => {
-        if (node instanceof HTMLElement) observeNewTargets(node);
+        if (node instanceof HTMLElement) {
+          observeNewTargets(node);
+          deferOffscreenImages(node);
+        }
       }));
     });
     mutationObserver.observe(document.body, { childList: true, subtree: true });

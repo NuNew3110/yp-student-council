@@ -2,6 +2,7 @@ type FirebaseLookup = { users?: Array<{ localId: string; email?: string }> };
 
 let cachedAccessToken = "";
 let tokenExpiresAt = 0;
+let accessTokenRequest: Promise<string> | null = null;
 
 const allowedFolders: Record<string, string> = {
   branding: "01 - Branding",
@@ -46,24 +47,40 @@ export async function verifyActiveAdmin(request: Request) {
   return { uid, email: lookup.users?.[0]?.email || "" };
 }
 
-async function getAccessToken() {
+async function getAccessToken(): Promise<string> {
   if (cachedAccessToken && Date.now() < tokenExpiresAt - 60_000) return cachedAccessToken;
-  const body = new URLSearchParams({
-    client_id: requiredEnv("GOOGLE_DRIVE_CLIENT_ID"),
-    client_secret: requiredEnv("GOOGLE_DRIVE_CLIENT_SECRET"),
-    refresh_token: requiredEnv("GOOGLE_DRIVE_REFRESH_TOKEN"),
-    grant_type: "refresh_token",
-  });
-  const response = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store",
-  });
-  const result = await response.json() as { access_token?: string; expires_in?: number; error_description?: string };
-  if (!response.ok || !result.access_token) throw new Error(result.error_description || "เชื่อมต่อ Google Drive ไม่สำเร็จ");
-  cachedAccessToken = result.access_token;
-  tokenExpiresAt = Date.now() + (result.expires_in || 3600) * 1000;
-  return cachedAccessToken;
-}
 
+  // Reuse one refresh request when metadata and image bytes are requested together.
+  if (!accessTokenRequest) {
+    const pending = (async () => {
+      const body = new URLSearchParams({
+        client_id: requiredEnv("GOOGLE_DRIVE_CLIENT_ID"),
+        client_secret: requiredEnv("GOOGLE_DRIVE_CLIENT_SECRET"),
+        refresh_token: requiredEnv("GOOGLE_DRIVE_REFRESH_TOKEN"),
+        grant_type: "refresh_token",
+      });
+      const response = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store",
+      });
+      const result = await response.json() as { access_token?: string; expires_in?: number; error?: string; error_description?: string };
+      if (!response.ok || !result.access_token) {
+        const reason = result.error_description || result.error || "เชื่อมต่อ Google Drive ไม่สำเร็จ";
+        throw new Error(`Google OAuth token refresh failed: ${reason}`);
+      }
+      cachedAccessToken = result.access_token;
+      tokenExpiresAt = Date.now() + (result.expires_in || 3600) * 1000;
+      return cachedAccessToken;
+    })();
+    accessTokenRequest = pending;
+  }
+
+  const pending = accessTokenRequest;
+  try {
+    return await pending;
+  } finally {
+    if (accessTokenRequest === pending) accessTokenRequest = null;
+  }
+}
 async function driveRequest(path: string, init: RequestInit = {}) {
   const token = await getAccessToken();
   const response = await fetch(`https://www.googleapis.com/drive/v3/${path}`, {
@@ -172,11 +189,16 @@ export async function uploadImage(file: File, folderKey: string) {
 }
 
 export async function getDriveImage(fileId: string) {
-  const imageTimeout = AbortSignal.timeout(15000);
+  const imageTimeout = AbortSignal.timeout(15_000);
   const [metadataResponse, mediaResponse] = await Promise.all([
     driveRequest(`files/${encodeURIComponent(fileId)}?fields=id,mimeType,name`, { signal: imageTimeout }),
     driveRequest(`files/${encodeURIComponent(fileId)}?alt=media`, { signal: imageTimeout }),
   ]);
   const metadata = await metadataResponse.json() as { mimeType?: string; name?: string };
-  return { body: mediaResponse.body, mimeType: metadata.mimeType || "application/octet-stream", name: metadata.name || "image" };
+  const mimeType = metadata.mimeType || "";
+  if (!allowedMimeTypes.includes(mimeType)) {
+    await mediaResponse.body?.cancel();
+    throw new Error(`ไฟล์ใน Google Drive ไม่ใช่รูปภาพที่รองรับ (${mimeType || "ไม่ทราบชนิดไฟล์"})`);
+  }
+  return { body: mediaResponse.body, mimeType, name: metadata.name || "image" };
 }

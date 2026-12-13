@@ -5,6 +5,8 @@ import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebas
 
 import { collection, doc, getDoc, doc as firestoreDoc, increment, onSnapshot, or, query, serverTimestamp, where, writeBatch } from "firebase/firestore";
 import { auth, db, firebaseApp, googleProvider } from "@/lib/firebase";
+import { parsePollDate } from "@/lib/poll-date.mjs";
+import { resolvePublicImageUrl } from "@/lib/public-image-url.mjs";
 
 const ACADEMIC_YEAR_PATTERN = /^25\d{2}$/;
 
@@ -172,6 +174,14 @@ function deferOffscreenImages(doc: Document) {
   doc.querySelectorAll<HTMLImageElement>("img:not([loading])").forEach((image) => {
     if (image.getBoundingClientRect().top > view.innerHeight + 400) image.loading = "lazy";
     image.decoding = "async";
+  });
+}
+
+function ensureCouncilLogo(doc: Document) {
+  const logoPath = "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
+  doc.querySelectorAll<HTMLImageElement>('img[alt*="ตราสภานักเรียน"]').forEach((image) => {
+    const resolved = resolvePublicImageUrl(image.getAttribute("src"), doc.baseURI);
+    if (!resolved?.startsWith("/api/media/")) image.src = logoPath;
   });
 }
 
@@ -497,6 +507,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
 
   const connectAll = () => {
     deferOffscreenImages(doc);
+    ensureCouncilLogo(doc);
     installPageReveal(doc);
     installSharedMotionStyles(doc);
     ensureSharedFooter(doc);
@@ -589,7 +600,7 @@ function applyBranding(doc: Document, raw: Branding | undefined) {
     } catch { /* Skip elements whose computed style is unavailable. */ }
   });
 
-  const councilLogoUrl = branding.logoUrl?.trim() || "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
+  const councilLogoUrl = resolvePublicImageUrl(branding.logoUrl, doc.baseURI) || "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
   doc.querySelectorAll<HTMLImageElement>('img[alt*="ตราสภานักเรียน"]').forEach((image) => {
     if (image.getAttribute("src") !== councilLogoUrl) image.src = councilLogoUrl;
   });
@@ -744,21 +755,6 @@ function formatThaiDate(value?: string) {
   return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", year: "numeric" }).format(date);
 }
 
-// Accept public HTTPS images and this site's own media endpoint. The latter is
-// required because Drive images are served through /api/media/:fileId.
-function resolvePublicImageUrl(value: string | undefined, doc: Document): string | undefined {
-  if (!value?.trim()) return undefined;
-  try {
-    const resolved = new URL(value.trim(), doc.baseURI);
-    const base = new URL(doc.baseURI);
-    const isHttps = resolved.protocol === "https:";
-    const isLocalMedia = resolved.origin === base.origin && resolved.pathname.startsWith("/api/media/");
-    return isHttps || isLocalMedia ? resolved.href : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 function activityBoundary(dateValue: string, timeValue?: string, endOfDay = false) {
   const [year, month, day] = normalizeStoredDate(dateValue).split("-").map(Number);
   const timeParts = timeValue ? timeValue.split(":").map(Number) : [];
@@ -871,7 +867,7 @@ function renderHomeNews(doc: Document, items: HomeNews[], selectedYear = "") {
     card.style.height = "auto";
 
     const image = card.querySelector<HTMLImageElement>("img");
-    const imageUrl = resolvePublicImageUrl(item.coverImage, doc);
+    const imageUrl = resolvePublicImageUrl(item.coverImage, doc.baseURI);
     if (image) {
       if (imageUrl) {
         image.src = imageUrl;
@@ -953,7 +949,7 @@ function createAnnouncementSlider(doc: Document, items: HomeNews[], heightClass:
     activeIndex = (nextIndex + items.length) % items.length;
     const current = items[activeIndex];
     image.style.opacity = "0.35";
-    image.src = resolvePublicImageUrl(current.coverImage, doc) || "";
+    image.src = resolvePublicImageUrl(current.coverImage, doc.baseURI) || "";
     image.alt = current.title || "ภาพประกาศจากสภานักเรียน";
     const safeLink = current.link?.trim() && /^https:\/\//i.test(current.link.trim()) ? current.link.trim() : "";
     imageLink.href = safeLink || "#";
@@ -1017,7 +1013,7 @@ function renderHomeAnnouncement(doc: Document, items: HomeNews[], selectedYear =
   const announcements = items
     .filter((item) => item.visible !== false && !!selectedYear && item.type !== "กิจกรรม"
       && (item.academicYear || selectedYear) === selectedYear
-      && !!resolvePublicImageUrl(item.coverImage, doc))
+      && !!resolvePublicImageUrl(item.coverImage, doc.baseURI))
     .sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || ""));
   const desktopSlides = doc.querySelector<HTMLElement>("#hero-slides");
   const mobileCard = doc.querySelector<HTMLElement>("main#top > section[aria-label='แบนเนอร์ประชาสัมพันธ์'] > div.rounded-xl");
@@ -1238,7 +1234,7 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     const bar = card.querySelector<HTMLElement>(".h-full");
     if (bar) setAnimatedProgress(doc, bar, progress);
     const evidence = String(row.evidenceUrl || row.coverImage || "");
-    const safeEvidence = resolvePublicImageUrl(evidence, doc);
+    const safeEvidence = resolvePublicImageUrl(evidence, doc.baseURI);
     const image = card.querySelector<HTMLImageElement>("img");
     if (image && safeEvidence) {
       image.src = safeEvidence;
@@ -1296,7 +1292,7 @@ function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], proj
     card.dataset.ypDynamicAnnualActivity = "true";
     card.style.display = "";
     const image = card.querySelector<HTMLImageElement>("img");
-    const imageUrl = resolvePublicImageUrl(String(item.coverImage || ""), doc);
+    const imageUrl = resolvePublicImageUrl(String(item.coverImage || ""), doc.baseURI);
     if (image && imageUrl) {
       image.src = imageUrl;
       image.alt = item.title || "ภาพประกอบนโยบายและแผนงาน";
@@ -1463,12 +1459,8 @@ function parseClientPollDate(value: unknown): number | null {
   const millis = value.toMillis();
   return Number.isFinite(millis) ? millis : null;
  }
- if (typeof value !== "string" || !value.trim()) return null;
- const raw = value.trim();
- const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
- const normalized = hasTimezone ? raw : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw) ? raw + ":00+07:00" : raw;
- const date = new Date(normalized);
- return Number.isNaN(date.getTime()) ? null : date.getTime();
+ const date = parsePollDate(value);
+ return date instanceof Date ? date.getTime() : null;
 }
 
 function isPollScheduleFieldValid(legacyValue: unknown, timestampValue: unknown, hasLegacyValue: boolean) {
@@ -1856,7 +1848,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   if(p)p.textContent=row.summary||row.description||row.answer||row.content||[row.location,row.startTime&&row.endTime?row.startTime+"–"+row.endTime:row.startTime].filter(Boolean).join(" • ")||"";
   const img=card.querySelector<HTMLImageElement>("img");
   const imageUrl=row.coverImage||row.imageUrl;
-  const resolvedImageUrl=resolvePublicImageUrl(imageUrl,doc);
+  const resolvedImageUrl=resolvePublicImageUrl(imageUrl,doc.baseURI);
   if(img){if(resolvedImageUrl){img.src=resolvedImageUrl;img.loading="lazy";}else if(pageKey!=="project-tracking")img.remove();}
   const anchor=card.querySelector<HTMLAnchorElement>("a[href]");
   if(pageKey==="past-activities"){
@@ -1963,7 +1955,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    close.addEventListener("click",closeProfile);
    overlay.addEventListener("click",event=>{if(event.target===overlay)closeProfile();});
    const photoWrap=doc.createElement("div");photoWrap.className="flex w-full shrink-0 justify-center sm:w-[42%]";
-   const url=resolvePublicImageUrl(String(member.imageUrl||""),doc);
+   const url=resolvePublicImageUrl(String(member.imageUrl||""),doc.baseURI);
    let visual:HTMLElement;
    if(url){const photo=doc.createElement("img");photo.src=url;photo.alt=String(member.fullName||"สมาชิกสภานักเรียน");photo.className="aspect-square w-40 rounded-2xl object-cover shadow-lg sm:w-full sm:max-w-[360px]";visual=photo;}
    else{const fallback=doc.createElement("div");fallback.className="grid aspect-square w-40 place-items-center rounded-2xl bg-[#FFECF5] text-6xl font-bold text-[#94007D] shadow-lg sm:w-full sm:max-w-[360px]";fallback.textContent=String(member.fullName||member.position||"ส").slice(0,1);visual=fallback;}
@@ -1991,7 +1983,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    const open=()=>openProfile(member);
    card.addEventListener("click",open);
    card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
-   const url=resolvePublicImageUrl(String(member.imageUrl||""),doc);
+   const url=resolvePublicImageUrl(String(member.imageUrl||""),doc.baseURI);
    if(url){const photo=doc.createElement("img");photo.src=url;photo.alt=String(member.fullName||member.position||"สมาชิกสภานักเรียน");photo.loading="lazy";photo.className="size-14 shrink-0 rounded-xl object-cover sm:size-16";card.appendChild(photo);}
    else{const fallback=doc.createElement("div");fallback.className="grid size-14 shrink-0 place-items-center rounded-xl bg-[#FFECF5] text-xl font-bold text-[#94007D] sm:size-16";fallback.textContent=String(member.fullName||member.position||"ส").slice(0,1);card.appendChild(fallback);}
    const info=doc.createElement("div");info.className="min-w-0";const position=doc.createElement("p");position.className="text-xs font-semibold text-[#94007D]";position.textContent=String(member.position||"สมาชิกสภานักเรียน");const name=doc.createElement("h3");name.className="mt-1 break-words font-semibold text-[#211C8A]";name.textContent=String(member.fullName||"ยังไม่ระบุชื่อ");const classroom=doc.createElement("p");classroom.className="mt-1 text-xs text-[#817584]";classroom.textContent=String(member.className||"");info.append(position,name,classroom);card.appendChild(info);return card;

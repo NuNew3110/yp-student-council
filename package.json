@@ -11,7 +11,8 @@
     "test:rules": "firebase emulators:exec --only firestore --project demo-voting-rules \"node --test test/firestore.rules.test.mjs\"",
     "typecheck": "tsc --noEmit",
     "test:poll-date": "node --test test/poll-date.test.mjs",
-    "test:migration-dry-run": "firebase emulators:exec --only firestore --project demo-voting-rules \"node --test test/migration-dry-run.test.mjs\""
+    "test:media": "node --test test/public-image-url.test.mjs",
+    "test:migration-dry-run": "firebase emulators:exec --only firestore --project demo-voting-rules \"node --test test/migration-dry-run.test.mjs && node --test test/migration-preserve-votes.test.mjs && node --test test/migration-guard.test.mjs\""
   },
   "dependencies": {
     "firebase": "^11.10.0",

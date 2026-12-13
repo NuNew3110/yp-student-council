@@ -5,6 +5,13 @@ import { parseLegacyPollDate } from "./poll-date.mjs";
 
 const projectConfig = JSON.parse(await readFile(new URL("../../.firebaserc", import.meta.url), "utf8"));
 const projectId = projectConfig.projects.default;
+const apply = process.argv.includes("--apply");
+const confirmedProject = process.argv.find((argument) => argument.startsWith("--confirm-project="))?.slice("--confirm-project=".length);
+const emulatorMode = !!process.env.FIRESTORE_EMULATOR_HOST;
+
+if (apply && !emulatorMode && confirmedProject !== projectId) {
+  throw new Error(`No writes performed: production apply requires --confirm-project=${projectId}.`);
+}
 
 if (getApps().length === 0) {
   initializeApp({
@@ -14,7 +21,6 @@ if (getApps().length === 0) {
 }
 
 const db = getFirestore();
-const apply = process.argv.includes("--apply");
 
 const polls = await db.collection("polls").get();
 const candidates = [];

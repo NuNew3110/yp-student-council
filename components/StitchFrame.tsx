@@ -2534,7 +2534,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         votingItems=polls;
         renderVotingHub(frameDoc,polls,activeAcademicYear);
       }) : () => {};
-      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>{updateVotingAuthUI(frameDoc,user);if(user)showSchoolEmailRequiredModal(frameDoc,user);else{const state=frameDoc as Document & {__ypSchoolEmailModal?:HTMLElement};if(!state.__ypSchoolEmailLoginPending){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;}}const state=frameDoc as Document & {__ypVotingPolls?:PublicRow[];__ypSelectedPollId?:string};renderActivePoll(frameDoc,(state.__ypVotingPolls||[]).find(p=>p.id===state.__ypSelectedPollId));}) : () => {};
+      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>{updateVotingAuthUI(frameDoc,user);if(user)showSchoolEmailRequiredModal(frameDoc,user);else{const state=frameDoc as Document & {__ypSchoolEmailModal?:HTMLElement;__ypSchoolEmailLoginPending?:boolean};if(!state.__ypSchoolEmailLoginPending){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;}}const state=frameDoc as Document & {__ypVotingPolls?:PublicRow[];__ypSelectedPollId?:string};renderActivePoll(frameDoc,(state.__ypVotingPolls||[]).find(p=>p.id===state.__ypSelectedPollId));}) : () => {};
       const stopText = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>
           typeof item.originalText === "string" && typeof item.replacementText === "string"

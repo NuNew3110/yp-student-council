@@ -56,6 +56,14 @@ Next.js App Router, Tailwind CSS, Firebase Authentication, Cloud Firestore, and 
 - Enforce authorization on the server and in database security rules.
 - Never allow clients to directly edit vote totals.
 - For anonymous ballots, store eligibility/participation separately from the selected option; use a trusted server-side transaction to update aggregate counts.
+
+### Firestore voting rules
+
+Run the Firestore Security Rules suite with `npm run test:rules`. The command starts a local Firestore Emulator using the demo project `demo-voting-rules`; it does not connect to the configured Firebase project.
+
+Run `npm run test:poll-date` to verify legacy date parsing and UTC+7 conversion. Run `npm run test:migration-dry-run` to exercise the read-only migration report against emulator-only fixtures, including malformed dates, reversed windows, partial migrations, and incorrect timestamp types.
+
+Polls that only have legacy `startAt` or `endAt` strings must have timestamp fields added before voting is enabled. Preview the additive migration with `npm --prefix functions run migrate:legacy-poll-windows`. After reviewing the output, apply it with `npm --prefix functions run migrate:legacy-poll-windows -- --apply`. It uses Application Default Credentials, preserves the legacy strings and all vote counts, refuses invalid or changed records, and creates an `auditLogs` entry for every migrated poll. The migration is not run automatically.
 - Review privacy, access control, backups, and provider quotas before production use.
 - Do not collect unnecessary personal data from students.
 ## Import original Stitch screens

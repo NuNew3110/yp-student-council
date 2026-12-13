@@ -172,8 +172,11 @@ export async function uploadImage(file: File, folderKey: string) {
 }
 
 export async function getDriveImage(fileId: string) {
-  const metadataResponse = await driveRequest(`files/${encodeURIComponent(fileId)}?fields=id,mimeType,name`);
+  const imageTimeout = AbortSignal.timeout(15000);
+  const [metadataResponse, mediaResponse] = await Promise.all([
+    driveRequest(`files/${encodeURIComponent(fileId)}?fields=id,mimeType,name`, { signal: imageTimeout }),
+    driveRequest(`files/${encodeURIComponent(fileId)}?alt=media`, { signal: imageTimeout }),
+  ]);
   const metadata = await metadataResponse.json() as { mimeType?: string; name?: string };
-  const mediaResponse = await driveRequest(`files/${encodeURIComponent(fileId)}?alt=media`);
   return { body: mediaResponse.body, mimeType: metadata.mimeType || "application/octet-stream", name: metadata.name || "image" };
 }

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
-import { getFunctions, httpsCallable } from "firebase/functions";
-import { collection, doc, getDoc, doc as firestoreDoc, onSnapshot, or, query, where } from "firebase/firestore";
+
+import { collection, doc, getDoc, doc as firestoreDoc, increment, onSnapshot, or, query, serverTimestamp, where, writeBatch } from "firebase/firestore";
 import { auth, db, firebaseApp, googleProvider } from "@/lib/firebase";
 
 const ACADEMIC_YEAR_PATTERN = /^25\d{2}$/;
@@ -166,6 +166,15 @@ function ensureSharedFooter(doc: Document) {
   doc.body.appendChild(footer);
 }
 
+function deferOffscreenImages(doc: Document) {
+  const view = doc.defaultView;
+  if (!view) return;
+  doc.querySelectorAll<HTMLImageElement>("img:not([loading])").forEach((image) => {
+    if (image.getBoundingClientRect().top > view.innerHeight + 400) image.loading = "lazy";
+    image.decoding = "async";
+  });
+}
+
 function installPageReveal(doc: Document) {
   if (!doc.body) return;
   if (doc.documentElement.dataset.ypRevealInstalled !== "true") {
@@ -213,12 +222,10 @@ function installPageReveal(doc: Document) {
       observer.unobserve(element);
 
       // A stalled image must not keep a card invisible.
-      void (doc.fonts?.ready ?? Promise.resolve()).then(() => {
+      requestAnimationFrame(() => {
         if (!element.isConnected) return;
-        requestAnimationFrame(() => {
-          element.classList.add("yp-revealed");
-          element.dataset.ypRevealState = "visible";
-        });
+        element.classList.add("yp-revealed");
+        element.dataset.ypRevealState = "visible";
       });
     });
   }, { root: null, rootMargin: "0px 0px 72px 0px", threshold: 0.06 });
@@ -394,15 +401,9 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
     doc.documentElement.dataset.ypHomepageHeader = "loading";
     const currentHeaders = Array.from(doc.querySelectorAll<HTMLElement>("header"));
     const currentHeader = currentHeaders[0] || null;
-    // Hide every legacy header/menu before preparing the shared navigation.
-    // Old page templates sometimes keep a second menu outside their header.
-    currentHeaders.forEach((legacyHeader) => { legacyHeader.style.visibility = "hidden"; });
-    Array.from(doc.body.querySelectorAll<HTMLElement>("nav"))
-      .filter((legacyMenu) => !legacyMenu.closest("main") && !legacyMenu.closest("header"))
-      .forEach((legacyMenu) => {
-        legacyMenu.style.visibility = "hidden";
-        legacyMenu.setAttribute("data-yp-legacy-menu", "true");
-      });
+    let headerReplaced = false;
+    // Keep the current page visible while the shared header template loads.
+    frame.style.opacity = "1";
     try {
       const response = await fetch(isMobile ? "/stitch/home/mobile.html" : "/stitch/home/desktop.html", { cache: "no-cache" });
       if (!response.ok) throw new Error("Unable to load the homepage header template");
@@ -412,12 +413,21 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       if (!sourceHeader) throw new Error("Homepage header template is missing");
       const header = doc.importNode(sourceHeader, true) as HTMLElement;
       header.style.visibility = "hidden";
+      // Swap only after the replacement is ready, avoiding a blank header while fetching.
+      currentHeaders.forEach((legacyHeader) => { legacyHeader.style.visibility = "hidden"; });
+      Array.from(doc.body.querySelectorAll<HTMLElement>("nav"))
+        .filter((legacyMenu) => !legacyMenu.closest("main") && !legacyMenu.closest("header"))
+        .forEach((legacyMenu) => {
+          legacyMenu.style.visibility = "hidden";
+          legacyMenu.setAttribute("data-yp-legacy-menu", "true");
+        });
       // Use the council's uploaded logo as the reliable default on every shared header.
       // The Firestore branding listener can still replace it with a newer configured logo.
       const councilLogo = header.querySelector<HTMLImageElement>('img[alt*="ตราสภานักเรียน"]');
       if (councilLogo) councilLogo.src = "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
       if (currentHeader) currentHeader.replaceWith(header);
       else doc.body.insertBefore(header, doc.body.firstChild);
+      headerReplaced = true;
       // Remove duplicate legacy headers and top-level navigation entirely:
       // the shared homepage header/menu is the only public-site navigation.
       currentHeaders.slice(1).forEach((legacyHeader) => legacyHeader.remove());
@@ -442,10 +452,6 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
         const lineLink = header.querySelector<HTMLAnchorElement>('a[href="#line-oa"]');
         if (lineLink) lineLink.href = "#contact";
       }
-      // Wait for the shared logo to decode before revealing the new header.
-      await Promise.all(Array.from(header.querySelectorAll<HTMLImageElement>("img")).map((image) =>
-        typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve()
-      ));
       header.style.visibility = "visible";
       frame.style.opacity = "1";
       doc.documentElement.dataset.ypHomepageHeader = "true";
@@ -454,12 +460,14 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       setActiveNavigation();
       bindLinks();
     } catch (error) {
-      // If the template cannot be loaded, restore the page's original header.
-      // Do not resurrect an outdated menu if the shared template fails.
-      // Keep the page content available and report the template error.
-      doc.querySelectorAll<HTMLElement>("header, nav[data-yp-legacy-menu]").forEach((element) => {
-        element.style.visibility = "hidden";
-      });
+      // Preserve the original navigation if the template could not be applied.
+      if (!headerReplaced) {
+        currentHeaders.forEach((element) => { element.style.visibility = ""; });
+        doc.querySelectorAll<HTMLElement>("nav[data-yp-legacy-menu]").forEach((element) => {
+          element.style.visibility = "";
+          element.removeAttribute("data-yp-legacy-menu");
+        });
+      }
       frame.style.opacity = "1";
       doc.documentElement.dataset.ypHomepageHeader = "error";
       console.error("Could not apply the shared homepage header:", error);
@@ -488,6 +496,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
   };
 
   const connectAll = () => {
+    deferOffscreenImages(doc);
     installPageReveal(doc);
     installSharedMotionStyles(doc);
     ensureSharedFooter(doc);
@@ -1449,12 +1458,26 @@ function showSchoolEmailRequiredModal(doc:Document,user:User){
 }
 
 function parseClientPollDate(value: unknown): number | null {
+ if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.getTime();
+ if (value && typeof value === "object" && "toMillis" in value && typeof value.toMillis === "function") {
+  const millis = value.toMillis();
+  return Number.isFinite(millis) ? millis : null;
+ }
  if (typeof value !== "string" || !value.trim()) return null;
  const raw = value.trim();
  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
  const normalized = hasTimezone ? raw : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw) ? raw + ":00+07:00" : raw;
  const date = new Date(normalized);
  return Number.isNaN(date.getTime()) ? null : date.getTime();
+}
+
+function isPollScheduleFieldValid(legacyValue: unknown, timestampValue: unknown, hasLegacyValue: boolean) {
+ if (timestampValue === undefined || timestampValue === null) {
+  return !hasLegacyValue || legacyValue === "";
+ }
+ return !!timestampValue && typeof timestampValue === "object"
+  && "toMillis" in timestampValue && typeof timestampValue.toMillis === "function"
+  && Number.isFinite(timestampValue.toMillis());
 }
 
 function showVotingModal(doc: Document, options: { title: string; message: string; confirmText: string; cancelText?: string; highlightMessage?: boolean; }): Promise<boolean> {
@@ -1646,12 +1669,12 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
   });
  }
  const counts=(poll.counts&&typeof poll.counts==="object"?poll.counts:{}) as Record<string,number>;
- const total=options.reduce((sum,option,index)=>sum+Number(counts[String(index)]??counts[option]??0),0);
+ const total=options.reduce((sum,option,index)=>sum+(Number(counts[String(index)])||0)+(Number(counts[option])||0),0);
  if(totalNode)totalNode.textContent=total.toLocaleString("th-TH")+" คนโหวต";
  if(results){
   results.replaceChildren();
   options.forEach((option,index)=>{
-   const count=Number(counts[String(index)]??counts[option]??0),pct=total?Math.round(count/total*100):0;
+   const count=(Number(counts[String(index)])||0)+(Number(counts[option])||0),pct=total?Math.round(count/total*100):0;
    const row=doc.createElement("div");row.className="flex flex-col gap-2";
    const label=doc.createElement("div");label.className="flex justify-between gap-3 text-sm";
    const name=doc.createElement("span");name.textContent=(index+1)+". "+option;
@@ -1662,17 +1685,20 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
    row.append(label,track);results.appendChild(row);
   });
  }
- const start=parseClientPollDate(poll.startAt),end=parseClientPollDate(poll.endAt),now=Date.now();
+ const startAtTs=(poll as PublicRow).startAtTs,endAtTs=(poll as PublicRow).endAtTs;
+ const startSchemaValid=isPollScheduleFieldValid(poll.startAt,startAtTs,Object.prototype.hasOwnProperty.call(poll,"startAt"));
+ const endSchemaValid=isPollScheduleFieldValid(poll.endAt,endAtTs,Object.prototype.hasOwnProperty.call(poll,"endAt"));
+ const scheduleSchemaInvalid=!startSchemaValid||!endSchemaValid;
+ const start=parseClientPollDate(startAtTs)??parseClientPollDate(poll.startAt),end=parseClientPollDate(endAtTs)??parseClientPollDate(poll.endAt),now=Date.now();
  const beforeStart=start!==null&&now<start,afterEnd=end!==null&&now>=end;
  const votingState=doc as Document & {__ypVotedPollKeys?:string[]};
  const voteKey=auth?.currentUser?auth.currentUser.uid+":"+poll.id:"";
  const hasVoted=!!voteKey&&!!votingState.__ypVotedPollKeys?.includes(voteKey);
  const voteStatusState=doc as Document & {__ypVoteStatusChecked?:string[];__ypVoteStatusPending?:string[]};
- if(voteKey&&auth?.currentUser&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
+ if(voteKey&&auth?.currentUser&&db&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
   voteStatusState.__ypVoteStatusPending=[...(voteStatusState.__ypVoteStatusPending||[]),voteKey];
-  void httpsCallable(getFunctions(firebaseApp!,"asia-southeast1"),"getVoteStatus")({pollId:poll.id}).then(result=>{
-   const data=result.data as {hasVoted?:boolean};
-   if(data.hasVoted)votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
+  void getDoc(firestoreDoc(db!, "polls", poll.id, "voters", auth.currentUser.uid)).then(snapshot=>{
+   if(snapshot.exists())votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
    voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));
    voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==voteKey);
    if((doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId===poll.id)renderActivePoll(doc,poll);
@@ -1681,12 +1707,12 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
    voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==voteKey);
   });
  }
- if(status)status.textContent=beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"กำลังเปิดรับโหวต";
+ if(status)status.textContent=scheduleSchemaInvalid?"ข้อมูลช่วงเวลาไม่สมบูรณ์":beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"กำลังเปิดรับโหวต";
  if(endAt)endAt.textContent=end===null?"ไม่กำหนดเวลาปิด": "ปิดรับคะแนน: "+new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Bangkok"}).format(new Date(end));
  updateVotingAuthUI(doc,auth?.currentUser||null);
  if(button){
-  button.disabled=beforeStart||afterEnd||options.length<2||hasVoted;
-  button.textContent=hasVoted?"ใช้สิทธิ์แล้ว":beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"ยืนยันการลงคะแนน";
+  button.disabled=scheduleSchemaInvalid||beforeStart||afterEnd||options.length<2||hasVoted;
+  button.textContent=scheduleSchemaInvalid?"ต้องตรวจสอบช่วงเวลา":hasVoted?"ใช้สิทธิ์แล้ว":beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"ยืนยันการลงคะแนน";
   button.onclick=async()=>{
    if(!auth||!firebaseApp){if(message)message.textContent="ระบบยืนยันตัวตนยังไม่พร้อมใช้งาน";return;}
    const selected=form?.querySelector<HTMLInputElement>('input[name="poll_theme"]:checked');
@@ -1708,8 +1734,21 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
      showSchoolEmailRequiredModal(doc,user);
      throw new Error("กรุณาใช้บัญชี Google ของโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)");
     }
-    const castVote=httpsCallable(getFunctions(firebaseApp,"asia-southeast1"),"castVote");
-    await castVote({pollId:poll.id,optionIndex:Number(selected.value)});
+    // Refresh the token so Rules evaluate the latest email_verified claim.
+    await user.getIdToken(true);
+    if(!db)throw new Error("ยังไม่ได้เชื่อมต่อฐานข้อมูล");
+    const voterRef=firestoreDoc(db,"polls",poll.id,"voters",user.uid);
+    const pollRef=firestoreDoc(db,"polls",poll.id);
+    const existingVote=await getDoc(voterRef);
+    if(existingVote.exists())throw Object.assign(new Error("บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว"),{code:"already-voted"});
+    const voteBatch=writeBatch(db);
+    voteBatch.set(voterRef,{createdAt:serverTimestamp()});
+    voteBatch.update(pollRef,{
+     [`counts.${Number(selected.value)}`]:increment(1),
+     voteCount:increment(1),
+     updatedAt:serverTimestamp()
+    });
+    await voteBatch.commit();
 
     // Build the voter key after sign-in so first-time voters are tracked correctly.
     const successfulVoteKey=user.uid+":"+poll.id;
@@ -1717,7 +1756,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),successfulVoteKey]));
     voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==successfulVoteKey);
 
-    // Refresh the aggregate poll counts immediately after the callable succeeds.
+    // Refresh the aggregate poll counts immediately after the Firestore batch succeeds.
     try {
      if(db){
       const refreshedPoll=await getDoc(firestoreDoc(db,"polls",poll.id));
@@ -1741,16 +1780,23 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     });
    }catch(error){
     const code=(error as {code?:string})?.code||"";
-    if(code.includes("already-exists")){votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));}
-    if(message)message.textContent=code.includes("already-exists")?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว":error instanceof Error?error.message:"บันทึกคะแนนไม่สำเร็จ";
-    button.disabled=code.includes("already-exists");button.textContent=code.includes("already-exists")?"ใช้สิทธิ์แล้ว":"ยืนยันการลงคะแนน";
+    let alreadyVoted=code==="already-voted";
+    if(!alreadyVoted&&db&&auth?.currentUser){
+     try{alreadyVoted=(await getDoc(firestoreDoc(db,"polls",poll.id,"voters",auth.currentUser.uid))).exists();}catch{/* Keep the original error when the marker cannot be read. */}
+    }
+    if(alreadyVoted){
+     votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),auth?.currentUser?.uid+":"+poll.id]));
+     voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),auth?.currentUser?.uid+":"+poll.id]));
+    }
+    if(message)message.textContent=alreadyVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว":error instanceof Error?error.message:"บันทึกคะแนนไม่สำเร็จ";
+    button.disabled=alreadyVoted;button.textContent=alreadyVoted?"ใช้สิทธิ์แล้ว":"ยืนยันการลงคะแนน";
    }
   };
  }
  if(message)message.textContent=hasVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้แล้ว":auth?.currentUser?"เลือกตัวเลือกที่ต้องการแล้วกดยืนยันคะแนน":"เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน";
 }
 
-type PublicRow = { id:string; createdAt?:unknown; updatedAt?:unknown; type?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; sortOrder?:number; };
+type PublicRow = { id:string; createdAt?:unknown; updatedAt?:unknown; type?:string; contentType?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; startAtTs?:unknown; endAtTs?:unknown; location?:string; academicYear?:string; status?:string; progress?:number; budget?:number|string; dueDate?:string; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; sortOrder?:number; };
 const publicPageConfig: Record<string,{collection:string;selector:string}> = {
  "project-tracking":{collection:"projects",selector:"article.project-card"},
  "past-activities":{collection:"news",selector:'article[data-component-id="card-past"]'},
@@ -2501,7 +2547,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         votingItems=polls;
         renderVotingHub(frameDoc,polls,activeAcademicYear);
       }) : () => {};
-      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>{updateVotingAuthUI(frameDoc,user);if(user)showSchoolEmailRequiredModal(frameDoc,user);else{const state=frameDoc as Document & {__ypSchoolEmailModal?:HTMLElement};if(!state.__ypSchoolEmailLoginPending){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;}}const state=frameDoc as Document & {__ypVotingPolls?:PublicRow[];__ypSelectedPollId?:string};renderActivePoll(frameDoc,(state.__ypVotingPolls||[]).find(p=>p.id===state.__ypSelectedPollId));}) : () => {};
+      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>{updateVotingAuthUI(frameDoc,user);if(user)showSchoolEmailRequiredModal(frameDoc,user);else{const state=frameDoc as Document & {__ypSchoolEmailModal?:HTMLElement;__ypSchoolEmailLoginPending?:boolean};if(!state.__ypSchoolEmailLoginPending){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;}}const state=frameDoc as Document & {__ypVotingPolls?:PublicRow[];__ypSelectedPollId?:string};renderActivePoll(frameDoc,(state.__ypVotingPolls||[]).find(p=>p.id===state.__ypSelectedPollId));}) : () => {};
       const stopText = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>
           typeof item.originalText === "string" && typeof item.replacementText === "string"

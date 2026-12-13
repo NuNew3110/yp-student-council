@@ -1668,7 +1668,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  const voteKey=auth?.currentUser?auth.currentUser.uid+":"+poll.id:"";
  const hasVoted=!!voteKey&&!!votingState.__ypVotedPollKeys?.includes(voteKey);
  const voteStatusState=doc as Document & {__ypVoteStatusChecked?:string[];__ypVoteStatusPending?:string[]};
- if(voteKey&&auth?.currentUser&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
+ if(voteKey&&auth?.currentUser&&db&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
   voteStatusState.__ypVoteStatusPending=[...(voteStatusState.__ypVoteStatusPending||[]),voteKey];
   void getDoc(firestoreDoc(db!, "polls", poll.id, "voters", auth.currentUser.uid)).then(snapshot=>{
    if(snapshot.exists())votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
@@ -1727,7 +1727,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),successfulVoteKey]));
     voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==successfulVoteKey);
 
-    // Refresh the aggregate poll counts immediately after the callable succeeds.
+    // Refresh the aggregate poll counts immediately after the Firestore batch succeeds.
     try {
      if(db){
       const refreshedPoll=await getDoc(firestoreDoc(db,"polls",poll.id));

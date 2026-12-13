@@ -8,7 +8,7 @@ import { auth, db, firebaseApp, googleProvider } from "@/lib/firebase";
 const ACADEMIC_YEAR_PATTERN = /^25\d{2}$/;
 
 const routeByAnchor: Record<string, string> = {
-  top: "/", categories: "/#categories", activities: "/activities", all: "/activities", announcements: "/announcements", news: "/announcements", projects: "/policies", "project-tracking": "/policies",
+  top: "/", categories: "/#categories", activities: "/activities", all: "/activities", announcements: "/announcements", news: "/announcements", projects: "/projects", "project-tracking": "/projects",
   voting: "/online-voting", organization: "/organization", contact: "/contact",
   calendar: "/calendar", "past-activities": "/past-activities", gallery: "/gallery",
   policies: "/policies", achievements: "/achievements", faq: "/faq",

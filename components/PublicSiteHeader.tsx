@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
+import { resolvePublicImageUrl } from "@/lib/public-image-url.mjs";
 
-const FALLBACK_COUNCIL_LOGO = "https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj";
+const FALLBACK_COUNCIL_LOGO = "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
 
 type PublicPage = "activities" | "announcements" | "feedback";
 
@@ -22,7 +23,7 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
     return onSnapshot(doc(db, "settings", "global"), (snapshot) => {
       const storedLogo = snapshot.data()?.branding?.logoUrl;
       if (typeof storedLogo === "string" && storedLogo.trim()) {
-        setLogoUrl(storedLogo.trim());
+        setLogoUrl(resolvePublicImageUrl(storedLogo) || FALLBACK_COUNCIL_LOGO);
       }
     });
   }, []);

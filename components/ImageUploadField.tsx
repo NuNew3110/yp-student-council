@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { auth } from "@/lib/firebase";
+import { resolvePublicImageUrl } from "@/lib/public-image-url.mjs";
 
 type ImageUploadFieldProps = {
   label: string;
@@ -82,7 +83,7 @@ export default function ImageUploadField({ label, value, onChange, folder, hint 
       {value ? (
         <div className="flex items-center gap-3 rounded-xl border border-[#e7dce8] bg-[#fdfafd] p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="ตัวอย่างภาพที่เลือก" className="size-20 shrink-0 rounded-lg border border-[#eee6ef] bg-white object-cover" />
+          <img src={resolvePublicImageUrl(value)} alt="ตัวอย่างภาพที่เลือก" className="size-20 shrink-0 rounded-lg border border-[#eee6ef] bg-white object-cover" />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-[#211C8A]">มีภาพพร้อมใช้งานแล้ว</p>
             <p className="mt-1 text-xs leading-5 text-[#817584]">ภาพนี้จัดเก็บใน Google Drive ของสภานักเรียน</p>

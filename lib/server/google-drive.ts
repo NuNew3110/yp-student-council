@@ -2,6 +2,7 @@ type FirebaseLookup = { users?: Array<{ localId: string; email?: string }> };
 
 let cachedAccessToken = "";
 let tokenExpiresAt = 0;
+let accessTokenRequest: Promise<string> | null = null;
 
 const allowedFolders: Record<string, string> = {
   branding: "01 - Branding",
@@ -48,20 +49,32 @@ export async function verifyActiveAdmin(request: Request) {
 
 async function getAccessToken() {
   if (cachedAccessToken && Date.now() < tokenExpiresAt - 60_000) return cachedAccessToken;
-  const body = new URLSearchParams({
-    client_id: requiredEnv("GOOGLE_DRIVE_CLIENT_ID"),
-    client_secret: requiredEnv("GOOGLE_DRIVE_CLIENT_SECRET"),
-    refresh_token: requiredEnv("GOOGLE_DRIVE_REFRESH_TOKEN"),
-    grant_type: "refresh_token",
-  });
-  const response = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store",
-  });
-  const result = await response.json() as { access_token?: string; expires_in?: number; error_description?: string };
-  if (!response.ok || !result.access_token) throw new Error(result.error_description || "เชื่อมต่อ Google Drive ไม่สำเร็จ");
-  cachedAccessToken = result.access_token;
-  tokenExpiresAt = Date.now() + (result.expires_in || 3600) * 1000;
-  return cachedAccessToken;
+  if (!accessTokenRequest) {
+    accessTokenRequest = (async () => {
+      const body = new URLSearchParams({
+        client_id: requiredEnv("GOOGLE_DRIVE_CLIENT_ID"),
+        client_secret: requiredEnv("GOOGLE_DRIVE_CLIENT_SECRET"),
+        refresh_token: requiredEnv("GOOGLE_DRIVE_REFRESH_TOKEN"),
+        grant_type: "refresh_token",
+      });
+      const response = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store",
+        signal: AbortSignal.timeout(12000),
+      });
+      const result = await response.json() as { access_token?: string; expires_in?: number; error?: string };
+      if (!response.ok || !result.access_token) {
+        throw Object.assign(new Error("Google Drive authorization failed"), { code: `drive-oauth-${result.error || response.status}` });
+      }
+      cachedAccessToken = result.access_token;
+      tokenExpiresAt = Date.now() + (result.expires_in || 3600) * 1000;
+      return cachedAccessToken;
+    })();
+  }
+  try {
+    return await accessTokenRequest;
+  } finally {
+    accessTokenRequest = null;
+  }
 }
 
 async function driveRequest(path: string, init: RequestInit = {}) {
@@ -73,7 +86,7 @@ async function driveRequest(path: string, init: RequestInit = {}) {
   });
   if (!response.ok) {
     const detail = await response.text();
-    throw new Error(`Google Drive ตอบกลับไม่สำเร็จ (${response.status}): ${detail.slice(0, 500)}`);
+    throw Object.assign(new Error(`Google Drive ตอบกลับไม่สำเร็จ (${response.status}): ${detail.slice(0, 500)}`), { code: `drive-http-${response.status}` });
   }
   return response;
 }
@@ -172,11 +185,12 @@ export async function uploadImage(file: File, folderKey: string) {
 }
 
 export async function getDriveImage(fileId: string) {
-  const imageTimeout = AbortSignal.timeout(15000);
-  const [metadataResponse, mediaResponse] = await Promise.all([
-    driveRequest(`files/${encodeURIComponent(fileId)}?fields=id,mimeType,name`, { signal: imageTimeout }),
-    driveRequest(`files/${encodeURIComponent(fileId)}?alt=media`, { signal: imageTimeout }),
-  ]);
-  const metadata = await metadataResponse.json() as { mimeType?: string; name?: string };
-  return { body: mediaResponse.body, mimeType: metadata.mimeType || "application/octet-stream", name: metadata.name || "image" };
+  const mediaResponse = await driveRequest(`files/${encodeURIComponent(fileId)}?alt=media`, {
+    signal: AbortSignal.timeout(15000),
+  });
+  return {
+    body: mediaResponse.body,
+    mimeType: mediaResponse.headers.get("content-type") || "application/octet-stream",
+    name: "image",
+  };
 }

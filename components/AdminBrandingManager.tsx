@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { doc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import ImageUploadField from "@/components/ImageUploadField";
+import { resolvePublicImageUrl } from "@/lib/public-image-url.mjs";
 
 type Branding = {
   logoUrl?: string;
@@ -86,7 +87,7 @@ export default function AdminBrandingManager() {
               <div className="flex items-center gap-4 rounded-xl border border-dashed border-[#dfd0e1] p-4">
                 <div className="grid size-20 place-items-center rounded-xl bg-[#faf8fb] p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={branding.logoUrl} alt="ตัวอย่างตราสภานักเรียน" className="max-h-full max-w-full object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+                  <img src={resolvePublicImageUrl(branding.logoUrl)} alt="ตัวอย่างตราสภานักเรียน" className="max-h-full max-w-full object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />
                 </div>
                 <span className="text-xs text-[#817584]">ตัวอย่างตราที่จะนำไปใช้บนหน้าเว็บ</span>
               </div>

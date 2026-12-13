@@ -10,6 +10,7 @@ import {
   serverTimestamp,
   updateDoc,
 } from "firebase/firestore";
+import { resolvePublicImageUrl } from "@/lib/public-image-url.mjs";
 import { db } from "@/lib/firebase";
 import ImageUploadField from "@/components/ImageUploadField";
 import AdminLivePreview from "@/components/AdminLivePreview";
@@ -302,7 +303,7 @@ export default function AdminNewsManager() {
             {visibleItems.map((item) => (
               <article key={item.id} className="flex flex-col justify-between gap-3 rounded-xl border border-[#f0eaf2] p-4 sm:flex-row sm:items-center">
                 <div className="flex min-w-0 items-start gap-3">
-                  {item.coverImage && (/^https:\/\//i.test(item.coverImage) || item.coverImage.startsWith("/api/media/")) && <img src={item.coverImage} alt={item.title || "ภาพประกอบ"} className="h-20 w-28 shrink-0 rounded-lg border border-[#eee6ef] bg-[#faf7fb] object-cover sm:h-24 sm:w-36" />}
+                  {resolvePublicImageUrl(item.coverImage) && <img src={resolvePublicImageUrl(item.coverImage)} alt={item.title || "ภาพประกอบ"} className="h-20 w-28 shrink-0 rounded-lg border border-[#eee6ef] bg-[#faf7fb] object-cover sm:h-24 sm:w-36" />}
                   <div className="min-w-0 flex-1">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${item.status === "published" ? "bg-emerald-50 text-emerald-700" : item.status === "scheduled" ? "bg-blue-50 text-blue-700" : "bg-amber-50 text-amber-700"}`}>{statusLabels[item.status || "draft"]}</span>

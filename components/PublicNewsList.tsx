@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { collection, doc, onSnapshot, or, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { resolvePublicImageUrl } from "@/lib/public-image-url.mjs";
 
 type News = {
   id: string;
@@ -73,7 +74,7 @@ function ActivityCards({ items, ended, now }: { items: News[]; ended: boolean; n
       {items.map((item) => {
         const isOngoing = activityStart(item) <= now && activityEnd(item) >= now;
         const safeLink = item.link && /^https:\/\//i.test(item.link) ? item.link : undefined;
-        const safeImage = item.coverImage && (/^https:\/\//i.test(item.coverImage) || item.coverImage.startsWith("/api/media/")) ? item.coverImage : undefined;
+        const safeImage = resolvePublicImageUrl(item.coverImage);
         return (
           <article key={item.id} className="overflow-hidden rounded-2xl border border-[#f0eaf2] bg-white">
             {safeImage && (
@@ -183,17 +184,20 @@ export default function PublicNewsList({ type = "กิจกรรม" }: { typ
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((item) => (
+            {items.map((item) => {
+              const imageUrl = resolvePublicImageUrl(item.coverImage);
+              return (
               <article key={item.id} className="overflow-hidden rounded-2xl border border-[#f0eaf2] bg-white">
-                {item.coverImage && (/^https:\/\//i.test(item.coverImage) || item.coverImage.startsWith("/api/media/")) && (
-                  <img src={item.coverImage} alt={item.title || type} className="aspect-[8/3] w-full object-cover" />
+                {imageUrl && (
+                  <img src={imageUrl} alt={item.title || type} className="aspect-[8/3] w-full object-cover" />
                 )}
                 <div className="px-5 py-4">
                   <h2 className="text-base font-extrabold text-[#13087d]">{item.title || type}</h2>
                   {item.content && <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#716b7c]">{item.content}</p>}
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

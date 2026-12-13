@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
-
 import { collection, doc, getDoc, doc as firestoreDoc, onSnapshot, or, query, runTransaction, serverTimestamp, where } from "firebase/firestore";
 import { auth, db, firebaseApp, googleProvider } from "@/lib/firebase";
 
@@ -1751,7 +1750,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),successfulVoteKey]));
     voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==successfulVoteKey);
 
-    // Refresh the aggregate poll counts immediately after the callable succeeds.
+    // Refresh the aggregate poll counts immediately after the Firestore transaction succeeds.
     try {
      if(db){
       const refreshedPoll=await getDoc(firestoreDoc(db,"polls",poll.id));

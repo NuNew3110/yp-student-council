@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
-import { getFunctions, httpsCallable } from "firebase/functions";
-import { collection, doc, getDoc, doc as firestoreDoc, onSnapshot, or, query, where } from "firebase/firestore";
+
+import { collection, doc, getDoc, doc as firestoreDoc, onSnapshot, or, query, runTransaction, serverTimestamp, where } from "firebase/firestore";
 import { auth, db, firebaseApp, googleProvider } from "@/lib/firebase";
 
 const ACADEMIC_YEAR_PATTERN = /^25\d{2}$/;
@@ -1670,11 +1670,11 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  const voteKey=auth?.currentUser?auth.currentUser.uid+":"+poll.id:"";
  const hasVoted=!!voteKey&&!!votingState.__ypVotedPollKeys?.includes(voteKey);
  const voteStatusState=doc as Document & {__ypVoteStatusChecked?:string[];__ypVoteStatusPending?:string[]};
- if(voteKey&&auth?.currentUser&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
+ if(voteKey&&auth?.currentUser&&db&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
+  const voterUid=auth.currentUser.uid;
   voteStatusState.__ypVoteStatusPending=[...(voteStatusState.__ypVoteStatusPending||[]),voteKey];
-  void httpsCallable(getFunctions(firebaseApp!,"asia-southeast1"),"getVoteStatus")({pollId:poll.id}).then(result=>{
-   const data=result.data as {hasVoted?:boolean};
-   if(data.hasVoted)votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
+  void getDoc(firestoreDoc(db,"polls",poll.id,"voters",voterUid)).then(snapshot=>{
+   if(snapshot.exists())votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
    voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));
    voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==voteKey);
    if((doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId===poll.id)renderActivePoll(doc,poll);
@@ -1710,8 +1710,40 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
      showSchoolEmailRequiredModal(doc,user);
      throw new Error("กรุณาใช้บัญชี Google ของโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)");
     }
-    const castVote=httpsCallable(getFunctions(firebaseApp,"asia-southeast1"),"castVote");
-    await castVote({pollId:poll.id,optionIndex:Number(selected.value)});
+    if(!db)throw new Error("ระบบฐานข้อมูลยังไม่พร้อมใช้งาน");
+    const optionIndex=Number(selected.value);
+    const pollRef=firestoreDoc(db,"polls",poll.id);
+    const voterRef=firestoreDoc(db,"polls",poll.id,"voters",user.uid);
+
+    // Atomically record the student's one-time ballot and increment the public total.
+    // Firestore Rules validate both writes together through getAfter/existsAfter.
+    await runTransaction(db,async transaction=>{
+     const [latestPoll,voterRecord]=await Promise.all([
+      transaction.get(pollRef),
+      transaction.get(voterRef),
+     ]);
+     if(!latestPoll.exists())throw new Error("ไม่พบหัวข้อโหวตนี้");
+     if(voterRecord.exists()){
+      const alreadyVotedError=new Error("บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว") as Error & {code:string};
+      alreadyVotedError.code="already-exists";
+      throw alreadyVotedError;
+     }
+
+     const latestData=latestPoll.data();
+     const latestOptions=Array.isArray(latestData.options)?latestData.options as string[]:[];
+     if(latestData.status!=="open"||optionIndex<0||optionIndex>=latestOptions.length){
+      throw new Error("หัวข้อโหวตนี้ปิดรับคะแนนแล้ว หรือไม่มีตัวเลือกนี้");
+     }
+
+     const latestCounts=(latestData.counts&&typeof latestData.counts==="object"?latestData.counts:{}) as Record<string,number>;
+     const nextCounts={...latestCounts,[String(optionIndex)]:Number(latestCounts[String(optionIndex)]??0)+1};
+     transaction.update(pollRef,{
+      counts:nextCounts,
+      voteCount:Number(latestData.voteCount??0)+1,
+      updatedAt:serverTimestamp(),
+     });
+     transaction.set(voterRef,{createdAt:serverTimestamp()});
+    });
 
     // Build the voter key after sign-in so first-time voters are tracked correctly.
     const successfulVoteKey=user.uid+":"+poll.id;

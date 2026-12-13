@@ -4,12 +4,15 @@ on:
   push:
     branches:
       - feature/admin-workflow-redesign
+      - fix/voting-spark-client-batch
   pull_request:
     branches:
       - feature/admin-workflow-redesign
+      - fix/voting-spark-client-batch
 
 jobs:
   build:
+    name: Build (Next.js and Firebase Functions)
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -17,7 +20,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22.23.4
           cache: npm
       - name: Install web dependencies
         run: npm ci
@@ -27,3 +30,24 @@ jobs:
         run: npm install --prefix functions
       - name: Build Firebase Functions
         run: npm run build --prefix functions
+
+  firestore-rules-tests:
+    name: Firestore Rules Tests (demo-voting-rules)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.4
+          cache: npm
+      - name: Set up Java for Firestore Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install web and test dependencies
+        run: npm ci
+      - name: Run Firestore Rules Tests on demo emulator
+        run: npm run test:rules

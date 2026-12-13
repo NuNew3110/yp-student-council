@@ -166,6 +166,15 @@ function ensureSharedFooter(doc: Document) {
   doc.body.appendChild(footer);
 }
 
+function deferOffscreenImages(doc: Document) {
+  const view = doc.defaultView;
+  if (!view) return;
+  doc.querySelectorAll<HTMLImageElement>("img:not([loading])").forEach((image) => {
+    if (image.getBoundingClientRect().top > view.innerHeight + 400) image.loading = "lazy";
+    image.decoding = "async";
+  });
+}
+
 function installPageReveal(doc: Document) {
   if (!doc.body) return;
   if (doc.documentElement.dataset.ypRevealInstalled !== "true") {
@@ -213,12 +222,10 @@ function installPageReveal(doc: Document) {
       observer.unobserve(element);
 
       // A stalled image must not keep a card invisible.
-      void (doc.fonts?.ready ?? Promise.resolve()).then(() => {
+      requestAnimationFrame(() => {
         if (!element.isConnected) return;
-        requestAnimationFrame(() => {
-          element.classList.add("yp-revealed");
-          element.dataset.ypRevealState = "visible";
-        });
+        element.classList.add("yp-revealed");
+        element.dataset.ypRevealState = "visible";
       });
     });
   }, { root: null, rootMargin: "0px 0px 72px 0px", threshold: 0.06 });
@@ -442,10 +449,6 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
         const lineLink = header.querySelector<HTMLAnchorElement>('a[href="#line-oa"]');
         if (lineLink) lineLink.href = "#contact";
       }
-      // Wait for the shared logo to decode before revealing the new header.
-      await Promise.all(Array.from(header.querySelectorAll<HTMLImageElement>("img")).map((image) =>
-        typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve()
-      ));
       header.style.visibility = "visible";
       frame.style.opacity = "1";
       doc.documentElement.dataset.ypHomepageHeader = "true";
@@ -488,6 +491,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
   };
 
   const connectAll = () => {
+    deferOffscreenImages(doc);
     installPageReveal(doc);
     installSharedMotionStyles(doc);
     ensureSharedFooter(doc);
@@ -1449,12 +1453,26 @@ function showSchoolEmailRequiredModal(doc:Document,user:User){
 }
 
 function parseClientPollDate(value: unknown): number | null {
+ if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.getTime();
+ if (value && typeof value === "object" && "toMillis" in value && typeof value.toMillis === "function") {
+  const millis = value.toMillis();
+  return Number.isFinite(millis) ? millis : null;
+ }
  if (typeof value !== "string" || !value.trim()) return null;
  const raw = value.trim();
  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
  const normalized = hasTimezone ? raw : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw) ? raw + ":00+07:00" : raw;
  const date = new Date(normalized);
  return Number.isNaN(date.getTime()) ? null : date.getTime();
+}
+
+function isPollScheduleFieldValid(legacyValue: unknown, timestampValue: unknown, hasLegacyValue: boolean) {
+ if (timestampValue === undefined || timestampValue === null) {
+  return !hasLegacyValue || legacyValue === "";
+ }
+ return !!timestampValue && typeof timestampValue === "object"
+  && "toMillis" in timestampValue && typeof timestampValue.toMillis === "function"
+  && Number.isFinite(timestampValue.toMillis());
 }
 
 function showVotingModal(doc: Document, options: { title: string; message: string; confirmText: string; cancelText?: string; highlightMessage?: boolean; }): Promise<boolean> {
@@ -1662,7 +1680,11 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
    row.append(label,track);results.appendChild(row);
   });
  }
- const start=parseClientPollDate(poll.startAt),end=parseClientPollDate(poll.endAt),now=Date.now();
+ const startAtTs=(poll as PublicRow).startAtTs,endAtTs=(poll as PublicRow).endAtTs;
+ const startSchemaValid=isPollScheduleFieldValid(poll.startAt,startAtTs,Object.prototype.hasOwnProperty.call(poll,"startAt"));
+ const endSchemaValid=isPollScheduleFieldValid(poll.endAt,endAtTs,Object.prototype.hasOwnProperty.call(poll,"endAt"));
+ const scheduleSchemaInvalid=!startSchemaValid||!endSchemaValid;
+ const start=parseClientPollDate(startAtTs)??parseClientPollDate(poll.startAt),end=parseClientPollDate(endAtTs)??parseClientPollDate(poll.endAt),now=Date.now();
  const beforeStart=start!==null&&now<start,afterEnd=end!==null&&now>=end;
  const votingState=doc as Document & {__ypVotedPollKeys?:string[]};
  const voteKey=auth?.currentUser?auth.currentUser.uid+":"+poll.id:"";
@@ -1680,12 +1702,12 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
    voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==voteKey);
   });
  }
- if(status)status.textContent=beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"กำลังเปิดรับโหวต";
+ if(status)status.textContent=scheduleSchemaInvalid?"ข้อมูลช่วงเวลาไม่สมบูรณ์":beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"กำลังเปิดรับโหวต";
  if(endAt)endAt.textContent=end===null?"ไม่กำหนดเวลาปิด": "ปิดรับคะแนน: "+new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Bangkok"}).format(new Date(end));
  updateVotingAuthUI(doc,auth?.currentUser||null);
  if(button){
-  button.disabled=beforeStart||afterEnd||options.length<2||hasVoted;
-  button.textContent=hasVoted?"ใช้สิทธิ์แล้ว":beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"ยืนยันการลงคะแนน";
+  button.disabled=scheduleSchemaInvalid||beforeStart||afterEnd||options.length<2||hasVoted;
+  button.textContent=scheduleSchemaInvalid?"ต้องตรวจสอบช่วงเวลา":hasVoted?"ใช้สิทธิ์แล้ว":beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"ยืนยันการลงคะแนน";
   button.onclick=async()=>{
    if(!auth||!firebaseApp){if(message)message.textContent="ระบบยืนยันตัวตนยังไม่พร้อมใช้งาน";return;}
    const selected=form?.querySelector<HTMLInputElement>('input[name="poll_theme"]:checked');
@@ -1707,6 +1729,8 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
      showSchoolEmailRequiredModal(doc,user);
      throw new Error("กรุณาใช้บัญชี Google ของโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)");
     }
+    // Refresh the token so Rules evaluate the latest email_verified claim.
+    await user.getIdToken(true);
     if(!db)throw new Error("ยังไม่ได้เชื่อมต่อฐานข้อมูล");
     const voterRef=firestoreDoc(db,"polls",poll.id,"voters",user.uid);
     const pollRef=firestoreDoc(db,"polls",poll.id);
@@ -1767,7 +1791,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  if(message)message.textContent=hasVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้แล้ว":auth?.currentUser?"เลือกตัวเลือกที่ต้องการแล้วกดยืนยันคะแนน":"เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน";
 }
 
-type PublicRow = { id:string; createdAt?:unknown; updatedAt?:unknown; type?:string; contentType?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; location?:string; academicYear?:string; status?:string; progress?:number; budget?:number|string; dueDate?:string; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; sortOrder?:number; };
+type PublicRow = { id:string; createdAt?:unknown; updatedAt?:unknown; type?:string; contentType?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; startAtTs?:unknown; endAtTs?:unknown; location?:string; academicYear?:string; status?:string; progress?:number; budget?:number|string; dueDate?:string; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; sortOrder?:number; };
 const publicPageConfig: Record<string,{collection:string;selector:string}> = {
  "project-tracking":{collection:"projects",selector:"article.project-card"},
  "past-activities":{collection:"news",selector:'article[data-component-id="card-past"]'},

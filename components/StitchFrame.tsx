@@ -1449,6 +1449,8 @@ function showSchoolEmailRequiredModal(doc:Document,user:User){
 }
 
 function parseClientPollDate(value: unknown): number | null {
+ if (value && typeof value === "object" && "toMillis" in value && typeof (value as {toMillis?:unknown}).toMillis === "function") return (value as {toMillis:()=>number}).toMillis();
+ if (value && typeof value === "object" && "toDate" in value && typeof (value as {toDate?:unknown}).toDate === "function") { const date=(value as {toDate:()=>Date}).toDate(); return Number.isNaN(date.getTime())?null:date.getTime(); }
  if (typeof value !== "string" || !value.trim()) return null;
  const raw = value.trim();
  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
@@ -1662,7 +1664,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
    row.append(label,track);results.appendChild(row);
   });
  }
- const start=parseClientPollDate(poll.startAt),end=parseClientPollDate(poll.endAt),now=Date.now();
+ const start=parseClientPollDate(poll.startAtTs??poll.startAt),end=parseClientPollDate(poll.endAtTs??poll.endAt),now=Date.now();
  const beforeStart=start!==null&&now<start,afterEnd=end!==null&&now>=end;
  const votingState=doc as Document & {__ypVotedPollKeys?:string[]};
  const voteKey=auth?.currentUser?auth.currentUser.uid+":"+poll.id:"";
@@ -1750,7 +1752,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  if(message)message.textContent=hasVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้แล้ว":auth?.currentUser?"เลือกตัวเลือกที่ต้องการแล้วกดยืนยันคะแนน":"เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน";
 }
 
-type PublicRow = { id:string; createdAt?:unknown; updatedAt?:unknown; type?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; sortOrder?:number; };
+type PublicRow = { id:string; createdAt?:unknown; updatedAt?:unknown; type?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; startAtTs?:unknown; endAtTs?:unknown; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; sortOrder?:number; };
 const publicPageConfig: Record<string,{collection:string;selector:string}> = {
  "project-tracking":{collection:"projects",selector:"article.project-card"},
  "past-activities":{collection:"news",selector:'article[data-component-id="card-past"]'},

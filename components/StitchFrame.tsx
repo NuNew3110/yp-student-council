@@ -1646,12 +1646,12 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
   });
  }
  const counts=(poll.counts&&typeof poll.counts==="object"?poll.counts:{}) as Record<string,number>;
- const total=options.reduce((sum,option,index)=>sum+Number(counts[String(index)]??counts[option]??0),0);
+ const total=options.reduce((sum,option,index)=>sum+(Number(counts[String(index)])||0)+(Number(counts[option])||0),0);
  if(totalNode)totalNode.textContent=total.toLocaleString("th-TH")+" คนโหวต";
  if(results){
   results.replaceChildren();
   options.forEach((option,index)=>{
-   const count=Number(counts[String(index)]??counts[option]??0),pct=total?Math.round(count/total*100):0;
+   const count=(Number(counts[String(index)])||0)+(Number(counts[option])||0),pct=total?Math.round(count/total*100):0;
    const row=doc.createElement("div");row.className="flex flex-col gap-2";
    const label=doc.createElement("div");label.className="flex justify-between gap-3 text-sm";
    const name=doc.createElement("span");name.textContent=(index+1)+". "+option;
@@ -1767,7 +1767,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  if(message)message.textContent=hasVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้แล้ว":auth?.currentUser?"เลือกตัวเลือกที่ต้องการแล้วกดยืนยันคะแนน":"เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน";
 }
 
-type PublicRow = { id:string; createdAt?:unknown; updatedAt?:unknown; type?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; sortOrder?:number; };
+type PublicRow = { id:string; createdAt?:unknown; updatedAt?:unknown; type?:string; contentType?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; location?:string; academicYear?:string; status?:string; progress?:number; budget?:number|string; dueDate?:string; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; sortOrder?:number; };
 const publicPageConfig: Record<string,{collection:string;selector:string}> = {
  "project-tracking":{collection:"projects",selector:"article.project-card"},
  "past-activities":{collection:"news",selector:'article[data-component-id="card-past"]'},
@@ -2518,7 +2518,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         votingItems=polls;
         renderVotingHub(frameDoc,polls,activeAcademicYear);
       }) : () => {};
-      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>{updateVotingAuthUI(frameDoc,user);if(user)showSchoolEmailRequiredModal(frameDoc,user);else{const state=frameDoc as Document & {__ypSchoolEmailModal?:HTMLElement};if(!state.__ypSchoolEmailLoginPending){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;}}const state=frameDoc as Document & {__ypVotingPolls?:PublicRow[];__ypSelectedPollId?:string};renderActivePoll(frameDoc,(state.__ypVotingPolls||[]).find(p=>p.id===state.__ypSelectedPollId));}) : () => {};
+      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>{updateVotingAuthUI(frameDoc,user);if(user)showSchoolEmailRequiredModal(frameDoc,user);else{const state=frameDoc as Document & {__ypSchoolEmailModal?:HTMLElement;__ypSchoolEmailLoginPending?:boolean};if(!state.__ypSchoolEmailLoginPending){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;}}const state=frameDoc as Document & {__ypVotingPolls?:PublicRow[];__ypSelectedPollId?:string};renderActivePoll(frameDoc,(state.__ypVotingPolls||[]).find(p=>p.id===state.__ypSelectedPollId));}) : () => {};
       const stopText = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>
           typeof item.originalText === "string" && typeof item.replacementText === "string"

@@ -8,7 +8,7 @@ import PublicNewsList from "@/components/PublicNewsList";
 const stitchPages: Record<string, { title: string; folder: string }> = {
   "online-voting": { title: "ระบบโหวตออนไลน์", folder: "online-voting" },
   voting: { title: "ระบบโหวตออนไลน์", folder: "online-voting" },
-  "project-tracking": { title: "นโยบายและแผนงาน", folder: "policies" },
+  "project-tracking": { title: "ติดตามโครงการ", folder: "project-tracking" },
   projects: { title: "ติดตามโครงการ", folder: "project-tracking" },
   organization: { title: "โครงสร้างสภานักเรียน", folder: "organization" },
   contact: { title: "ติดต่อเรา", folder: "contact" },
@@ -28,7 +28,6 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
     ? "ติดตามกิจกรรมของสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"
     : isAnnouncements ? "ติดตามประกาศ กำหนดการ และข้อมูลสำคัญจากสภานักเรียน"
     : "พื้นที่รับฟังข้อเสนอแนะ ไอเดีย และปัญหาที่นักเรียนต้องการสื่อสาร";
-  const logo = "https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj";
   return (
     <main className="min-h-screen bg-white text-[#211c35]">
       <PublicSiteHeader activePage={type} />
@@ -67,9 +66,9 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
             </span>
           </Link>
           <nav aria-label="ลิงก์ท้ายเว็บไซต์" className="flex flex-wrap items-center justify-center gap-5 text-sm">
-            <a href="#contact" className="text-[#716b7c] hover:text-[#94007d]">ติดต่อสภาฯ</a>
-            <a href="#faq" className="text-[#716b7c] hover:text-[#94007d]">คำถามที่พบบ่อย</a>
-            <a href="#admin" className="font-semibold text-[#211c8a] hover:underline">สำหรับผู้ดูแลระบบ</a>
+            <Link href="/contact" className="text-[#716b7c] hover:text-[#94007d]">ติดต่อสภาฯ</Link>
+            <Link href="/faq" className="text-[#716b7c] hover:text-[#94007d]">คำถามที่พบบ่อย</Link>
+            <Link href="/admin/dashboard" className="font-semibold text-[#211c8a] hover:underline">สำหรับผู้ดูแลระบบ</Link>
           </nav>
         </div>
       </footer>
@@ -87,7 +86,6 @@ export function generateStaticParams() {
 
 export default async function SectionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  if (slug === "project-tracking" || slug === "projects") redirect("/policies");
   if (slug === "activities" || slug === "announcements" || slug === "feedback") return <MissingScreen type={slug} />;
   const page = stitchPages[slug];
   if (!page) notFound();

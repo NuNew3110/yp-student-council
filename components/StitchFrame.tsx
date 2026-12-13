@@ -401,15 +401,9 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
     doc.documentElement.dataset.ypHomepageHeader = "loading";
     const currentHeaders = Array.from(doc.querySelectorAll<HTMLElement>("header"));
     const currentHeader = currentHeaders[0] || null;
-    // Hide every legacy header/menu before preparing the shared navigation.
-    // Old page templates sometimes keep a second menu outside their header.
-    currentHeaders.forEach((legacyHeader) => { legacyHeader.style.visibility = "hidden"; });
-    Array.from(doc.body.querySelectorAll<HTMLElement>("nav"))
-      .filter((legacyMenu) => !legacyMenu.closest("main") && !legacyMenu.closest("header"))
-      .forEach((legacyMenu) => {
-        legacyMenu.style.visibility = "hidden";
-        legacyMenu.setAttribute("data-yp-legacy-menu", "true");
-      });
+    let headerReplaced = false;
+    // Keep the current page visible while the shared header template loads.
+    frame.style.opacity = "1";
     try {
       const response = await fetch(isMobile ? "/stitch/home/mobile.html" : "/stitch/home/desktop.html", { cache: "no-cache" });
       if (!response.ok) throw new Error("Unable to load the homepage header template");
@@ -419,12 +413,21 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       if (!sourceHeader) throw new Error("Homepage header template is missing");
       const header = doc.importNode(sourceHeader, true) as HTMLElement;
       header.style.visibility = "hidden";
+      // Swap only after the replacement is ready, avoiding a blank header while fetching.
+      currentHeaders.forEach((legacyHeader) => { legacyHeader.style.visibility = "hidden"; });
+      Array.from(doc.body.querySelectorAll<HTMLElement>("nav"))
+        .filter((legacyMenu) => !legacyMenu.closest("main") && !legacyMenu.closest("header"))
+        .forEach((legacyMenu) => {
+          legacyMenu.style.visibility = "hidden";
+          legacyMenu.setAttribute("data-yp-legacy-menu", "true");
+        });
       // Use the council's uploaded logo as the reliable default on every shared header.
       // The Firestore branding listener can still replace it with a newer configured logo.
       const councilLogo = header.querySelector<HTMLImageElement>('img[alt*="ตราสภานักเรียน"]');
       if (councilLogo) councilLogo.src = "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
       if (currentHeader) currentHeader.replaceWith(header);
       else doc.body.insertBefore(header, doc.body.firstChild);
+      headerReplaced = true;
       // Remove duplicate legacy headers and top-level navigation entirely:
       // the shared homepage header/menu is the only public-site navigation.
       currentHeaders.slice(1).forEach((legacyHeader) => legacyHeader.remove());
@@ -457,12 +460,14 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       setActiveNavigation();
       bindLinks();
     } catch (error) {
-      // If the template cannot be loaded, restore the page's original header.
-      // Do not resurrect an outdated menu if the shared template fails.
-      // Keep the page content available and report the template error.
-      doc.querySelectorAll<HTMLElement>("header, nav[data-yp-legacy-menu]").forEach((element) => {
-        element.style.visibility = "hidden";
-      });
+      // Preserve the original navigation if the template could not be applied.
+      if (!headerReplaced) {
+        currentHeaders.forEach((element) => { element.style.visibility = ""; });
+        doc.querySelectorAll<HTMLElement>("nav[data-yp-legacy-menu]").forEach((element) => {
+          element.style.visibility = "";
+          element.removeAttribute("data-yp-legacy-menu");
+        });
+      }
       frame.style.opacity = "1";
       doc.documentElement.dataset.ypHomepageHeader = "error";
       console.error("Could not apply the shared homepage header:", error);

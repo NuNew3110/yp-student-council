@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
-import { getFunctions, httpsCallable } from "firebase/functions";
-import { collection, doc, getDoc, doc as firestoreDoc, onSnapshot, or, query, where } from "firebase/firestore";
+
+import { collection, doc, getDoc, doc as firestoreDoc, increment, onSnapshot, or, query, serverTimestamp, where, writeBatch } from "firebase/firestore";
 import { auth, db, firebaseApp, googleProvider } from "@/lib/firebase";
 
 const ACADEMIC_YEAR_PATTERN = /^25\d{2}$/;
@@ -1670,9 +1670,8 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  const voteStatusState=doc as Document & {__ypVoteStatusChecked?:string[];__ypVoteStatusPending?:string[]};
  if(voteKey&&auth?.currentUser&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
   voteStatusState.__ypVoteStatusPending=[...(voteStatusState.__ypVoteStatusPending||[]),voteKey];
-  void httpsCallable(getFunctions(firebaseApp!,"asia-southeast1"),"getVoteStatus")({pollId:poll.id}).then(result=>{
-   const data=result.data as {hasVoted?:boolean};
-   if(data.hasVoted)votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
+  void getDoc(firestoreDoc(db!, "polls", poll.id, "voters", auth.currentUser.uid)).then(snapshot=>{
+   if(snapshot.exists())votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
    voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));
    voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==voteKey);
    if((doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId===poll.id)renderActivePoll(doc,poll);
@@ -1708,8 +1707,19 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
      showSchoolEmailRequiredModal(doc,user);
      throw new Error("กรุณาใช้บัญชี Google ของโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)");
     }
-    const castVote=httpsCallable(getFunctions(firebaseApp,"asia-southeast1"),"castVote");
-    await castVote({pollId:poll.id,optionIndex:Number(selected.value)});
+    if(!db)throw new Error("ยังไม่ได้เชื่อมต่อฐานข้อมูล");
+    const voterRef=firestoreDoc(db,"polls",poll.id,"voters",user.uid);
+    const pollRef=firestoreDoc(db,"polls",poll.id);
+    const existingVote=await getDoc(voterRef);
+    if(existingVote.exists())throw Object.assign(new Error("บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว"),{code:"already-voted"});
+    const voteBatch=writeBatch(db);
+    voteBatch.set(voterRef,{createdAt:serverTimestamp()});
+    voteBatch.update(pollRef,{
+     [`counts.${Number(selected.value)}`]:increment(1),
+     voteCount:increment(1),
+     updatedAt:serverTimestamp()
+    });
+    await voteBatch.commit();
 
     // Build the voter key after sign-in so first-time voters are tracked correctly.
     const successfulVoteKey=user.uid+":"+poll.id;
@@ -1741,9 +1751,16 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     });
    }catch(error){
     const code=(error as {code?:string})?.code||"";
-    if(code.includes("already-exists")){votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));}
-    if(message)message.textContent=code.includes("already-exists")?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว":error instanceof Error?error.message:"บันทึกคะแนนไม่สำเร็จ";
-    button.disabled=code.includes("already-exists");button.textContent=code.includes("already-exists")?"ใช้สิทธิ์แล้ว":"ยืนยันการลงคะแนน";
+    let alreadyVoted=code==="already-voted";
+    if(!alreadyVoted&&db&&auth.currentUser){
+     try{alreadyVoted=(await getDoc(firestoreDoc(db,"polls",poll.id,"voters",auth.currentUser.uid))).exists();}catch{/* Keep the original error when the marker cannot be read. */}
+    }
+    if(alreadyVoted){
+     votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),auth?.currentUser?.uid+":"+poll.id]));
+     voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),auth?.currentUser?.uid+":"+poll.id]));
+    }
+    if(message)message.textContent=alreadyVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว":error instanceof Error?error.message:"บันทึกคะแนนไม่สำเร็จ";
+    button.disabled=alreadyVoted;button.textContent=alreadyVoted?"ใช้สิทธิ์แล้ว":"ยืนยันการลงคะแนน";
    }
   };
  }

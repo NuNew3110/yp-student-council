@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import StitchFrame from "@/components/StitchFrame";
 import PublicSiteHeader from "@/components/PublicSiteHeader";
 import PublicFeedbackForm from "@/components/PublicFeedbackForm";

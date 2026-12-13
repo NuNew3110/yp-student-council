@@ -11,6 +11,12 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/adminMembers/$(request.auth.uid)).data.active == true;
     }
 
+    // Only the designated Super Admin may manage the admin roster.
+    function isSuperAdmin() {
+      return isAdmin()
+        && get(/databases/$(database)/documents/adminMembers/$(request.auth.uid)).data.get("role", "") == "superadmin";
+    }
+
 
     function isSchoolStudent() {
       return request.auth != null
@@ -131,9 +137,12 @@ service cloud.firestore {
     }
 
     match /adminMembers/{uid} {
-      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow list: if isAdmin();
-      allow create, update, delete: if isAdmin();
+      // Every signed-in user may check only their own access record.
+      // Super Admin alone may inspect or manage the complete admin roster.
+      allow get: if (signedIn() && request.auth.uid == uid) || isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin();
+      allow update, delete: if isSuperAdmin() && request.auth.uid != uid;
     }
 
     match /settings/{settingId} {

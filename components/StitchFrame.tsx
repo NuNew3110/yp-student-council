@@ -1752,7 +1752,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
    }catch(error){
     const code=(error as {code?:string})?.code||"";
     let alreadyVoted=code==="already-voted";
-    if(!alreadyVoted&&db&&auth.currentUser){
+    if(!alreadyVoted&&db&&auth?.currentUser){
      try{alreadyVoted=(await getDoc(firestoreDoc(db,"polls",poll.id,"voters",auth.currentUser.uid))).exists();}catch{/* Keep the original error when the marker cannot be read. */}
     }
     if(alreadyVoted){

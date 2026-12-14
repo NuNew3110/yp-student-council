@@ -2317,57 +2317,114 @@ function hidePublicExamples(doc: Document, pageKey: string) {
 }
 
 
-function applyMobileResponsiveStyles(doc: Document, pageKey: string) {
+function installMobileLayout(doc: Document, pageKey: string) {
   if (!doc.head || doc.getElementById("yp-mobile-responsive-overrides")) return;
   const style = doc.createElement("style");
   style.id = "yp-mobile-responsive-overrides";
   style.textContent = `
     *, *::before, *::after { box-sizing: border-box; }
-    html { width: 100%; max-width: 100%; -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+    html { width: 100%; max-width: 100%; -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
     body { width: 100%; min-width: 320px; max-width: 100%; margin: 0; overflow-x: hidden; }
     body > div { width: 100% !important; max-width: 100% !important; min-height: 100dvh !important; }
-    main, section, article, header, footer, nav, form { min-width: 0; }
+    main, section, article, header, footer, nav, form, aside { min-width: 0; }
     img, video, canvas, svg { max-width: 100%; }
+    table { width: 100%; max-width: 100%; }
     button, a, input, select, textarea { max-width: 100%; touch-action: manipulation; }
-    input, select, textarea { font-size: 16px; }
-    table { max-width: 100%; }
+    input, select, textarea { font-size: 16px !important; }
     [role="dialog"], [role="alertdialog"] {
+      width: min( calc(100vw - 24px), 560px );
       max-width: calc(100vw - 24px);
       max-height: calc(100dvh - 24px);
       overflow: auto;
       overscroll-behavior: contain;
     }
     .overflow-x-auto, [data-scroll-x], .table-scroll {
-      max-width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+      max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
     }
     @media (max-width: 767px) {
-      [class*="max-w-[1200px]"], [class*="max-w-[1160px]"] { max-width: 100% !important; }
-      main { width: 100% !important; }
-      .grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      header { width: 100%; }
+      header > div { width: 100% !important; max-width: 100% !important; min-height: 64px; height: auto !important; padding: 10px 14px !important; gap: 10px; }
+      header > div > a:first-child { min-width: 0; flex: 1 1 auto; }
+      header > div > a:first-child img { width: 36px; height: 36px; flex: 0 0 36px; }
+      header > div > a:first-child span { overflow-wrap: anywhere; }
+      header > div > div:last-child { gap: 6px; }
+      header > div > div:last-child > a { padding: 8px 10px !important; font-size: 12px !important; }
+      main { width: 100% !important; max-width: 100% !important; padding-left: 14px !important; padding-right: 14px !important; }
+      main > section { width: 100%; max-width: 100%; }
+      main > section[aria-label="แบนเนอร์ประชาสัมพันธ์"] { padding-left: 0 !important; padding-right: 0 !important; }
+      main > section[aria-label="แบนเนอร์ประชาสัมพันธ์"]::before { display: none; }
+      main > section[aria-label="แบนเนอร์ประชาสัมพันธ์"] > div { border-radius: 18px; }
+      main > section[aria-label="แบนเนอร์ประชาสัมพันธ์"] img { width: 100%; height: auto; object-fit: cover; }
+      [class*="max-w-[1200px]"], [class*="max-w-[1160px]"], [class*="max-w-[1100px]"] { max-width: 100% !important; }
+      [class*="px-gutter-lg"], [class*="px-8"], [class*="px-10"] { padding-left: 14px !important; padding-right: 14px !important; }
+      [class*="py-section-sm"], [class*="py-section-lg"] { padding-top: 28px !important; padding-bottom: 28px !important; }
+      [class*="gap-gutter-xl"] { gap: 22px !important; }
+      .grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .text-display-lg { font-size: clamp(30px, 8vw, 42px) !important; line-height: 1.2 !important; }
+      .text-headline-lg { font-size: clamp(24px, 6.5vw, 32px) !important; line-height: 1.28 !important; }
+      .text-title-lg { overflow-wrap: anywhere; }
       .flex-row { flex-wrap: wrap; }
-      .text-display-lg { font-size: clamp(30px, 8vw, 42px); line-height: 1.2; }
-      .text-headline-lg { font-size: clamp(24px, 6vw, 32px); line-height: 1.25; }
-      button, a { min-height: 40px; }
+      .flex-row > * { min-width: 0; }
+      button, a { min-height: 42px; }
+      #yp-shared-footer > div { padding-left: 14px !important; padding-right: 14px !important; }
     }
-    @media (max-width: 380px) {
-      .grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 420px) {
+      .grid-cols-2 { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+      main { padding-left: 12px !important; padding-right: 12px !important; }
+      header > div { padding-left: 12px !important; padding-right: 12px !important; }
     }
   `;
   doc.head.appendChild(style);
 
-  // A hidden banner image must not leave its image-only wrapper reserving space.
+  // Replace the desktop-only navigation with one consistent mobile menu.
+  const header = doc.querySelector<HTMLElement>("body > div > header, body > header, header");
+  const headerInner = header?.firstElementChild as HTMLElement | null;
+  if (header && headerInner && !doc.getElementById("yp-mobile-menu-toggle")) {
+    const oldNav = headerInner.querySelector("nav");
+    if (oldNav) oldNav.style.display = "none";
+    const actions = headerInner.lastElementChild as HTMLElement | null;
+    if (actions) {
+      const toggle = doc.createElement("button");
+      toggle.id = "yp-mobile-menu-toggle";
+      toggle.type = "button";
+      toggle.setAttribute("aria-label", "เปิดเมนู");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.textContent = "☰";
+      toggle.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid #ead7e7;border-radius:50%;background:#fff;color:#94007D;font-size:22px;flex:0 0 42px";
+      actions.appendChild(toggle);
+      const menu = doc.createElement("nav");
+      menu.id = "yp-mobile-main-menu";
+      menu.setAttribute("aria-label", "เมนูหลักบนมือถือ");
+      menu.style.cssText = "display:none;position:sticky;top:0;z-index:39;padding:12px 14px 16px;background:#fff;border-bottom:1px solid #ead7e7;box-shadow:0 10px 24px rgba(40,10,50,.08);grid-template-columns:repeat(2,minmax(0,1fr));gap:8px";
+      const links = [
+        ["/", "หน้าหลัก"], ["/activities", "กิจกรรม"], ["/projects", "ติดตามโครงการ"],
+        ["/online-voting", "โหวตออนไลน์"], ["/organization", "โครงสร้างสภาฯ"],
+        ["/calendar", "ปฏิทินกิจกรรม"], ["/past-activities", "กิจกรรมที่ผ่านมา"],
+        ["/policies", "นโยบายและแผนงาน"], ["/achievements", "ผลงานสภาฯ"],
+        ["/gallery", "คลังภาพ"], ["/contact", "ติดต่อสภาฯ"], ["/faq", "คำถามที่พบบ่อย"]
+      ];
+      links.forEach(([href, label]) => {
+        const link = doc.createElement("a");
+        link.href = href;
+        link.textContent = label;
+        link.style.cssText = "display:flex;align-items:center;min-height:44px;padding:9px 12px;border-radius:12px;background:#faf5fa;color:#33203a;text-decoration:none;font:600 13px/1.4 'Noto Sans Thai',sans-serif";
+        menu.appendChild(link);
+      });
+      header.insertAdjacentElement("afterend", menu);
+      toggle.addEventListener("click", () => {
+        const open = menu.style.display !== "grid";
+        menu.style.display = open ? "grid" : "none";
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.textContent = open ? "×" : "☰";
+      });
+    }
+  }
   if (pageKey === "home") {
     doc.querySelectorAll<HTMLElement>('main#top > section[aria-label="แบนเนอร์ประชาสัมพันธ์"] img').forEach((image) => {
       if (image.style.display === "none" || image.hidden) {
         const wrapper = image.parentElement;
-        if (wrapper && Array.from(wrapper.children).every((child) => child === image)) {
-          wrapper.style.display = "none";
-          wrapper.style.height = "0";
-          wrapper.style.minHeight = "0";
-        }
+        if (wrapper && Array.from(wrapper.children).every((child) => child === image)) wrapper.style.display = "none";
       }
     });
   }
@@ -2395,7 +2452,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const localCleanups: (() => void)[] = [];
       const frameDoc = frame.contentDocument;
       if (!frameDoc) return;
-      if (frame === mobileRef.current) applyMobileResponsiveStyles(frameDoc, pageKey);
+      if (frame === mobileRef.current) installMobileLayout(frameDoc, pageKey);
       hidePublicExamples(frameDoc, pageKey);
       if (pageKey === "policies") {
         const heading = frameDoc.querySelector<HTMLElement>("main h1");
@@ -2643,7 +2700,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
   return (
     <main className="min-h-screen w-full overflow-hidden bg-white">
       <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="hidden h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:block" />
-      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc} className="block h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:hidden" />
+      <iframe ref={mobileRef} title={title + " — Mobile"} src={desktopSrc} className="block h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:hidden" />
     </main>
   );
 }

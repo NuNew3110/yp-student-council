@@ -1283,13 +1283,13 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
   if (!yearControl) {
     const wrap = doc.createElement("div");
     wrap.dataset.ypPolicyYearControl = "true";
-    wrap.className = "mt-3 -mb-3 flex w-full items-center justify-start gap-4";
+    wrap.className = "mt-4 flex w-full flex-wrap items-center justify-start gap-3";
     const label = doc.createElement("label");
     label.className = "text-sm font-semibold text-light-on-surface whitespace-nowrap";
     label.textContent = "ดูปีการศึกษา";
     yearControl = doc.createElement("select");
     yearControl.dataset.ypPolicyYearSelect = "true";
-    yearControl.className = "min-w-40 rounded-xl border border-light-outline-variant bg-white px-3 py-2 text-sm text-light-on-surface shadow-sm focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary/20";
+    yearControl.className = "min-w-44 rounded-xl border border-light-outline-variant bg-white px-4 py-2.5 pr-12 text-sm leading-6 text-light-on-surface shadow-sm focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary/20";
     yearControl.setAttribute("aria-label", "เลือกปีการศึกษาที่ต้องการดู");
     wrap.append(label, yearControl);
     const heading = doc.querySelector<HTMLElement>("main h1");
@@ -1320,16 +1320,22 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
 
   const heading = doc.querySelector<HTMLElement>("main h1");
   if (heading && selectedYear) {
-    heading.replaceChildren(
-      doc.createTextNode("นโยบายและแผนงาน ปีการศึกษา " + selectedYear),
-      doc.createElement("br"),
-      doc.createTextNode("และความคืบหน้าการดำเนินงาน")
-    );
+    heading.textContent = "นโยบายและแผนงาน ปีการศึกษา " + selectedYear;
   }
 
   const policyTemplate = doc.querySelector<HTMLElement>('article[data-component-id="card-policy"]');
   const policyList = policyTemplate?.parentElement;
   if (policyTemplate && policyList) {
+    let progressHeading = doc.getElementById("project-progress-heading");
+    if (!progressHeading) {
+      progressHeading = doc.createElement("h2");
+      progressHeading.id = "project-progress-heading";
+      progressHeading.className = "font-title text-title-lg font-bold text-light-secondary";
+      progressHeading.textContent = "นโยบายประจำปีการศึกษา " + selectedYear;
+      policyList.parentElement?.insertBefore(progressHeading, policyList);
+    } else {
+      progressHeading.textContent = "นโยบายประจำปีการศึกษา " + selectedYear;
+    }
     policyList.style.display = "grid";
     policyList.style.gridTemplateColumns = "repeat(auto-fit, minmax(min(100%, 320px), 1fr))";
     policyList.style.gap = "18px";
@@ -1406,6 +1412,16 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     })
     .sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
 
+  let projectHeading = doc.getElementById("project-progress-heading");
+  if (!projectHeading) {
+    projectHeading = doc.createElement("h2");
+    projectHeading.id = "project-progress-heading";
+    projectHeading.className = "mb-1 font-title text-title-lg font-bold text-light-secondary";
+    projectHeading.textContent = "ความคืบหน้าการดำเนินงาน";
+    list.parentElement?.insertBefore(projectHeading, list);
+  } else {
+    projectHeading.textContent = "ความคืบหน้าการดำเนินงาน";
+  }
   list.style.display = "grid";
   list.style.gridTemplateColumns = "repeat(auto-fit, minmax(min(100%, 320px), 1fr))";
   list.style.gap = "18px";

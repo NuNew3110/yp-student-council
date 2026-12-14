@@ -2700,7 +2700,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
   return (
     <main className="min-h-screen w-full overflow-hidden bg-white">
       <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="hidden h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:block" />
-      <iframe ref={mobileRef} title={title + " — Mobile"} src={desktopSrc} className="block h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:hidden" />
+      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc} className="block h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:hidden" />
     </main>
   );
 }

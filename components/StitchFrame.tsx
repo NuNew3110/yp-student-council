@@ -2295,13 +2295,6 @@ function hidePublicExamples(doc: Document, pageKey: string) {
     });
   });
 
-  if (pageKey === "contact") {
-    doc.querySelectorAll<HTMLElement>("main article").forEach((card) => {
-      card.style.display = "none";
-      card.setAttribute("aria-hidden", "true");
-    });
-  }
-
   if (pageKey === "online-voting") {
     doc.querySelectorAll<HTMLElement>("#vote-form label.vote-option, #vote-results-list > *").forEach((element) => {
       element.remove();
@@ -2435,7 +2428,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           }
           renderHomePolicyActivities();
         }
-        if(pageKey==="online-voting"&&votingItems.length) renderVotingHub(frameDoc,votingItems,activeAcademicYear);
+        if(pageKey==="online-voting") renderVotingHub(frameDoc,votingItems,activeAcademicYear);
         renderPageRows();
       });
       const stopAcademicYears=onSnapshot(collection(firestore,"academicYears"),snapshot=>{publicYears=snapshot.docs.map(item=>String(item.id||item.data().year||item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));renderPageRows();});

@@ -258,6 +258,19 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (max-width: 767px) {
+  /* Keep admin dropdowns fully tappable and use the device-native picker on phones. */
+  .admin-workspace select {
+    appearance: auto;
+    -webkit-appearance: menulist;
+    background-image: none;
+    padding-right: 12px;
+    min-height: 48px;
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+    touch-action: manipulation;
+  }
+
   .admin-workspace,
   .admin-workspace .admin-content {
     width: 100%;

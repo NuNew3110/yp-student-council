@@ -217,45 +217,61 @@ function normalizeCouncilHeader(doc: Document) {
     }
   }
 
-  // Use one consistent contact label across every public page.
+  // Normalize every visible LINE label, including labels embedded in longer text.
   doc.querySelectorAll<HTMLAnchorElement>('a[href="#line-oa"], a[href*="line.me"]').forEach((link) => {
     link.href = "/contact";
-    link.textContent = "ช่องทางติดต่อ";
     link.setAttribute("aria-label", "ช่องทางติดต่อสภานักเรียน");
   });
   const contactLabelWalker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
   let contactLabelNode: Node | null;
   while ((contactLabelNode = contactLabelWalker.nextNode())) {
-    const label = contactLabelNode.nodeValue?.trim();
-    if (label === "LINE OA" || label === "LINE Official Account") {
-      contactLabelNode.nodeValue = (contactLabelNode.nodeValue || "").replace(label, "ช่องทางติดต่อ");
-    }
+    const parent = contactLabelNode.parentElement;
+    if (!parent || parent.closest("script,style,noscript,textarea,input,select,option")) continue;
+    const value = contactLabelNode.nodeValue || "";
+    const updated = value.replace(/LINE\\s*OA|LINE\\s*Official\\s*Account/gi, "ช่องทางติดต่อ");
+    if (updated !== value) contactLabelNode.nodeValue = updated;
   }
+  doc.querySelectorAll<HTMLAnchorElement>('a[href="/contact"]').forEach((link) => {
+    if (/ช่องทางติดต่อ/.test(link.textContent || "")) return;
+    if (/line/i.test(link.textContent || "")) link.textContent = "ช่องทางติดต่อ";
+  });
 
   if (doc.title) doc.title = doc.title.replace(/Y\.P\. (?:Student )?Council/g, "SCYP STUDENT COUNCIL");
 }
 function normalizeMobileMenuIcons(doc: Document) {
-  // Material Symbols may fail to load inside the page frame and expose the
-  // ligature text "menu". Replace it everywhere with a real three-line glyph.
-  doc.querySelectorAll<HTMLElement>(".material-symbols-outlined").forEach((icon) => {
-    if ((icon.textContent || "").trim().toLowerCase() !== "menu") return;
-    icon.textContent = "☰";
-    icon.style.fontFamily = "Arial, sans-serif";
-    icon.style.fontSize = "23px";
-    icon.style.fontWeight = "700";
-    icon.style.lineHeight = "1";
-    icon.style.letterSpacing = "-2px";
-    icon.style.width = "1em";
-    icon.style.overflow = "visible";
+  // Never rely on an icon font for the hamburger: its ligature can appear as
+  // the literal word "menu" when the font is unavailable or loads too late.
+  const makeHamburger = (target: HTMLElement) => {
+    target.replaceChildren();
+    target.classList.remove("material-symbols-outlined");
+    target.setAttribute("aria-hidden", "true");
+    target.style.setProperty("display", "inline-flex", "important");
+    target.style.setProperty("flex-direction", "column", "important");
+    target.style.setProperty("justify-content", "center", "important");
+    target.style.setProperty("align-items", "center", "important");
+    target.style.setProperty("gap", "4px", "important");
+    target.style.setProperty("width", "22px", "important");
+    target.style.setProperty("height", "22px", "important");
+    target.style.setProperty("overflow", "visible", "important");
+    for (let i = 0; i < 3; i += 1) {
+      const bar = doc.createElement("span");
+      bar.style.cssText = "display:block!important;width:19px!important;height:2px!important;border-radius:999px!important;background:currentColor!important;flex:none!important;";
+      target.appendChild(bar);
+    }
+  };
+
+  doc.querySelectorAll<HTMLElement>("*").forEach((element) => {
+    if (element.children.length !== 0 || (element.textContent || "").trim().toLowerCase() !== "menu") return;
+    const isIcon = element.classList.contains("material-symbols-outlined") ||
+      element.closest("button,[role='button'],[aria-label*='เมนู']");
+    if (isIcon) makeHamburger(element);
   });
   doc.querySelectorAll<HTMLButtonElement>("button").forEach((button) => {
-    if ((button.textContent || "").trim().toLowerCase() !== "menu") return;
-    button.textContent = "☰";
-    button.setAttribute("aria-label", "เปิดเมนู");
-    button.style.fontFamily = "Arial, sans-serif";
-    button.style.fontSize = "23px";
-    button.style.fontWeight = "700";
-    button.style.lineHeight = "1";
+    if ((button.textContent || "").trim().toLowerCase() === "menu") {
+      button.replaceChildren();
+      makeHamburger(button);
+      button.setAttribute("aria-label", "เปิดเมนู");
+    }
   });
 }
 

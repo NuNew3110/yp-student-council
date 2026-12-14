@@ -36,10 +36,16 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
   const mobileLinks = [
     { href: "/", id: "top", label: "หน้าหลัก" },
     { href: "/activities", id: "activities", label: "กิจกรรม" },
-    { href: "/online-voting", id: "voting", label: "โหวตออนไลน์" },
-    { href: "/projects", id: "projects", label: "ติดตามโครงการ" },
     { href: "/organization", id: "organization", label: "โครงสร้างสภาฯ" },
-    { href: "/feedback", id: "feedback", label: "เสนอความเห็น" },
+    { href: "/calendar", id: "calendar", label: "ปฏิทินกิจกรรม" },
+    { href: "/past-activities", id: "past-activities", label: "กิจกรรมที่ผ่านมา" },
+    { href: "/gallery", id: "gallery", label: "คลังภาพ" },
+    { href: "/policies", id: "policies", label: "นโยบายและแผนงาน" },
+    { href: "/achievements", id: "achievements", label: "ผลงานสภาฯ" },
+    { href: "/feedback", id: "feedback", label: "เสนอความคิดเห็น" },
+    { href: "/online-voting", id: "voting", label: "โหวตออนไลน์" },
+    { href: "/faq", id: "faq", label: "คำถามที่พบบ่อย" },
+    { href: "/contact", id: "contact", label: "ช่องทางติดต่อ" },
   ];
 
   return (
@@ -91,7 +97,7 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
           />
           <span className="scyp-mobile-brand-copy">
             <span className="scyp-mobile-brand-title">SCYP STUDENT COUNCIL</span>
-            <span className="scyp-mobile-brand-year">สภานักเรียน{academicYear ? " ปีการศึกษา " + academicYear : ""}</span>
+            <span className="scyp-mobile-brand-year">สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
           </span>
         </div>
         <div className="scyp-mobile-actions">

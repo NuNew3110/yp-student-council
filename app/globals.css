@@ -349,6 +349,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
   }
   .scyp-frame-desktop {
     display: block !important;
+    width: max(100%, 1024px);
+    min-width: 1024px;
+    max-width: none;
+  }
+  .admin-workspace > div {
+    min-width: 1024px;
   }
   .scyp-frame-mobile {
     display: none !important;

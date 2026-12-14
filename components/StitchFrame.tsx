@@ -2697,7 +2697,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       mediaQuery.removeEventListener("change", syncActiveFrame);
       frames.forEach(detach);
     };
-  }, [pageKey]);
+  }, [pageKey, mobileSrc]);
 
   return (
     <main className="min-h-screen w-full overflow-hidden bg-white">

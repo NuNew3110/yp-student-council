@@ -1258,20 +1258,14 @@ function setAnimatedProgress(doc: Document, bar: HTMLElement, progress: number) 
   bar.style.width = Math.max(0, Math.min(100, progress)) + "%";
 }
 
-function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], projectRows: PublicRow[], selectedYear = "") {
-  const legacyProjects = projectRows.map((row) => ({
-    ...row,
-    coverImage: row.evidenceUrl || row.coverImage,
-    owner: row.department || row.owner,
-    status: row.status === "completed" ? "สำเร็จ" : row.status === "in-progress" ? "กำลังดำเนินการ" : row.status === "upcoming" ? "วางแผน" : row.status,
-  }));
-  const visible = [...policyRows, ...legacyProjects]
+function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], selectedYear = "") {
+  const visible = policyRows
     .filter((row) => !!selectedYear && row.visible !== false && !!String(row.title || "").trim() && (!row.academicYear || String(row.academicYear) === selectedYear))
     .sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
   const section = doc.querySelector<HTMLElement>("section#projects");
   if (!section) return;
   const heading = section.querySelector<HTMLElement>("h2");
-  if (heading) heading.textContent = `กิจกรรมประจำปีการศึกษา ${selectedYear}`;
+  if (heading) heading.textContent = `นโยบายและแผนงาน ปีการศึกษา ${selectedYear}`;
   const grid = section.querySelector<HTMLElement>(".grid") || section;
   const template = grid.querySelector<HTMLElement>("article");
   if (!template) return;
@@ -2537,12 +2531,10 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         renderHomeNews(frameDoc, items, activeAcademicYear);
       }) : () => {};
       let homePolicyItems: PublicRow[] = [];
-      let homeProjectItems: PublicRow[] = [];
       let homePoliciesReady = false;
-      let homeProjectsReady = false;
       const renderHomePolicyActivities = () => {
-        if (pageKey === "home" && homePoliciesReady && homeProjectsReady) {
-          renderHomeAnnualActivities(frameDoc, homePolicyItems, homeProjectItems, activeAcademicYear);
+        if (pageKey === "home" && homePoliciesReady) {
+          renderHomeAnnualActivities(frameDoc, homePolicyItems, activeAcademicYear);
         }
       };
       const stopHomePolicies = pageKey === "home" ? onSnapshot(query(collection(firestore, "policies"), or(where("status", "==", "published"), where("visible", "==", true))), (snapshot) => {
@@ -2550,11 +2542,6 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         homePoliciesReady = true;
         renderHomePolicyActivities();
       }, (error) => console.error("Homepage policy subscription failed:", error)) : () => {};
-      const stopHomeProjects = pageKey === "home" ? onSnapshot(query(collection(firestore, "projects"), or(where("status", "==", "published"), where("visible", "==", true))), (snapshot) => {
-        homeProjectItems = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as PublicRow));
-        homeProjectsReady = true;
-        renderHomePolicyActivities();
-      }, (error) => console.error("Homepage project subscription failed:", error)) : () => {};
       const pageConfig = publicPageConfig[pageKey];
       let publicRows:PublicRow[]=[];let publicYears:string[]=[];let faqCategories:FaqCategoryRow[]=[];
       const renderPageRows=()=>{
@@ -2689,7 +2676,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomePolicies, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopCalendarActivities, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
+      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomePolicies, stopAcademicYears, stopPublicCollection, stopCalendarActivities, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
       frameCleanups.set(frame, localCleanups);
     };
 

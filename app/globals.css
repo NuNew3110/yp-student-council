@@ -256,6 +256,54 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .admin-workspace [role="dialog"] {
   border-radius: 24px;
 }
+
+@media (max-width: 767px) {
+  .admin-workspace,
+  .admin-workspace .admin-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+  .admin-workspace .admin-content {
+    height: auto;
+    min-height: calc(100dvh - 68px);
+    padding: 16px 12px calc(112px + env(safe-area-inset-bottom));
+  }
+  .admin-workspace main,
+  .admin-workspace section,
+  .admin-workspace form,
+  .admin-workspace article,
+  .admin-workspace [class*="grid"] > * {
+    min-width: 0;
+  }
+  .admin-workspace img,
+  .admin-workspace video {
+    max-width: 100%;
+    height: auto;
+  }
+  .admin-workspace table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-workspace input,
+  .admin-workspace select,
+  .admin-workspace textarea,
+  .admin-workspace button {
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .admin-workspace [role="dialog"] {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+  }
+}
+
 @media (max-width: 1023px) {
   .admin-workspace .admin-mobile-nav {
     scrollbar-width: none;

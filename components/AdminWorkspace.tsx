@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Archive, Contact, LayoutDashboard, MessageSquare, Newspaper, PanelsTopLeft, Palette, Type, Users, Vote, type LucideIcon } from "lucide-react";
+import { Archive, Contact, LayoutDashboard, MessageSquare, Newspaper, PanelsTopLeft, Palette, Target, Type, Users, Vote, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 import AdminDashboardManager from "@/components/AdminDashboardManager";
 import AdminNewsManager from "@/components/AdminNewsManager";
+import AdminProjectsManager from "@/components/AdminProjectsManager";
 import AdminVotingManager from "@/components/AdminVotingManager";
 import AdminOrganizationManager from "@/components/AdminOrganizationManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
@@ -15,26 +16,40 @@ import AdminContactManager from "@/components/AdminContactManager";
 import AdminFeedbackManager from "@/components/AdminFeedbackManager";
 import AdminArchiveManager from "@/components/AdminArchiveManager";
 
-type Section = "dashboard" | "news" | "voting" | "organization" | "pages" | "text-editor" | "branding" | "contact" | "feedback" | "archive";
+type Section = "dashboard" | "news" | "projects" | "voting" | "organization" | "pages" | "text-editor" | "branding" | "contact" | "feedback" | "archive";
 
 const sections: { id: Section; label: string; short: string; description: string; icon: LucideIcon }[] = [
   { id: "dashboard", icon: LayoutDashboard, label: "ภาพรวมระบบ", short: "ภาพรวม", description: "ติดตามสถานะข้อมูลและงานที่ต้องดำเนินการจากฐานข้อมูลจริง" },
-  { id: "news", icon: Newspaper, label: "ประกาศและกิจกรรม", short: "ประกาศ/กิจกรรม", description: "สร้าง แก้ไข และกำหนดเวลาเผยแพร่ประกาศและกิจกรรม" },
+  { id: "news", icon: Newspaper, label: "ข่าวสารและกิจกรรม", short: "ข่าว/กิจกรรม", description: "สร้าง แก้ไข และกำหนดเวลาเผยแพร่ข่าวสารและกิจกรรม" },
+  { id: "projects", icon: Target, label: "โครงการและความคืบหน้า", short: "โครงการ", description: "จัดการโครงการและอัปเดตความคืบหน้าจากข้อมูลจริง" },
   { id: "voting", icon: Vote, label: "จัดการระบบโหวต", short: "โหวต", description: "สร้างหัวข้อ กำหนดตัวเลือก และควบคุมช่วงเวลาโหวต" },
   { id: "organization", icon: Users, label: "โครงสร้างและสมาชิก", short: "สมาชิก", description: "จัดการทำเนียบกรรมการแยกตามตำแหน่ง ฝ่าย และปีการศึกษา" },
-  { id: "pages", icon: PanelsTopLeft, label: "จัดการเนื้อหาเว็บไซต์", short: "เนื้อหา", description: "จัดการนโยบายและความคืบหน้าการดำเนินงาน รวมถึงอัลบั้ม ปฏิทิน ผลงาน และคำถามที่พบบ่อย" },
-  { id: "text-editor", icon: Type, label: "แก้ไขข้อความหน้าเว็บไซต์", short: "ข้อความ", description: "แก้ไขข้อความที่แสดงบนหน้าเว็บไซต์ โดยไม่ต้องแก้ไขโค้ดหรือเปลี่ยนรูปแบบหน้าเว็บ" },
-  { id: "branding", icon: Palette, label: "ตราและโทนสีเว็บไซต์", short: "ธีมเว็บ", description: "จัดการตราสัญลักษณ์และชุดสีประจำเว็บไซต์" },
-  { id: "contact", icon: Contact, label: "ช่องทางติดต่อ", short: "ติดต่อ", description: "จัดการลิงก์โซเชียล อีเมล สถานที่ และเวลาทำการ" },
+  { id: "pages", icon: PanelsTopLeft, label: "จัดการหน้าเนื้อหา", short: "หน้าเว็บ", description: "จัดการนโยบาย คลังภาพ ปฏิทิน ผลงาน FAQ ข้อความ ตรา และช่องทางติดต่อ" },
   { id: "feedback", icon: MessageSquare, label: "ข้อเสนอแนะนักเรียน", short: "ข้อเสนอแนะ", description: "ตรวจสอบ รับเรื่อง มอบหมาย และติดตามการตอบกลับ" },
   { id: "archive", icon: Archive, label: "ปีการศึกษาและสำรองข้อมูล", short: "คลังข้อมูล", description: "ตั้งค่าปีการศึกษา จัดการผู้ดูแล และสำรองข้อมูล" },
 ];
+
+const pageTools: { id: Extract<Section, "pages" | "text-editor" | "branding" | "contact">; label: string; icon: LucideIcon }[] = [
+  { id: "pages", label: "รายการเนื้อหา", icon: PanelsTopLeft },
+  { id: "text-editor", label: "ข้อความหน้าเว็บ", icon: Type },
+  { id: "branding", label: "ตราและโทนสี", icon: Palette },
+  { id: "contact", label: "ช่องทางติดต่อ", icon: Contact },
+];
+
+const pageToolDetails: Record<Exclude<Section, "dashboard" | "news" | "projects" | "voting" | "organization" | "feedback" | "archive">, { label: string; short: string; description: string }> = {
+  pages: { label: "จัดการหน้าเนื้อหา", short: "หน้าเว็บ", description: "จัดการนโยบาย คลังภาพ ปฏิทิน ผลงาน และคำถามที่พบบ่อย" },
+  "text-editor": { label: "แก้ไขข้อความหน้าเว็บไซต์", short: "ข้อความ", description: "แก้ไขข้อความที่แสดงบนหน้าเว็บไซต์ โดยไม่ต้องแก้ไขโค้ดหรือเปลี่ยนรูปแบบหน้าเว็บ" },
+  branding: { label: "ตราและโทนสีเว็บไซต์", short: "ตรา/โทนสี", description: "จัดการตราสัญลักษณ์และชุดสีประจำเว็บไซต์" },
+  contact: { label: "ช่องทางติดต่อ", short: "ติดต่อ", description: "จัดการลิงก์โซเชียล อีเมล สถานที่ และเวลาทำการ" },
+};
 
 export default function AdminWorkspace({ section }: { section: Section }) {
   const [active, setActive] = useState<Section>(section);
   useEffect(() => setActive(section), [section]);
   const academicYear = useActiveAcademicYear();
-  const current = sections.find((item) => item.id === active) ?? sections[0];
+  const current = pageToolDetails[active as keyof typeof pageToolDetails] ?? sections.find((item) => item.id === active) ?? sections[0];
+  const activeCategory = pageToolDetails[active as keyof typeof pageToolDetails] ? "pages" : active;
+  const isPageTool = pageToolDetails[active as keyof typeof pageToolDetails] !== undefined;
 
   return (
     <div className="admin-workspace min-h-screen bg-[#faf8fb] text-[#241b2b]">
@@ -64,10 +79,10 @@ export default function AdminWorkspace({ section }: { section: Section }) {
           <p className="px-3 pb-3 pt-2 text-[11px] font-bold tracking-wider text-[#988c9b]">เมนูจัดการ</p>
           <nav aria-label="เมนูจัดการ" className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1 pb-3" style={{ scrollbarWidth: "thin", scrollbarColor: "#d8bfd8 transparent" }}>
             {sections.map((item, index) => (
-              <Link key={item.id} href={`/admin/${item.id}`} onClick={() => setActive(item.id)} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === item.id ? "bg-[#FFECF5] font-bold text-[#94007D]" : "text-[#655a6b] hover:bg-[#faf6fb]"}`}>
-                <span className={`grid size-9 shrink-0 place-items-center rounded-xl transition ${active === item.id ? "bg-white text-[#94007D] shadow-sm" : "bg-[#f6f0f7] text-[#766a7a]"}`}><item.icon size={18} strokeWidth={2} /></span>
+              <Link key={item.id} href={`/admin/${item.id}`} onClick={() => setActive(item.id)} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${activeCategory === item.id ? "bg-[#FFECF5] font-bold text-[#94007D]" : "text-[#655a6b] hover:bg-[#faf6fb]"}`}>
+                <span className={`grid size-9 shrink-0 place-items-center rounded-xl transition ${activeCategory === item.id ? "bg-white text-[#94007D] shadow-sm" : "bg-[#f6f0f7] text-[#766a7a]"}`}><item.icon size={18} strokeWidth={2} /></span>
                 <span className="min-w-0 flex-1 leading-5">{item.label}</span>
-                <span className={`text-[10px] font-bold tabular-nums ${active === item.id ? "text-[#94007D]/60" : "text-[#a99dab]"}`}>{String(index + 1).padStart(2, "0")}</span>
+                <span className={`text-[10px] font-bold tabular-nums ${activeCategory === item.id ? "text-[#94007D]/60" : "text-[#a99dab]"}`}>{String(index + 1).padStart(2, "0")}</span>
               </Link>
             ))}
           </nav>
@@ -85,8 +100,30 @@ export default function AdminWorkspace({ section }: { section: Section }) {
             <p className="mt-2 text-sm text-[#817584]">{current.description}</p>
           </div>
 
+          {isPageTool && (
+            <nav aria-label="เครื่องมือจัดการหน้าเนื้อหา" className="mb-6 flex gap-2 overflow-x-auto pb-1">
+              {pageTools.map((tool) => (
+                <Link
+                  key={tool.id}
+                  href={`/admin/${tool.id}`}
+                  onClick={() => setActive(tool.id)}
+                  aria-current={active === tool.id ? "page" : undefined}
+                  className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
+                    active === tool.id
+                      ? "border-[#94007D] bg-[#94007D] text-white"
+                      : "border-[#eaddea] bg-white text-[#6c6070] hover:border-[#cda8c9] hover:bg-[#f7edf6]"
+                  }`}
+                >
+                  <tool.icon size={15} aria-hidden="true" />
+                  {tool.label}
+                </Link>
+              ))}
+            </nav>
+          )}
+
           {active === "dashboard" && <AdminDashboardManager />}
           {active === "news" && <AdminNewsManager />}
+          {active === "projects" && <AdminProjectsManager />}
           {active === "voting" && <AdminVotingManager />}
           {active === "organization" && <AdminOrganizationManager />}
           {active === "pages" && <AdminPagesManager />}
@@ -100,7 +137,7 @@ export default function AdminWorkspace({ section }: { section: Section }) {
 
       <nav aria-label="เมนูจัดการบนมือถือ" className="admin-mobile-nav fixed inset-x-0 bottom-0 z-30 flex gap-1 overflow-x-auto border-t border-[#eee6ef] bg-white/95 px-2 py-2 backdrop-blur lg:hidden">
         {sections.map((item, index) => (
-          <Link key={item.id} href={`/admin/${item.id}`} onClick={() => setActive(item.id)} aria-current={active === item.id ? "page" : undefined} className={`relative flex min-w-[76px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center text-[10px] font-semibold transition ${active === item.id ? "bg-[#FFECF5] text-[#94007D]" : "text-[#766a7a] hover:bg-[#faf6fb]"}`}>
+          <Link key={item.id} href={`/admin/${item.id}`} onClick={() => setActive(item.id)} aria-current={activeCategory === item.id ? "page" : undefined} className={`relative flex min-w-[76px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center text-[10px] font-semibold transition ${activeCategory === item.id ? "bg-[#FFECF5] text-[#94007D]" : "text-[#766a7a] hover:bg-[#faf6fb]"}`}>
             <span className="relative grid size-8 place-items-center rounded-xl bg-[#f6f0f7]">
               <item.icon size={17} strokeWidth={2} />
               <span className="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-[#211C8A] text-[8px] font-bold leading-none text-white">{index + 1}</span>

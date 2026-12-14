@@ -1,4 +1,4 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import AdminWorkspace from "@/components/AdminWorkspace";
 import AdminGate from "@/components/AdminGate";
 
@@ -29,11 +29,10 @@ export default async function AdminSectionPage({
 }) {
   const { section } = await params;
   if (!adminSections.includes(section as AdminSection)) notFound();
-  if (section === "projects") redirect("/admin/pages");
 
   return (
     <AdminGate>
-      <AdminWorkspace section={section as Exclude<AdminSection, "projects">} />
+      <AdminWorkspace section={section as AdminSection} />
     </AdminGate>
   );
 }

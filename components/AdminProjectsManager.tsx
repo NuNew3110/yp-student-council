@@ -6,32 +6,34 @@ import { db } from "@/lib/firebase";
 import AdminLivePreview from "@/components/AdminLivePreview";
 import ImageUploadField from "@/components/ImageUploadField";
 import { useAcademicYears } from "@/lib/useAcademicYears";
+import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 
 type Project = {
   id: string; title: string; description?: string; owner?: string; department?: string;
   progress?: number; budget?: number | string; status?: string; academicYear?: string;
   startDate?: string; dueDate?: string; evidenceUrl?: string;
 };
-const blank = { title:"", description:"", owner:"", department:"ฝ่ายบริหารทั่วไป", progress:"0", budget:"", status:"upcoming", academicYear:"2569", startDate:"", dueDate:"", evidenceUrl:"" };
+const blank = { title:"", description:"", owner:"", department:"ฝ่ายบริหารทั่วไป", progress:"0", budget:"", status:"upcoming", academicYear:"", startDate:"", dueDate:"", evidenceUrl:"" };
 const statusText: Record<string,string> = { upcoming:"เร็ว ๆ นี้", "in-progress":"กำลังดำเนินการ", completed:"เสร็จสิ้น" };
 const inputClass="min-h-11 w-full rounded-xl border border-[#e7dce8] bg-white px-3.5 text-sm outline-none focus:border-[#94007D] focus:ring-2 focus:ring-[#94007D]/10";
 const labelClass="grid gap-1.5 text-sm font-medium text-[#34283a]";
 
 export default function AdminProjectsManager(){
  const academicYears=useAcademicYears();
+ const activeAcademicYear=useActiveAcademicYear();
  const [items,setItems]=useState<Project[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const [filter,setFilter]=useState("ทั้งหมด"),[query,setQuery]=useState(""),[year,setYear]=useState("2569");
+ const [filter,setFilter]=useState("ทั้งหมด"),[query,setQuery]=useState(""),[year,setYear]=useState("");
  const [open,setOpen]=useState(false),[saving,setSaving]=useState(false),[editing,setEditing]=useState<string|null>(null);
  const [form,setForm]=useState(blank);
  const [progressTarget,setProgressTarget]=useState<Project|null>(null),[progressValue,setProgressValue]=useState("0"),[dialogSaving,setDialogSaving]=useState(false),[pendingDelete,setPendingDelete]=useState<Project|null>(null);
- useEffect(()=>{if(academicYears.length)setYear(current=>current==="2569"?academicYears[0]:current);},[academicYears]);
+ useEffect(()=>{if(activeAcademicYear)setYear(activeAcademicYear);else if(academicYears.length)setYear(current=>academicYears.includes(current)?current:academicYears[0]);},[academicYears,activeAcademicYear]);
  useEffect(()=>{if(!db){setError("ยังไม่ได้เชื่อมต่อ Firebase");setLoading(false);return;}
   return onSnapshot(collection(db,"projects"),snap=>{setItems(snap.docs.map(d=>({id:d.id,...d.data()} as Project)));setLoading(false);setError("");},e=>{setError(e.message);setLoading(false);});
  },[]);
- const visible=useMemo(()=>items.filter(x=>(x.academicYear||"2569")===year&&(filter==="ทั้งหมด"||statusText[x.status||"upcoming"]===filter)&&(x.title||"").toLowerCase().includes(query.toLowerCase())),[items,year,filter,query]);
+ const visible=useMemo(()=>items.filter(x=>(x.academicYear?x.academicYear===year:year===activeAcademicYear)&&(filter==="ทั้งหมด"||statusText[x.status||"upcoming"]===filter)&&(x.title||"").toLowerCase().includes(query.toLowerCase())),[items,year,activeAcademicYear,filter,query]);
  function create(){setEditing(null);setForm({...blank,academicYear:year});setOpen(true);setError("");setNotice("");}
- function edit(x:Project){setEditing(x.id);setForm({title:x.title||"",description:x.description||"",owner:x.owner||"",department:x.department||"ฝ่ายบริหารทั่วไป",progress:String(x.progress??0),budget:String(x.budget??""),status:x.status||"upcoming",academicYear:x.academicYear||"2569",startDate:x.startDate||"",dueDate:x.dueDate||"",evidenceUrl:x.evidenceUrl||""});setOpen(true);setError("");setNotice("");}
- async function save(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!db)return;const progress=Number(form.progress);if(!Number.isFinite(progress)||progress<0||progress>100){setError("ความคืบหน้าต้องอยู่ระหว่าง 0–100");return;}setSaving(true);setError("");try{const payload={...form,progress,budget:form.budget?Number(form.budget):null,visible:true,updatedAt:serverTimestamp()};if(editing)await updateDoc(doc(db,"projects",editing),payload);else await addDoc(collection(db,"projects"),{...payload,createdAt:serverTimestamp()});setNotice(editing?"แก้ไขโครงการแล้ว":"เพิ่มโครงการแล้ว");setOpen(false);setEditing(null);setForm(blank);}catch(e){setError(e instanceof Error?e.message:"บันทึกโครงการไม่สำเร็จ");}finally{setSaving(false);}}
+ function edit(x:Project){setEditing(x.id);setForm({title:x.title||"",description:x.description||"",owner:x.owner||"",department:x.department||"ฝ่ายบริหารทั่วไป",progress:String(x.progress??0),budget:String(x.budget??""),status:x.status||"upcoming",academicYear:x.academicYear||activeAcademicYear,startDate:x.startDate||"",dueDate:x.dueDate||"",evidenceUrl:x.evidenceUrl||""});setOpen(true);setError("");setNotice("");}
+ async function save(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!db)return;if(!form.academicYear){setError("กรุณาเลือกปีการศึกษา");return;}const progress=Number(form.progress);if(!Number.isFinite(progress)||progress<0||progress>100){setError("ความคืบหน้าต้องอยู่ระหว่าง 0–100");return;}setSaving(true);setError("");try{const payload={...form,progress,budget:form.budget?Number(form.budget):null,visible:true,updatedAt:serverTimestamp()};if(editing)await updateDoc(doc(db,"projects",editing),payload);else await addDoc(collection(db,"projects"),{...payload,createdAt:serverTimestamp()});setNotice(editing?"แก้ไขโครงการแล้ว":"เพิ่มโครงการแล้ว");setOpen(false);setEditing(null);setForm(blank);}catch(e){setError(e instanceof Error?e.message:"บันทึกโครงการไม่สำเร็จ");}finally{setSaving(false);}}
  async function remove(x:Project){setPendingDelete(x);}
  async function confirmRemove(){if(!db||!pendingDelete)return;try{await deleteDoc(doc(db,"projects",pendingDelete.id));setNotice("ลบโครงการแล้ว");setPendingDelete(null);}catch(e){setError(e instanceof Error?e.message:"ลบไม่สำเร็จ");}}
  function updateProgress(x:Project){setProgressTarget(x);setProgressValue(String(x.progress??0));setError("");}

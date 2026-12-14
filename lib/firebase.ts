@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getFirestore, initializeFirestore } from "firebase/firestore";
+import { getFunctions } from "firebase/functions";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -20,6 +21,7 @@ const app = isFirebaseConfigured
 
 export const firebaseApp = app;
 export const auth = app ? getAuth(app) : null;
+export const firebaseFunctions = app ? getFunctions(app, "asia-southeast1") : null;
 
 // Use long-polling in the browser to avoid realtime listener connections being
 // held up by restrictive proxies or network middleware. Keep the default

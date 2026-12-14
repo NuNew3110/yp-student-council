@@ -759,6 +759,10 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
     return;
   }
   const findCard = (name: string) => {
+    if (name === "LINE Official Account") {
+      const marked = doc.querySelector<HTMLElement>('[data-yp-contact="line"]');
+      if (marked) return marked;
+    }
     const articles = Array.from(doc.querySelectorAll<HTMLElement>("main article"));
     return articles.find((card) =>
       Array.from(card.querySelectorAll("h2, h3, span")).some((node) => node.textContent?.trim() === name)
@@ -1560,8 +1564,9 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
   hub.append(heading,back,cards);
   const voteSection=main.querySelector("#vote-form")?.closest("section")||main.querySelector("#vote-form") as HTMLElement|null;
   if(voteSection)voteSection.dataset.ypVotingSection="true";
-  const detailView=voteSection?.parentElement||voteSection;
-  const anchor=detailView?Array.from(main.children).find(child=>child===detailView||child.contains(detailView)):main.firstChild;
+  // Keep <main> visible; hide only the ballot section while choosing a poll.
+  const detailView=voteSection;
+  const anchor=detailView && detailView.parentElement===main ? detailView : main.firstChild;
   main.insertBefore(hub,anchor??null);
  }
  const cards=hub.querySelector<HTMLElement>("[data-yp-voting-cards]")!;

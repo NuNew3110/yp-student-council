@@ -14,7 +14,7 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoUrl, setLogoUrl] = useState(FALLBACK_COUNCIL_LOGO);
   const academicYear = useActiveAcademicYear();
-  const desktopActive = activePage === "feedback" ? "categories" : "activities";
+  const desktopActive = activePage === "feedback" ? "" : "activities";
   const mobileActive = activePage === "feedback" ? "feedback" : "activities";
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
   const desktopLinks = [
     { href: "/", id: "top", label: "หน้าหลัก" },
     { href: "/activities", id: "activities", label: "กิจกรรม" },
-    { href: "/projects", id: "projects", label: "ติดตามโครงการ" },
+    { href: "/policies", id: "policies", label: "นโยบายและแผนงาน" },
     { href: "/online-voting", id: "voting", label: "โหวตออนไลน์" },
   ];
   const mobileLinks = [

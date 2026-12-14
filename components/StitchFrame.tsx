@@ -228,7 +228,7 @@ function normalizeCouncilHeader(doc: Document) {
     const parent = contactLabelNode.parentElement;
     if (!parent || parent.closest("script,style,noscript,textarea,input,select,option")) continue;
     const value = contactLabelNode.nodeValue || "";
-    const updated = value.replace(/LINE\\s*OA|LINE\\s*Official\\s*Account/gi, "ช่องทางติดต่อ");
+    const updated = value.replace(/LINE\s*OA|LINE\s*Official\s*Account/gi, "ช่องทางติดต่อ");
     if (updated !== value) contactLabelNode.nodeValue = updated;
   }
   doc.querySelectorAll<HTMLAnchorElement>('a[href="/contact"]').forEach((link) => {
@@ -2184,7 +2184,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    center.appendChild(sideRow);
    const stem=makeLine("h-8 w-px bg-[#b65a9b]");center.appendChild(stem);
    const divisions=["ฝ่ายบริหารวิชาการ","ฝ่ายบริหารกิจการนักเรียน","ฝ่ายบริหารงบประมาณ","ฝ่ายบริหารทั่วไป"];
-   const divisionGrid=doc.createElement("div");divisionGrid.className="relative grid w-full grid-cols-2 gap-3 pt-5 lg:grid-cols-4 lg:gap-4";
+   const divisionGrid=doc.createElement("div");divisionGrid.className="relative grid w-full grid-cols-2 gap-2 pt-5 sm:grid-cols-4";
    const branchBar=makeLine("absolute left-[12.5%] right-[12.5%] top-0 hidden h-px bg-[#b65a9b] lg:block");
    divisionGrid.appendChild(branchBar);
    divisions.forEach(department=>{
@@ -2197,8 +2197,20 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
      const viceIndex=members.findIndex(member=>/รองประธาน/.test(String(member.position||"")));
      const ordered=viceIndex>0?[members[viceIndex],...members.filter((_,index)=>index!==viceIndex)]:members;
      ordered.forEach((member,index)=>{
-       if(index>0)section.appendChild(makeLine("h-4 w-px bg-[#b65a9b]"));
-       section.appendChild(makeCard(member));
+       if(index>0)section.appendChild(makeLine("h-3 w-px bg-[#b65a9b]"));
+       const card=makeCard(member);
+       card.className="flex min-w-0 w-full flex-col items-center gap-2 rounded-xl border border-[#eaddea] bg-[#fffafd] p-2 text-center transition hover:-translate-y-0.5 hover:shadow-md";
+       const photo=card.querySelector("img, div.size-14");
+       if(photo)photo.className="size-10 shrink-0 rounded-lg object-cover";
+       const info=card.querySelector("div.min-w-0");
+       if(info)info.className="min-w-0 w-full";
+       const position=card.querySelector("p");
+       if(position)position.className="text-[10px] font-semibold leading-snug text-[#94007D]";
+       const name=card.querySelector("h3");
+       if(name)name.className="mt-1 break-words text-xs font-semibold leading-snug text-[#211C8A]";
+       const classroom=card.querySelectorAll("p")[1];
+       if(classroom)classroom.className="mt-1 text-[10px] leading-snug text-[#817584]";
+       section.appendChild(card);
      });
      divisionGrid.appendChild(section);
    });

@@ -2581,16 +2581,9 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         const progressHeading = frameDoc.getElementById("project-progress-heading");
         if (progressHeading) progressHeading.textContent = "ความคืบหน้าการดำเนินงาน";
       }
-      // Hide the complete legacy homepage banner on both desktop and mobile.
-      // The desktop used to hide only #hero-slides while mobile hid only its image,
-      // leaving the old card background, copy, buttons, and slider chrome visible.
-      // Remove the whole legacy section before Firestore content is rendered so it
-      // cannot flash or leave an empty/old-looking board on either viewport.
+      // Keep the main homepage banner visible on both desktop and mobile.
+      // Only hide static demo project cards; live content is rendered from Firestore.
       if (pageKey === "home") {
-        frameDoc.querySelectorAll<HTMLElement>("main#top > section[aria-label='แบนเนอร์ประชาสัมพันธ์']").forEach((section) => {
-          section.style.display = "none";
-          section.setAttribute("aria-hidden", "true");
-        });
         frameDoc.querySelectorAll<HTMLElement>("section#projects article").forEach((card) => { card.style.display = "none"; });
       }
       if (pageKey === "project-tracking") {

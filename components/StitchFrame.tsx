@@ -244,7 +244,7 @@ function normalizeMobileMenuIcons(doc: Document) {
   const makeHamburger = (target: HTMLElement) => {
     target.replaceChildren();
     target.classList.remove("material-symbols-outlined");
-    target.setAttribute("aria-hidden", "true");
+    if (target.tagName !== "BUTTON") target.setAttribute("aria-hidden", "true");
     target.style.setProperty("display", "inline-flex", "important");
     target.style.setProperty("flex-direction", "column", "important");
     target.style.setProperty("justify-content", "center", "important");
@@ -261,7 +261,7 @@ function normalizeMobileMenuIcons(doc: Document) {
   };
 
   doc.querySelectorAll<HTMLElement>("*").forEach((element) => {
-    if (element.children.length !== 0 || (element.textContent || "").trim().toLowerCase() !== "menu") return;
+    if (element.tagName === "BUTTON" || element.children.length !== 0 || (element.textContent || "").trim().toLowerCase() !== "menu") return;
     const isIcon = element.classList.contains("material-symbols-outlined") ||
       element.closest("button,[role='button'],[aria-label*='เมนู']");
     if (isIcon) makeHamburger(element);

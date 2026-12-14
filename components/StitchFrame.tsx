@@ -2308,6 +2308,63 @@ function hidePublicExamples(doc: Document, pageKey: string) {
 
 }
 
+
+function applyMobileResponsiveStyles(doc: Document, pageKey: string) {
+  if (!doc.head || doc.getElementById("yp-mobile-responsive-overrides")) return;
+  const style = doc.createElement("style");
+  style.id = "yp-mobile-responsive-overrides";
+  style.textContent = `
+    *, *::before, *::after { box-sizing: border-box; }
+    html { width: 100%; max-width: 100%; -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+    body { width: 100%; min-width: 320px; max-width: 100%; margin: 0; overflow-x: hidden; }
+    body > div { width: 100% !important; max-width: 100% !important; min-height: 100dvh !important; }
+    main, section, article, header, footer, nav, form { min-width: 0; }
+    img, video, canvas, svg { max-width: 100%; }
+    button, a, input, select, textarea { max-width: 100%; touch-action: manipulation; }
+    input, select, textarea { font-size: 16px; }
+    table { max-width: 100%; }
+    [role="dialog"], [role="alertdialog"] {
+      max-width: calc(100vw - 24px);
+      max-height: calc(100dvh - 24px);
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .overflow-x-auto, [data-scroll-x], .table-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-width: 767px) {
+      [class*="max-w-[1200px]"], [class*="max-w-[1160px]"] { max-width: 100% !important; }
+      main { width: 100% !important; }
+      .grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flex-row { flex-wrap: wrap; }
+      .text-display-lg { font-size: clamp(30px, 8vw, 42px); line-height: 1.2; }
+      .text-headline-lg { font-size: clamp(24px, 6vw, 32px); line-height: 1.25; }
+      button, a { min-height: 40px; }
+    }
+    @media (max-width: 380px) {
+      .grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+  `;
+  doc.head.appendChild(style);
+
+  // A hidden banner image must not leave its image-only wrapper reserving space.
+  if (pageKey === "home") {
+    doc.querySelectorAll<HTMLElement>('main#top > section[aria-label="แบนเนอร์ประชาสัมพันธ์"] img').forEach((image) => {
+      if (image.style.display === "none" || image.hidden) {
+        const wrapper = image.parentElement;
+        if (wrapper && Array.from(wrapper.children).every((child) => child === image)) {
+          wrapper.style.display = "none";
+          wrapper.style.height = "0";
+          wrapper.style.minHeight = "0";
+        }
+      }
+    });
+  }
+}
+
 type Props = { desktopSrc: string; mobileSrc: string; title: string; pageKey: string };
 
 export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: Props) {
@@ -2330,6 +2387,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const localCleanups: (() => void)[] = [];
       const frameDoc = frame.contentDocument;
       if (!frameDoc) return;
+      if (frame === mobileRef.current) applyMobileResponsiveStyles(frameDoc, pageKey);
       hidePublicExamples(frameDoc, pageKey);
       if (pageKey === "policies") {
         const heading = frameDoc.querySelector<HTMLElement>("main h1");

@@ -217,17 +217,27 @@ function normalizeCouncilHeader(doc: Document) {
     }
   }
 
-  // LINE OA is a contact channel, not a primary navigation item.
-  doc.querySelectorAll<HTMLAnchorElement>('header a[href="#line-oa"], header a[href*="line.me"]').forEach((link) => {
+  // Use one consistent contact label across every public page.
+  doc.querySelectorAll<HTMLAnchorElement>('a[href="#line-oa"], a[href*="line.me"]').forEach((link) => {
     link.href = "/contact";
     link.textContent = "ช่องทางติดต่อ";
     link.setAttribute("aria-label", "ช่องทางติดต่อสภานักเรียน");
   });
+  const contactLabelWalker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  let contactLabelNode: Node | null;
+  while ((contactLabelNode = contactLabelWalker.nextNode())) {
+    const label = contactLabelNode.nodeValue?.trim();
+    if (label === "LINE OA" || label === "LINE Official Account") {
+      contactLabelNode.nodeValue = (contactLabelNode.nodeValue || "").replace(label, "ช่องทางติดต่อ");
+    }
+  }
 
   if (doc.title) doc.title = doc.title.replace(/Y\.P\. (?:Student )?Council/g, "SCYP STUDENT COUNCIL");
 }
 function normalizeMobileMenuIcons(doc: Document) {
-  doc.querySelectorAll<HTMLElement>("header button .material-symbols-outlined").forEach((icon) => {
+  // Material Symbols may fail to load inside the page frame and expose the
+  // ligature text "menu". Replace it everywhere with a real three-line glyph.
+  doc.querySelectorAll<HTMLElement>(".material-symbols-outlined").forEach((icon) => {
     if ((icon.textContent || "").trim().toLowerCase() !== "menu") return;
     icon.textContent = "☰";
     icon.style.fontFamily = "Arial, sans-serif";
@@ -238,10 +248,14 @@ function normalizeMobileMenuIcons(doc: Document) {
     icon.style.width = "1em";
     icon.style.overflow = "visible";
   });
-  doc.querySelectorAll<HTMLButtonElement>("header button").forEach((button) => {
+  doc.querySelectorAll<HTMLButtonElement>("button").forEach((button) => {
     if ((button.textContent || "").trim().toLowerCase() !== "menu") return;
     button.textContent = "☰";
     button.setAttribute("aria-label", "เปิดเมนู");
+    button.style.fontFamily = "Arial, sans-serif";
+    button.style.fontSize = "23px";
+    button.style.fontWeight = "700";
+    button.style.lineHeight = "1";
   });
 }
 

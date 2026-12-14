@@ -2303,7 +2303,7 @@ function hidePublicExamples(doc: Document, pageKey: string) {
       card.setAttribute("aria-hidden", "true");
     });
     const mobileHero = doc.querySelector<HTMLElement>("main#top > section[aria-label='แบนเนอร์ประชาสัมพันธ์'] img");
-    if (mobileHero) mobileHero.style.visibility = "hidden";
+    if (mobileHero) mobileHero.style.display = "none";
   }
 
 }
@@ -2343,7 +2343,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         if (legacyHero) legacyHero.style.visibility = "hidden";
         frameDoc.querySelectorAll<HTMLElement>("section#projects article").forEach((card) => { card.style.display = "none"; });
         const mobileLegacyHeroImage = frameDoc.querySelector<HTMLElement>("main#top > section[aria-label='แบนเนอร์ประชาสัมพันธ์'] img");
-        if (mobileLegacyHeroImage) mobileLegacyHeroImage.style.visibility = "hidden";
+        if (mobileLegacyHeroImage) mobileLegacyHeroImage.style.display = "none";
       }
       if (pageKey === "project-tracking") {
         frameDoc.querySelectorAll<HTMLElement>("article.project-card").forEach((card) => { card.style.display = "none"; });

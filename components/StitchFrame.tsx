@@ -152,6 +152,13 @@ function normalizeCouncilHeader(doc: Document) {
     brandLines[1].style.whiteSpace = "normal";
   }
 
+  // The small identity pill at the right side of desktop headers must use the council name too.
+  doc.querySelectorAll<HTMLElement>('header span.inline-flex.items-center.rounded-full').forEach((badge) => {
+    if (!/สภานักเรียน ปีการศึกษา|รุ่นปีล่าสุด/.test(badge.textContent || "")) return;
+    badge.textContent = "SCYP STUDENT COUNCIL";
+    badge.setAttribute("aria-label", "SCYP STUDENT COUNCIL — สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์");
+  });
+
   // LINE OA is a contact channel, not a primary navigation item.
   doc.querySelectorAll<HTMLAnchorElement>('header a[href="#line-oa"], header a[href*="line.me"]').forEach((link) => {
     link.href = "/contact";

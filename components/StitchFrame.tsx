@@ -580,8 +580,12 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
             });
           }
         }
-        const lineLink = header.querySelector<HTMLAnchorElement>('a[href="#line-oa"]');
-        if (lineLink) lineLink.href = "#contact";
+        const lineLink = header.querySelector<HTMLAnchorElement>('a[href="#line-oa"], a[aria-label="ช่องทางติดต่อสภานักเรียน"]');
+        if (lineLink) {
+          lineLink.href = "/contact";
+          lineLink.setAttribute("aria-label", "ช่องทางติดต่อสภานักเรียน");
+          lineLink.textContent = "ช่องทางติดต่อ";
+        }
       }
       // Wait for the shared logo to decode before revealing the new header.
       await Promise.all(Array.from(header.querySelectorAll<HTMLImageElement>("img")).map((image) =>

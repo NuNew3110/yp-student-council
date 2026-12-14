@@ -138,25 +138,84 @@ function normalizeCouncilHeader(doc: Document) {
   const logo = doc.querySelector<HTMLImageElement>('header img[alt*="ตราสภานักเรียน"]');
   const brandLink = logo?.closest("a");
   const mobileBrand = logo?.parentElement?.querySelector<HTMLElement>("div.flex.flex-col");
-  const brandLines = brandLink?.querySelectorAll<HTMLElement>("span") ?? mobileBrand?.querySelectorAll<HTMLElement>("span");
-  if (brandLines && brandLines.length >= 1) {
-    brandLines[0].textContent = "SCYP STUDENT COUNCIL";
-    if (brandLines.length >= 2) brandLines[1].textContent = "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์";
-    brandLines[0].style.fontFamily = "'Noto Sans Thai', sans-serif";
-    brandLines[0].style.fontWeight = "700";
-    brandLines[0].style.lineHeight = "1.25";
-    brandLines[1].style.fontFamily = "'Noto Sans Thai', sans-serif";
-    brandLines[1].style.fontSize = "10px";
-    brandLines[1].style.lineHeight = "1.35";
-    brandLines[1].style.whiteSpace = "normal";
+  const brandContainer = brandLink ?? mobileBrand?.parentElement;
+  const brandText = brandLink?.querySelector<HTMLElement>("div.flex.flex-col") ?? mobileBrand;
+  const brandLines = brandText?.querySelectorAll<HTMLElement>("span");
+
+  if (logo) {
+    logo.style.flex = "0 0 auto";
+    logo.style.objectFit = "contain";
+    logo.style.width = doc.defaultView?.matchMedia("(min-width: 1024px)").matches ? "40px" : "34px";
+    logo.style.height = logo.style.width;
   }
 
-  // Remove the duplicate right-side badge so the header shows only the two-line council identity.
+  if (brandContainer) {
+    brandContainer.style.display = "flex";
+    brandContainer.style.alignItems = "center";
+    brandContainer.style.flex = "0 1 auto";
+    brandContainer.style.minWidth = "0";
+    brandContainer.style.gap = "8px";
+    brandContainer.style.textDecoration = "none";
+  }
+
+  if (brandText) {
+    brandText.style.display = "flex";
+    brandText.style.flexDirection = "column";
+    brandText.style.justifyContent = "center";
+    brandText.style.alignItems = "flex-start";
+    brandText.style.minWidth = "0";
+    brandText.style.maxWidth = doc.defaultView?.matchMedia("(min-width: 1024px)").matches ? "360px" : "230px";
+    brandText.style.gap = "2px";
+  }
+
+  if (brandLines && brandLines.length >= 1) {
+    const english = brandLines[0];
+    english.textContent = "SCYP STUDENT COUNCIL";
+    english.style.fontFamily = "'Noto Sans Thai', sans-serif";
+    english.style.fontSize = doc.defaultView?.matchMedia("(min-width: 1024px)").matches ? "15px" : "11px";
+    english.style.fontWeight = "700";
+    english.style.lineHeight = "1.25";
+    english.style.letterSpacing = "0.01em";
+    english.style.whiteSpace = "nowrap";
+    english.style.color = "#211C8A";
+
+    if (brandLines.length >= 2) {
+      const thai = brandLines[1];
+      thai.textContent = "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์";
+      thai.style.fontFamily = "'Noto Sans Thai', sans-serif";
+      thai.style.fontSize = doc.defaultView?.matchMedia("(min-width: 1024px)").matches ? "10px" : "8px";
+      thai.style.fontWeight = "400";
+      thai.style.lineHeight = "1.35";
+      thai.style.letterSpacing = "0";
+      thai.style.whiteSpace = "nowrap";
+      thai.style.color = "#55414D";
+    }
+  }
+
+  // Remove duplicate year/name badges; the brand itself is the only header identity.
   doc.querySelectorAll<HTMLElement>("header span.inline-flex.items-center.rounded-full").forEach((badge) => {
-    if (/สภานักเรียน ปีการศึกษา|รุ่นปีล่าสุด|SCYP STUDENT COUNCIL|ปีการศึกษา\\s+25\\d{2}/.test(badge.textContent || "")) {
+    if (/สภานักเรียน ปีการศึกษา|รุ่นปีล่าสุด|SCYP STUDENT COUNCIL|ปีการศึกษา\s+25\d{2}/.test(badge.textContent || "")) {
       badge.remove();
     }
   });
+
+  // Remove the standalone academic-year label beside the mobile brand.
+  doc.querySelectorAll<HTMLElement>("header span.font-mono").forEach((label) => {
+    if (ACADEMIC_YEAR_PATTERN.test(label.textContent?.trim() || "") || /^ปีการศึกษา\s+25\d{2}$/.test(label.textContent?.trim() || "")) {
+      label.remove();
+    }
+  });
+
+  // Give the mobile header enough room for the two-line identity without crowding the menu button.
+  if (doc.defaultView?.matchMedia("(max-width: 1023px)").matches) {
+    const header = doc.querySelector<HTMLElement>("header");
+    if (header) {
+      header.style.minHeight = "60px";
+      header.style.height = "auto";
+      header.style.paddingTop = "8px";
+      header.style.paddingBottom = "8px";
+    }
+  }
 
   // LINE OA is a contact channel, not a primary navigation item.
   doc.querySelectorAll<HTMLAnchorElement>('header a[href="#line-oa"], header a[href*="line.me"]').forEach((link) => {
@@ -165,9 +224,8 @@ function normalizeCouncilHeader(doc: Document) {
     link.setAttribute("aria-label", "ช่องทางติดต่อสภานักเรียน");
   });
 
-  if (doc.title) doc.title = doc.title.replace(/Y\\.P\\. (?:Student )?Council/g, "SCYP STUDENT COUNCIL");
+  if (doc.title) doc.title = doc.title.replace(/Y\.P\. (?:Student )?Council/g, "SCYP STUDENT COUNCIL");
 }
-
 function normalizeMobileMenuIcons(doc: Document) {
   doc.querySelectorAll<HTMLElement>("header button .material-symbols-outlined").forEach((icon) => {
     if ((icon.textContent || "").trim().toLowerCase() !== "menu") return;

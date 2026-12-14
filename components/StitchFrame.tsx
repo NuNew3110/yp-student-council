@@ -2481,6 +2481,17 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       connectNavigation(frame, pageKey, frame === mobileRef.current);
       const firestore = db;
       if (!firestore) {
+        console.error(
+          "[SCYP] Firebase is not configured. Check .env.local and the NEXT_PUBLIC_FIREBASE_* values, then restart the Next.js dev server."
+        );
+        if (process.env.NODE_ENV !== "production" && frameDoc.body && !frameDoc.getElementById("yp-firebase-setup-notice")) {
+          const notice = frameDoc.createElement("div");
+          notice.id = "yp-firebase-setup-notice";
+          notice.setAttribute("role", "status");
+          notice.textContent = "ระบบยังเชื่อมต่อ Firebase ไม่ได้ กรุณาตรวจสอบไฟล์ .env.local และค่า NEXT_PUBLIC_FIREBASE_* แล้วรีสตาร์ตเซิร์ฟเวอร์";
+          notice.style.cssText = "position:relative;z-index:50;margin:12px auto;max-width:900px;padding:12px 16px;border:1px solid #e8b4cc;border-radius:12px;background:#fff4f8;color:#7a174f;font:500 13px/1.65 'Noto Sans Thai',sans-serif";
+          frameDoc.body.prepend(notice);
+        }
         frameCleanups.set(frame, localCleanups);
         return;
       }

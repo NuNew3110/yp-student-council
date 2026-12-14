@@ -2409,10 +2409,10 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         renderHomePolicyActivities();
       }, (error) => console.error("Homepage project subscription failed:", error)) : () => {};
       const pageConfig = publicPageConfig[pageKey];
-      let publicRows:PublicRow[]=[];let projectRows:PublicRow[]=[];let publicYears:string[]=[];let faqCategories:FaqCategoryRow[]=[];
+      let publicRows:PublicRow[]=[];let publicYears:string[]=[];let faqCategories:FaqCategoryRow[]=[];
       const renderPageRows=()=>{
         if(pageKey==="policies"){
-          renderPolicyProjects(frameDoc,[...publicRows,...projectRows],activeAcademicYear,publicYears);
+          renderPolicyProjects(frameDoc,publicRows,activeAcademicYear,publicYears);
           return;
         }
         if(pageKey==="faq")renderFaq(frameDoc,publicRows,faqCategories);else if(pageKey!=="calendar"&&pageConfig)renderPublicCards(frameDoc,pageKey,publicRows,publicYears,activeAcademicYear);
@@ -2500,14 +2500,6 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           console.error("Calendar activity subscription failed:", error);
         },
       ) : () => {};
-      const stopPolicyProjects = pageKey === "policies" ? onSnapshot(
-        query(collection(firestore, "projects"), or(where("status", "==", "published"), where("visible", "==", true))),
-        (snapshot) => {
-          projectRows = snapshot.docs.map(item => ({ id: item.id, ...item.data() } as PublicRow));
-          renderPageRows();
-        },
-        (error) => console.error("Policy project progress subscription failed:", error),
-      ) : () => {};
       if (pageKey === "calendar") {
         const calendarDoc = frameDoc as CalendarDocument;
         const controller = new AbortController();
@@ -2554,7 +2546,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomePolicies, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopCalendarActivities, stopPolicyProjects, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
+      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomePolicies, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopCalendarActivities, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
       frameCleanups.set(frame, localCleanups);
     };
 

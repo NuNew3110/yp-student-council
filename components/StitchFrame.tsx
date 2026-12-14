@@ -1194,7 +1194,8 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
       const rowYear = String(row.academicYear || "");
       return row.visible !== false
         && !!String(row.title || "").trim()
-        && (rowYear ? rowYear === selectedYear : selectedYear === activeAcademicYear);
+        && !!selectedYear
+        && rowYear === selectedYear;
     })
     .sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
 
@@ -1255,15 +1256,11 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     list.appendChild(card);
   });
 }
-function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], projectRows: PublicRow[], selectedYear = "") {
-  const legacyProjects = projectRows.map((row) => ({
-    ...row,
-    coverImage: row.evidenceUrl || row.coverImage,
-    owner: row.department || row.owner,
-    status: row.status === "completed" ? "สำเร็จ" : row.status === "in-progress" ? "กำลังดำเนินการ" : row.status === "upcoming" ? "วางแผน" : row.status,
-  }));
-  const visible = [...policyRows, ...legacyProjects]
-    .filter((row) => !!selectedYear && row.visible !== false && !!String(row.title || "").trim() && (!row.academicYear || String(row.academicYear) === selectedYear))
+function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], selectedYear = "") {
+  // Keep the homepage annual section separate from legacy project-tracking records.
+  // Only policies explicitly assigned to the selected academic year may appear.
+  const visible = policyRows
+    .filter((row) => !!selectedYear && row.visible !== false && !!String(row.title || "").trim() && String(row.academicYear || "") === selectedYear)
     .sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
   const section = doc.querySelector<HTMLElement>("section#projects");
   if (!section) return;
@@ -2390,12 +2387,10 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         renderHomeNews(frameDoc, items, activeAcademicYear);
       }) : () => {};
       let homePolicyItems: PublicRow[] = [];
-      let homeProjectItems: PublicRow[] = [];
       let homePoliciesReady = false;
-      let homeProjectsReady = false;
       const renderHomePolicyActivities = () => {
-        if (pageKey === "home" && homePoliciesReady && homeProjectsReady) {
-          renderHomeAnnualActivities(frameDoc, homePolicyItems, homeProjectItems, activeAcademicYear);
+        if (pageKey === "home" && homePoliciesReady) {
+          renderHomeAnnualActivities(frameDoc, homePolicyItems, activeAcademicYear);
         }
       };
       const stopHomePolicies = pageKey === "home" ? onSnapshot(query(collection(firestore, "policies"), or(where("status", "==", "published"), where("visible", "==", true))), (snapshot) => {
@@ -2403,11 +2398,6 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         homePoliciesReady = true;
         renderHomePolicyActivities();
       }, (error) => console.error("Homepage policy subscription failed:", error)) : () => {};
-      const stopHomeProjects = pageKey === "home" ? onSnapshot(query(collection(firestore, "projects"), or(where("status", "==", "published"), where("visible", "==", true))), (snapshot) => {
-        homeProjectItems = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as PublicRow));
-        homeProjectsReady = true;
-        renderHomePolicyActivities();
-      }, (error) => console.error("Homepage project subscription failed:", error)) : () => {};
       const pageConfig = publicPageConfig[pageKey];
       let publicRows:PublicRow[]=[];let publicYears:string[]=[];let faqCategories:FaqCategoryRow[]=[];
       const renderPageRows=()=>{
@@ -2546,7 +2536,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomePolicies, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopCalendarActivities, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
+      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomePolicies, stopAcademicYears, stopPublicCollection, stopCalendarActivities, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
       frameCleanups.set(frame, localCleanups);
     };
 

@@ -12,6 +12,7 @@ const allowedFolders: Record<string, string> = {
   albums: "05 - Gallery",
   tab: "05 - Gallery",
   achievements: "07 - Achievements",
+  policies: "08 - Policies",
 };
 
 function requiredEnv(name: string) {

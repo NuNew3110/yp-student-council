@@ -152,10 +152,25 @@ function normalizeCouncilHeader(doc: Document) {
     brandLines[1].style.whiteSpace = "normal";
   }
 
-  // The small identity pill at the right side of desktop headers must use the council name too.
+  // Replace the right-side academic-year badge with the council identity on two lines.
   doc.querySelectorAll<HTMLElement>('header span.inline-flex.items-center.rounded-full').forEach((badge) => {
-    if (!/สภานักเรียน ปีการศึกษา|รุ่นปีล่าสุด/.test(badge.textContent || "")) return;
-    badge.textContent = "SCYP STUDENT COUNCIL";
+    if (!/สภานักเรียน ปีการศึกษา|รุ่นปีล่าสุด|SCYP STUDENT COUNCIL/.test(badge.textContent || "")) return;
+    badge.replaceChildren();
+    badge.style.display = "inline-flex";
+    badge.style.flexDirection = "column";
+    badge.style.alignItems = "flex-start";
+    badge.style.justifyContent = "center";
+    badge.style.gap = "2px";
+    badge.style.whiteSpace = "normal";
+    const english = doc.createElement("span");
+    english.textContent = "SCYP STUDENT COUNCIL";
+    english.style.fontWeight = "700";
+    english.style.lineHeight = "1.2";
+    const thai = doc.createElement("span");
+    thai.textContent = "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์";
+    thai.style.fontSize = "10px";
+    thai.style.lineHeight = "1.3";
+    badge.append(english, thai);
     badge.setAttribute("aria-label", "SCYP STUDENT COUNCIL — สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์");
   });
 

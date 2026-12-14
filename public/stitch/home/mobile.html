@@ -173,11 +173,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <div class="flex items-center gap-gutter-xs">
-        <a href="#line-oa" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">
-          <span>LINE OA</span>
+        <a href="/contact" aria-label="ช่องทางติดต่อสภานักเรียน" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">
+          <span>ช่องทางติดต่อ</span>
         </a>
-        <button type="button" onclick="toggleMobileMenu()" aria-label="เปิดเมนู" class="w-9 h-9 rounded-full bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-on-surface">
-          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        <button type="button" onclick="toggleMobileMenu()" aria-label="เปิดเมนู" aria-controls="mobile-menu" aria-expanded="false" class="w-9 h-9 rounded-full bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-on-surface">
+          <span aria-hidden="true" style="display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:22px;height:22px"><span style="display:block;width:19px;height:2px;border-radius:999px;background:currentColor"></span><span style="display:block;width:19px;height:2px;border-radius:999px;background:currentColor"></span><span style="display:block;width:19px;height:2px;border-radius:999px;background:currentColor"></span></span>
         </button>
       </div>
     </header>

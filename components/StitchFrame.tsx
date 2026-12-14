@@ -101,6 +101,9 @@ function applyCouncilIdentity(doc: Document, academicYear = doc.documentElement.
     }
     if (value !== node.nodeValue) node.nodeValue = value;
   }
+  normalizeCouncilHeader(doc);
+  normalizeMobileMenuIcons(doc);
+
   if (academicYear) {
     doc.querySelectorAll<HTMLSelectElement>("#mobile-menu select").forEach((selector) => {
       const optionText = academicYear + " (ปัจจุบัน)";
@@ -130,6 +133,51 @@ function applyCouncilIdentity(doc: Document, academicYear = doc.documentElement.
     label.style.fontSize = "10px";
     label.style.lineHeight = "1.25";
     label.style.whiteSpace = "normal";
+  });
+}
+
+function normalizeCouncilHeader(doc: Document) {
+  const logo = doc.querySelector<HTMLImageElement>('header img[alt*="ตราสภานักเรียน"]');
+  const brandLink = logo?.closest("a");
+  const brandLines = brandLink?.querySelectorAll<HTMLElement>("span");
+  if (brandLines && brandLines.length >= 2) {
+    brandLines[0].textContent = "SCYP STUDENT COUNCIL";
+    brandLines[1].textContent = "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์";
+    brandLines[0].style.fontFamily = "'Noto Sans Thai', sans-serif";
+    brandLines[0].style.fontWeight = "700";
+    brandLines[0].style.lineHeight = "1.25";
+    brandLines[1].style.fontFamily = "'Noto Sans Thai', sans-serif";
+    brandLines[1].style.fontSize = "10px";
+    brandLines[1].style.lineHeight = "1.35";
+    brandLines[1].style.whiteSpace = "normal";
+  }
+
+  // LINE OA is a contact channel, not a primary navigation item.
+  doc.querySelectorAll<HTMLAnchorElement>('header a[href="#line-oa"], header a[href*="line.me"]').forEach((link) => {
+    link.href = "/contact";
+    link.textContent = "ช่องทางติดต่อ";
+    link.setAttribute("aria-label", "ช่องทางติดต่อสภานักเรียน");
+  });
+
+  if (doc.title) doc.title = doc.title.replace(/Y\\.P\\. (?:Student )?Council/g, "SCYP STUDENT COUNCIL");
+}
+
+function normalizeMobileMenuIcons(doc: Document) {
+  doc.querySelectorAll<HTMLElement>("header button .material-symbols-outlined").forEach((icon) => {
+    if ((icon.textContent || "").trim().toLowerCase() !== "menu") return;
+    icon.textContent = "☰";
+    icon.style.fontFamily = "Arial, sans-serif";
+    icon.style.fontSize = "23px";
+    icon.style.fontWeight = "700";
+    icon.style.lineHeight = "1";
+    icon.style.letterSpacing = "-2px";
+    icon.style.width = "1em";
+    icon.style.overflow = "visible";
+  });
+  doc.querySelectorAll<HTMLButtonElement>("header button").forEach((button) => {
+    if ((button.textContent || "").trim().toLowerCase() !== "menu") return;
+    button.textContent = "☰";
+    button.setAttribute("aria-label", "เปิดเมนู");
   });
 }
 
@@ -449,6 +497,8 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       frame.style.opacity = "1";
       doc.documentElement.dataset.ypHomepageHeader = "true";
       applyCouncilIdentity(doc);
+      normalizeCouncilHeader(doc);
+      normalizeMobileMenuIcons(doc);
       connectHomeNavigation(doc);
       setActiveNavigation();
       bindLinks();
@@ -491,6 +541,8 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
     installSharedMotionStyles(doc);
     ensureSharedFooter(doc);
     applyCouncilIdentity(doc);
+    normalizeCouncilHeader(doc);
+    normalizeMobileMenuIcons(doc);
     connectHomeNavigation(doc);
     setActiveNavigation();
     bindLinks();

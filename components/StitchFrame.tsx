@@ -2303,7 +2303,15 @@ function hidePublicExamples(doc: Document, pageKey: string) {
       card.setAttribute("aria-hidden", "true");
     });
     const mobileHero = doc.querySelector<HTMLElement>("main#top > section[aria-label='แบนเนอร์ประชาสัมพันธ์'] img");
-    if (mobileHero) mobileHero.style.display = "none";
+    if (mobileHero) {
+      mobileHero.style.display = "none";
+      const imageWrapper = mobileHero.parentElement;
+      if (imageWrapper && Array.from(imageWrapper.children).every((child) => child === mobileHero)) {
+        imageWrapper.style.display = "none";
+        imageWrapper.style.height = "0";
+        imageWrapper.style.minHeight = "0";
+      }
+    }
   }
 
 }

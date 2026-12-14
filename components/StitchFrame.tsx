@@ -2452,7 +2452,9 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const localCleanups: (() => void)[] = [];
       const frameDoc = frame.contentDocument;
       if (!frameDoc) return;
-      if (frame === mobileRef.current) installMobileLayout(frameDoc, pageKey);
+      // Dedicated Stitch mobile screens already contain their own responsive layout and menu.
+      // Keep the generic mobile patch only as a fallback when no mobile screen is supplied.
+      if (frame === mobileRef.current && !mobileSrc) installMobileLayout(frameDoc, pageKey);
       hidePublicExamples(frameDoc, pageKey);
       if (pageKey === "policies") {
         const heading = frameDoc.querySelector<HTMLElement>("main h1");
@@ -2700,7 +2702,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
   return (
     <main className="min-h-screen w-full overflow-hidden bg-white">
       <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="hidden h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:block" />
-      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc} className="block h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:hidden" />
+      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc || desktopSrc} className="block h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:hidden" />
     </main>
   );
 }

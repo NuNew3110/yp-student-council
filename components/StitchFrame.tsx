@@ -2717,8 +2717,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       if (pageKey === "policies") {
         const heading = frameDoc.querySelector<HTMLElement>("main h1");
         if (heading) heading.textContent = "นโยบายและแผนงาน";
-        const progressHeading = frameDoc.getElementById("project-progress-heading");
-        if (progressHeading) progressHeading.textContent = "ความคืบหน้าการดำเนินงาน";
+        frameDoc.querySelector("[data-yp-project-list]")?.closest("section")?.remove();
       }
       // Keep the main homepage banner visible on both desktop and mobile.
       // Only hide static demo project cards; live content is rendered from Firestore.
@@ -2787,12 +2786,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         renderHomePolicyActivities();
       }, (error) => console.error("Homepage project subscription failed:", error)) : () => {};
       const pageConfig = publicPageConfig[pageKey];
-      let publicRows:PublicRow[]=[];let projectRows:PublicRow[]=[];let publicYears:string[]=[];let faqCategories:FaqCategoryRow[]=[];
+      let publicRows:PublicRow[]=[];let publicYears:string[]=[];let faqCategories:FaqCategoryRow[]=[];
       const renderPageRows=()=>{
-        if(pageKey==="policies"){
-          renderPolicyProjects(frameDoc,projectRows,activeAcademicYear,publicYears,publicRows);
-          return;
-        }
         if(pageKey==="faq")renderFaq(frameDoc,publicRows,faqCategories);else if(pageKey!=="calendar"&&pageConfig)renderPublicCards(frameDoc,pageKey,publicRows,publicYears,activeAcademicYear);
         if(pageKey==="organization")renderOrganization(frameDoc,publicRows,publicYears,activeAcademicYear);
       };
@@ -2803,7 +2798,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         applyCouncilIdentity(frameDoc,activeAcademicYear);
         if(pageKey==="policies"){
           const pageHeading=frameDoc.querySelector<HTMLElement>("main h1");
-          const headingText="นโยบายและแผนงาน ปีการศึกษา "+activeAcademicYear+" และความคืบหน้าการดำเนินงาน";
+          const headingText="นโยบายและแผนงาน ปีการศึกษา "+activeAcademicYear;
           if(pageHeading) pageHeading.textContent=headingText;
         }
         if(pageKey==="home"){
@@ -2878,14 +2873,6 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           console.error("Calendar activity subscription failed:", error);
         },
       ) : () => {};
-      const stopPolicyProjects = pageKey === "policies" ? onSnapshot(
-        query(collection(firestore, "projects"), or(where("status", "==", "published"), where("visible", "==", true))),
-        (snapshot) => {
-          projectRows = snapshot.docs.map(item => ({ id: item.id, ...item.data() } as PublicRow));
-          renderPageRows();
-        },
-        (error) => console.error("Policy project progress subscription failed:", error),
-      ) : () => {};
       if (pageKey === "calendar") {
         const calendarDoc = frameDoc as CalendarDocument;
         const controller = new AbortController();
@@ -2932,7 +2919,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         ) as TextOverride[];
         applyTextOverrides(frameDoc, overrides);
       });
-      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomePolicies, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopCalendarActivities, stopPolicyProjects, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
+      localCleanups.push(stopBranding, stopActiveAcademicYear, stopText, stopContact, stopHomeNews, stopHomePolicies, stopHomeProjects, stopAcademicYears, stopPublicCollection, stopCalendarActivities, stopOrganization, stopPoll, stopFaqCategories, stopVotingAuth);
       frameCleanups.set(frame, localCleanups);
     };
 

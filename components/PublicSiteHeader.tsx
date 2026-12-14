@@ -32,7 +32,6 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
     { href: "/activities", id: "activities", label: "กิจกรรม" },
     { href: "/projects", id: "projects", label: "ติดตามโครงการ" },
     { href: "/online-voting", id: "voting", label: "โหวตออนไลน์" },
-    { href: "/organization", id: "organization", label: "โครงสร้างสภาฯ" },
   ];
   const mobileLinks = [
     { href: "/", id: "top", label: "หน้าหลัก" },

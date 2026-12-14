@@ -2458,7 +2458,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
 
   useEffect(() => {
     const frames = [desktopRef.current, mobileRef.current].filter(Boolean) as HTMLIFrameElement[];
-    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+    const mediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
     const activeFrame = () => mediaQuery.matches ? desktopRef.current : mobileRef.current;
     const frameCleanups = new Map<HTMLIFrameElement, (() => void)[]>();
     const detach = (frame: HTMLIFrameElement) => {
@@ -2711,8 +2711,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
 
   return (
     <main className="min-h-screen w-full overflow-hidden bg-white">
-      <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="hidden h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:block" />
-      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc || desktopSrc} className="block h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:hidden" />
+      <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="scyp-frame-desktop hidden h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:block" />
+      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc || desktopSrc} className="scyp-frame-mobile block h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:hidden" />
     </main>
   );
 }

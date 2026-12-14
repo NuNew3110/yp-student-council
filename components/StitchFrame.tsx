@@ -758,18 +758,27 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
     contactCards.forEach((card) => { card.style.display = "none"; card.setAttribute("aria-hidden", "true"); });
     return;
   }
-  const findCard = (name: string) => Array.from(doc.querySelectorAll<HTMLElement>("article")).find((card) =>
-    Array.from(card.querySelectorAll("h2, h3, span")).some((node) => node.textContent?.trim() === name)
-  );
+  const findCard = (name: string) => {
+    const articles = Array.from(doc.querySelectorAll<HTMLElement>("main article"));
+    return articles.find((card) =>
+      Array.from(card.querySelectorAll("h2, h3, span")).some((node) => node.textContent?.trim() === name)
+    ) || articles.find((card) => (card.textContent || "").includes(name));
+  };
   const updateSocial = (name: string, url?: string, handle?: string) => {
     const card = findCard(name);
     if (!card) return;
     const handleNode = card.querySelector<HTMLElement>(".font-mono");
     if (handleNode) handleNode.textContent = handle || "";
     const hasRealContact = !!(url && /^https:\/\//i.test(url.trim())) || !!handle;
-    card.style.display = hasRealContact ? "" : "none";
-    if (hasRealContact) card.removeAttribute("aria-hidden");
-    else card.setAttribute("aria-hidden", "true");
+    if (hasRealContact) {
+      card.classList.remove("hidden");
+      card.style.removeProperty("display");
+      card.style.display = "flex";
+      card.removeAttribute("aria-hidden");
+    } else {
+      card.style.display = "none";
+      card.setAttribute("aria-hidden", "true");
+    }
 
     // Make the whole visual card an unobtrusive link. The URL stays hidden;
     // tapping anywhere on the card opens the platform's app when supported.

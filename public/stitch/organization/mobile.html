@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="th"><head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>โครงสร้างสภานักเรียน (Mobile) — Y.P. Student Council</title>
+  <meta name="viewport" content="width=1200, initial-scale=0.32, maximum-scale=3.0, user-scalable=yes">
+  <title>โครงสร้างสภานักเรียน — Y.P. Student Council</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -157,228 +157,353 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-[884px] flex flex-col max-w-[430px] mx-auto bg-light-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-    <!-- Mobile Sticky Header -->
-    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant px-page-margin h-14 flex items-center justify-between gap-gutter-sm">
-      <a href="/" class="flex items-center gap-gutter-sm">
-        <img src="https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj" alt="ตราสภานักเรียน" class="w-8 h-8 object-contain">
-        <div class="flex flex-col">
-          <span class="font-title text-title-md text-light-secondary leading-none" data-design-text-token="title-md">Y.P. Council</span>
-          <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">2569</span>
+    <!-- Shared Shell Header -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#top" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj" alt="ตราสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์" class="w-10 h-10 object-contain rounded-sm">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-light-secondary leading-tight" data-design-text-token="title-md">Y.P. Student Council</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">สภานักเรียน ร.ร.ย่านตาขาวรัฐชนูปถัมภ์</span>
+          </div>
+        </a>
+
+        <nav aria-label="เมนูหลัก" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="#home" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors" data-design-text-token="label-lg">หน้าหลัก</a>
+          <a href="#activities" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors" data-design-text-token="label-lg">กิจกรรม</a>
+          <a href="#projects" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors" data-design-text-token="label-lg">ติดตามโครงการ</a>
+          <a href="#voting" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors" data-design-text-token="label-lg">โหวตออนไลน์</a>
+          <a href="#organization" class="font-label text-label-lg text-light-primary" data-design-text-token="label-lg">โครงสร้างสภาฯ</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          
+
+          <a href="#contact" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-transform duration-state-change ease-state-change active:scale-95">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">contact_support</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">ช่องทางติดต่อ</span>
+          </a>
         </div>
-      </a>
-      <div class="flex items-center gap-gutter-xs">
-        <a href="/contact" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">ช่องทางติดต่อ</a>
-        <button type="button" onclick="toggleMobileMenu()" aria-label="เปิดเมนู" class="w-9 h-9 rounded-full bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-on-surface">
-          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
-        </button>
       </div>
     </header>
 
-    <!-- Mobile Slide-down Menu -->
-    <nav id="mobile-menu" aria-label="เมนูมือถือ" class="hidden bg-light-surface-container-low border-b border-light-outline-variant px-page-margin py-gutter-md flex-col gap-gutter-sm">
-      <div class="grid grid-cols-2 gap-gutter-xs">
-        <a href="/" class="px-3 py-2 rounded-lg bg-light-surface text-light-on-surface font-label text-label-lg" data-design-text-token="label-lg">หน้าหลัก</a>
-        <a href="/online-voting" class="px-3 py-2 rounded-lg bg-light-surface text-light-on-surface font-label text-label-lg" data-design-text-token="label-lg">โหวตออนไลน์</a>
-        <a href="/project-tracking" class="px-3 py-2 rounded-lg bg-light-surface text-light-on-surface font-label text-label-lg" data-design-text-token="label-lg">ติดตามโครงการ</a>
-        <a href="/organization" class="px-3 py-2 rounded-lg bg-light-surface-variant text-light-primary font-label text-label-lg" data-design-text-token="label-lg">โครงสร้างสภาฯ</a>
-        <a href="/calendar" class="px-3 py-2 rounded-lg bg-light-surface text-light-on-surface font-label text-label-lg" data-design-text-token="label-lg">ปฏิทินกิจกรรม</a>
-        <a href="/contact" class="px-3 py-2 rounded-lg bg-light-surface text-light-on-surface font-label text-label-lg" data-design-text-token="label-lg">ติดต่อเรา</a>
-      </div>
-    </nav>
+    <main id="top" class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-lg py-section-sm flex flex-col gap-gutter-xl">
 
-    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
-      <section class="flex flex-col gap-gutter-sm">
-        <h1 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">โครงสร้างสภานักเรียน</h1>
-        
+      <!-- Page Header + Academic Year Archive Tabs -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">ทำเนียบคณะกรรมการและประวัติสภานักเรียน</span>
+          <h1 id="org-title" class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">โครงสร้างสภานักเรียน ปีการศึกษา 2569</h1>
+          
+        </div>
 
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <div class="inline-flex items-center gap-gutter-xs p-1 rounded-full bg-light-surface-container border border-light-outline-variant">
+            <button type="button" onclick="stepYear(-1)" aria-label="ดูปีก่อนหน้า" class="w-9 h-9 rounded-full bg-light-surface text-light-on-surface hover:bg-light-surface-variant flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+            </button>
+            <label for="archive-year-select" class="sr-only">เลือกปีการศึกษาย้อนหลัง</label>
+            <select id="archive-year-select" onchange="switchYear(this.value)" class="bg-transparent border-0 py-1.5 pl-2 pr-8 font-mono text-mono-md text-light-primary font-semibold focus:ring-0">
+              <option value="2569" selected>ปีการศึกษา 2569 (ปัจจุบัน)</option>
+              <option value="2568">ปีการศึกษา 2568</option>
+              <option value="2567">ปีการศึกษา 2567</option>
+              <option value="2566">ปีการศึกษา 2566</option>
+              <option value="2565">ปีการศึกษา 2565</option>
+              <option value="2564">ปีการศึกษา 2564</option>
+              <option value="2563">ปีการศึกษา 2563</option>
+              <option value="2562">ปีการศึกษา 2562</option>
+              <option value="2561">ปีการศึกษา 2561</option>
+              <option value="2560">ปีการศึกษา 2560</option>
+              <option value="2559">ปีการศึกษา 2559</option>
+              <option value="2558">ปีการศึกษา 2558</option>
+              <option value="2557">ปีการศึกษา 2557</option>
+              <option value="2556">ปีการศึกษา 2556</option>
+            </select>
+            <button type="button" onclick="stepYear(1)" aria-label="ดูปีถัดไป" class="w-9 h-9 rounded-full bg-light-surface text-light-on-surface hover:bg-light-surface-variant flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+
+          <button type="button" onclick="toggleArchiveDrawer()" class="inline-flex items-center gap-gutter-xs px-4 py-2.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-lg text-light-secondary hover:bg-light-surface-variant transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+            <span>ทำเนียบทุกรุ่น (14 ปี)</span>
+          </button>
+        </div>
       </section>
 
-      <!-- Official Connected Org Chart (Mobile Vertical Tree) -->
-      <section class="hidden flex flex-col items-center">
-        <!-- President -->
-        <article class="w-full max-w-[260px] rounded-xl bg-light-surface-variant border border-light-outline-variant p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
-          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCqsxUHV0v1t7YoBNy8OejaiAI3dgE3dKG913cuPUrW2Dm4gTRKKJr345ZxhteVn0qn7VaRNt0H1WKoewblIpbn6J3SGhLdJ796zuVZxOACWFjDiWVK9gFO7bZ1F8MoevfPobqkRBgUZBJ9ArkP8NSugV0OAscifhf0XkiUKFooWoXHXUS0Vc5rLXmxmNIumMf74lmvmPkPEauyBn5qOhmlK8Bt2ck4EOF_ijq-UOAdj3q_Jc3wLJBADZI" alt="ประธานสภานักเรียน" class="w-20 h-20 rounded-xl object-cover border border-light-outline-variant">
-          <span class="inline-flex px-3 py-0.5 rounded-full bg-light-surface text-light-primary border border-light-outline-variant font-label text-label-sm mt-1" data-design-text-token="label-sm">ประธานสภานักเรียน</span>
-          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">นายธนกฤต วัฒนากูล</h2>
-          <span class="font-mono text-mono-md text-light-secondary" data-design-text-token="mono-md">ม.6/1</span>
-        </article>
-
-        <div class="w-0.5 h-5 bg-light-outline" aria-hidden="true"></div>
-
-        <!-- Advisory Board (Dashed Box, Text-Only) -->
-        <article class="w-full rounded-xl bg-light-surface-container-low border-2 border-dashed border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
-          <div class="flex items-center gap-gutter-xs">
-            <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">supervisor_account</span>
-            <h2 class="font-title text-title-md text-light-secondary" data-design-text-token="title-md">คณะที่ปรึกษาและระดับชั้น</h2>
+      <!-- Expandable Multi-Decade Archive Directory -->
+      <section id="archive-drawer" class="hidden rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-lg text-light-on-surface">คลังประวัติสภานักเรียนย้อนหลัง (ปีการศึกษา 2556 – 2569)</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">คลิกเลือกปีการศึกษาเพื่อดูรายชื่อคณะกรรมการ โครงสร้าง และผลงานของรุ่นนั้น</p>
           </div>
-          <ul class="flex flex-col gap-1 font-body text-body-md text-light-on-surface pl-2">
-            <li>• ผู้บริหารสถานศึกษา</li>
-            <li>• ครูที่ปรึกษาสภานักเรียน</li>
-            <li>• คณะกรรมการที่ปรึกษาสภานักเรียน</li>
-            <li>• คณะกรรมการระดับชั้น</li>
-          </ul>
-        </article>
+          <button type="button" onclick="toggleArchiveDrawer()" aria-label="ปิดคลังประวัติ" class="w-9 h-9 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div id="archive-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-gutter-sm"></div>
+      </section>
 
-        <div class="w-0.5 h-5 bg-light-outline" aria-hidden="true"></div>
+      <!-- Official Organization Chart with Connector Lines -->
+      <section class="hidden flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
+          <h2 class="font-headline text-headline-md text-light-secondary" data-design-text-token="headline-md">ผังโครงสร้างการบริหารงานคณะกรรมการสภานักเรียน</h2>
+          
+        </div>
 
-        <!-- Secretariat -->
-        <article class="w-full max-w-[260px] rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
-          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC8OypNCjcz4x_Vl6oRBm2sdqLuCkM-VuNSaddN39vOTv_T3s6I0mUnJbP7V4NiKdvfMVFi2NVAOkgfMPFkzak2fpwEC7eqxJCrTZALiY7bYUzKsyNHpK1gOZ6ScwvK85a4SGnHvrTxRR_KnXMGZ5Zkb4yKNl-bEJBbiV7f_ZtkWFJBp13oWqDKsoL-fdaBCopiOogIxrH3UdHbpFjzP4lU0m3ZJifqca77XF-tM3N_sQUYb8rcYzhJDs8" alt="เลขานุการสภานักเรียน" class="w-16 h-16 rounded-xl object-cover border border-light-outline-variant">
-          <span class="inline-flex px-3 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm mt-1" data-design-text-token="label-sm">เลขานุการสภานักเรียน</span>
-          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">น.ส.ณัฐนิชา ทองคำ</h2>
-          <span class="font-mono text-mono-md text-light-on-surface-variant" data-design-text-token="mono-md">ม.6/3</span>
-        </article>
+        <div class="flex flex-col items-center">
+          <!-- Top: President Card (Photo -> Position -> Name) -->
+          <article class="w-full max-w-[260px] rounded-xl bg-light-surface-variant border border-light-outline-variant p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+            <img id="pres-img" src="https://lh3.googleusercontent.com/aida/ALJJyrCqsxUHV0v1t7YoBNy8OejaiAI3dgE3dKG913cuPUrW2Dm4gTRKKJr345ZxhteVn0qn7VaRNt0H1WKoewblIpbn6J3SGhLdJ796zuVZxOACWFjDiWVK9gFO7bZ1F8MoevfPobqkRBgUZBJ9ArkP8NSugV0OAscifhf0XkiUKFooWoXHXUS0Vc5rLXmxmNIumMf74lmvmPkPEauyBn5qOhmlK8Bt2ck4EOF_ijq-UOAdj3q_Jc3wLJBADZI" alt="ประธานสภานักเรียน" class="w-24 h-24 rounded-xl object-cover border border-light-outline-variant">
+            <span class="inline-flex px-3 py-0.5 rounded-full bg-light-surface text-light-primary border border-light-outline-variant font-label text-label-sm mt-1" data-design-text-token="label-sm">ประธานสภานักเรียน</span>
+            <h3 id="pres-name" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">นายธนกฤต วัฒนากูล</h3>
+            <p id="pres-class" class="font-mono text-mono-md text-light-secondary tabular-nums">ม.6/1</p>
+          </article>
 
-        <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+          <!-- Vertical Spine from President -->
+          <div class="w-0.5 h-6 bg-light-outline" aria-hidden="true"></div>
 
-        <article class="w-full max-w-[260px] rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDeHz_ZyL_efim8Jbne-axp04H9PCC3CYTPmlwMU4Kh0MjfV_U_z50_juYhCsVCYHdAgsHelxKTr6Gh2NL4ypKAWp4ATkF2y0lMwD2JUdLVLfjoNXwcuTOH9lwjNu68f0gG63fmMx4RnTjB5LO591AGTmUQhOnE7b5SEItuDx1L5N7OcqFRICJL8Iwm9dg2TsJ68G_D_DpoJf-4KCMAqIV6jNzhm4GO_mUl4z71xufZfN9IZ1omLk3yyVCPiyjOUw" alt="ผู้ช่วยเลขานุการสภานักเรียน" class="w-14 h-14 rounded-lg object-cover border border-light-outline-variant">
-          <span class="font-label text-label-lg text-light-secondary" data-design-text-token="label-lg">ผู้ช่วยเลขานุการสภานักเรียน</span>
-          <span class="font-body text-body-md text-light-on-surface">น.ส.ปวีณ์ธิดา แก้วมณี</span>
-        </article>
+          <!-- Tier 1 Split: Advisory (Left) — Spine — Secretariat (Right) -->
+          <div class="w-full grid grid-cols-1 md:grid-cols-[1fr_64px_1fr] items-stretch">
+            <!-- Left: Advisory Board (Dashed Box, Text-Only per Request) -->
+            <div class="flex items-center">
+              <article class="w-full rounded-xl bg-light-surface-container-low border-2 border-dashed border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-9 h-9 rounded-lg bg-light-surface text-light-secondary border border-light-outline-variant flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">supervisor_account</span>
+                  </span>
+                  <h3 class="font-title text-title-lg text-light-secondary" data-design-text-token="title-lg">คณะที่ปรึกษาและระดับชั้น</h3>
+                </div>
+                <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface pl-2">
+                  <li class="flex items-center gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-light-secondary"></span>ผู้บริหารสถานศึกษา</li>
+                  <li class="flex items-center gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-light-secondary"></span>ครูที่ปรึกษาสภานักเรียน</li>
+                  <li class="flex items-center gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-light-secondary"></span>คณะกรรมการที่ปรึกษาสภานักเรียน</li>
+                  <li class="flex items-center gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-light-secondary"></span>คณะกรรมการระดับชั้น</li>
+                </ul>
+              </article>
+            </div>
 
-        <div class="w-0.5 h-6 bg-light-outline" aria-hidden="true"></div>
+            <!-- Center Spine with Dashed Left Branch & Solid Right Branch -->
+            <div class="hidden md:flex relative items-center justify-center" aria-hidden="true">
+              <div class="w-0.5 h-full bg-light-outline"></div>
+              <div class="absolute left-0 right-1/2 top-1/2 -translate-y-1/2 border-t-2 border-dashed border-light-outline"></div>
+              <div class="absolute left-1/2 right-0 top-[24%] h-0.5 bg-light-outline"></div>
+            </div>
 
-        <!-- 4 Vice-President Divisions (Vertical Chains) -->
-        <div class="w-full flex flex-col gap-gutter-lg">
-          <!-- Division 1 -->
-          <div class="flex flex-col items-center">
-            <article class="w-full rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCC0nmBATMjkC7Yhkv1ipxEiCS-A43Okuht6B5TFrZI81OVWnCEhfzAEvLOZPf4PmU4LjPb78nczlWrDWpVMShN3wyRXhURyEbLOQ8Sj-RrZTCesjICc4Uy96qm2W6jsnTI0Xt3pPCV13_yI0gkxrlN42gVSheekLpK2RgyGdCioSr2Gssytcz44ZaECRp6PA4ImYG05RwScoMlmS-gV5ov1iqTt7-g0H4M1wbinKsStZDPLmw" alt="รองประธานฝ่ายบริหารวิชาการ" class="w-16 h-16 rounded-xl object-cover border border-light-outline-variant">
-              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">รองประธานสภานักเรียน</span>
-              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ฝ่ายบริหารวิชาการ</h2>
-              <span class="font-body text-body-md text-light-on-surface-variant">น.ส.พิชญาพร ศรีสุวรรณ</span>
-            </article>
-            <div class="w-0.5 h-3 bg-light-outline" aria-hidden="true"></div>
-            <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAiLWqcB-HH5W1MJrnesEJbxpUvEFeja-JTTr_-v1EM8MWQ8WImgWFFtkE3AiKb1I-FMrHxe6LYBgwJUUnjEAHblEQ5HRK3PkiF3JHypPXZvuBU0GZ5-Qu5W77ITyXPkcxTEH05KiotDjjIP_V5eJLXjKCytSD0OiuzeOr288aDDjsNRZYDvvsjkVvzLIPTPP5etmlPCzTpf8iCjhkPaHGgJ84maH1vATf0dyC9oZdjwHKG7RLpyLpVAQ" alt="งานวิชาการ" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
-              <span class="font-label text-label-lg text-light-on-surface">งานวิชาการ</span>
-              <span class="font-body text-body-md text-light-on-surface-variant">นายปุญญพัฒน์ แก้วมณี</span>
-            </article>
-            <div class="w-0.5 h-3 bg-light-outline" aria-hidden="true"></div>
-            <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCFw_Z-Jp9REAHrxXEc1Ab3LYhDoHve4ChUCp5yehWG2_ZmtHhcq8l9SOE5pHOs_jQNC2QNB6eHDf2WAAqVcYmTdMUkEDtRjA4JAUxZjcG8SDorWuOmMk58s-DjvK3AIlqH1MEBx2aDLnIblwlYGjshN8deJ-MeGc97oEKklwNrQ24OK1OrTdk9Xhm43pH9aO3PfUBI4gMUd7B8dpX5WgHJ0quyK5KLIzoSbeMupzEs2IL1vQE" alt="งานวัดและประเมินผล" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
-              <span class="font-label text-label-lg text-light-on-surface">งานวัดและประเมินผล</span>
-              <span class="font-body text-body-md text-light-on-surface-variant">น.ส.ณัฐธิดา สุวรรณรัตน์</span>
-            </article>
-          </div>
+            <!-- Mobile Connector -->
+            <div class="flex md:hidden justify-center py-1" aria-hidden="true">
+              <div class="w-0.5 h-5 bg-light-outline"></div>
+            </div>
 
-          <!-- Division 2 -->
-          <div class="flex flex-col items-center">
-            <article class="w-full rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSSKRKQPGEDG-g6p9IC4_qorLs9BOvyD_HHDHBhfHi-RjNqW9qTTbyItXDM_Jm3HdKMUW3siCZfykNtKDsDeaV7AKCEET-hlcDMylY4eRxGwDIlM5RHwuaS6D7fg-prr3tAmpdN-kcpzvoCRco0MLZf9528ESIdrrP-qd9_WFgW-fFiPHs5A1_E4mtUGtmxAqs_M1z9xVHki4fGrqrau76bgT29i496TH1iAm8oc82Tb2UCl0" alt="รองประธานฝ่ายบริหารกิจการนักเรียน" class="w-16 h-16 rounded-xl object-cover border border-light-outline-variant">
-              <span class="font-label text-label-sm text-light-secondary" data-design-text-token="label-sm">รองประธานสภานักเรียน</span>
-              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ฝ่ายบริหารกิจการนักเรียน</h2>
-              <span class="font-body text-body-md text-light-on-surface-variant">นายกิตติภพ จันทร์เพ็ญ</span>
-            </article>
-            <div class="w-0.5 h-3 bg-light-outline" aria-hidden="true"></div>
-            <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCZ9dhAqiGWQjxCokS3E43IMmVP94nDCcs32cwYsrRw1xtE-Wq6Vn7W9RrA1efyyS5DU1LMvimj4YnwFgArYGZ4W2mstNnYznq93Pb2YrvKJX9OBCSxhIU9XNYKX-Be9A3sprSi0sEms8V9oGBjtG4rGqMaue3jnRYCyh56GadHFCU_1ggAbio6hsymXbZ2U88m1rmVzH_mft20OxqwTZhqda3pZHJUrqmi890Pg92AmF6aJ86rHS6MD0M" alt="งานกิจกรรมนักเรียน" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
-              <span class="font-label text-label-lg text-light-on-surface">งานกิจกรรมนักเรียน</span>
-              <span class="font-body text-body-md text-light-on-surface-variant">น.ส.กัญญารัตน์ ชูช่วย</span>
-            </article>
-            <div class="w-0.5 h-3 bg-light-outline" aria-hidden="true"></div>
-            <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD5mc1WtjhWrimj6n9qO5CMoryQja0nwr0jthvqEVSsvHU3nqlOuGo3oQXsviwvz7-Wvyr1t445SEB6Lyw-DyvxCBH5tTbmYfNaFApp1ha-XBztr_15xaywXPU-nUiAA6OqFkZu_6RX6ALxUapbqz5XACC2pYhFWDbqEJ3Bk767ullZEsiDFDzWzywgIgRfe4_Pe9kfWrRmIkAu7wvnvTzORYMjZCZSdGI0tpT5DZVnqjkoi8kaKHls5hEWXrZU" alt="ผู้ช่วยงานกิจกรรมนักเรียน" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
-              <span class="font-label text-label-lg text-light-on-surface">ผู้ช่วยงานกิจกรรมนักเรียน</span>
-              <span class="font-body text-body-md text-light-on-surface-variant">นายธีรภัทร ทองแท้</span>
-            </article>
-            <div class="w-0.5 h-3 bg-light-outline" aria-hidden="true"></div>
-            <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB8WFAMY_U-RskVIXUWN0cFVVhyDtONamScTS_oBcNXOEKCy3arD7R2KzMz0iZ41j15InroNKVIHjA58Ngy5X2FiNFzrK5lcYW2Qu00vsNBbZL1AQBybqcO305zbe2RQjYvZytnkt9Ia9GWBYxJgFwKf4bUSOs8ud-hIZfW2WTOfpW7Ar3rPvYdszGaAFLLfhcqtB3231q_Lax9mtmatq1wstH10u_F5Ko4begXLj2lvyUUtINT3KG8n2mUKg" alt="งานส่งเสริมวินัยนักเรียน" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
-              <span class="font-label text-label-lg text-light-on-surface">งานส่งเสริมวินัยนักเรียน</span>
-              <span class="font-body text-body-md text-light-on-surface-variant">นายศุภกร รักเรียน</span>
-            </article>
-            <div class="w-0.5 h-3 bg-light-outline" aria-hidden="true"></div>
-            <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCio1rBbgdD0kAALTH8_s9n93viKevNqXLaWHnBxF-JtSHYDaNNi5P7E8hM4WuYFP8MGaRzLgwJgI6H387HGBIabAOxpXVZ1k6nu1Aah1aq0TuSvFbkoanSSD0XM1fHxmEKJPwVrAiVE-vZu93UuXntxNQM_tPrTkWTPeIdNGOoP9Amz-MHczg9OxRP5SH8Hux10SKchFPxPq1uacowyUX1ap4Ohk77pjdEUOQXFdmOdQbbzZzN" alt="งานระดับชั้น" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
-              <span class="font-label text-label-lg text-light-on-surface">งานระดับชั้น</span>
-              <span class="font-body text-body-md text-light-on-surface-variant">น.ส.พิมพ์ชนก มีสุข</span>
-            </article>
+            <!-- Right: Secretariat (Secretary -> Assistant Secretary) -->
+            <div class="relative flex flex-col items-center">
+              <div class="hidden md:block absolute left-0 w-[calc(50%-140px)] top-[24%] h-0.5 bg-light-outline" aria-hidden="true"></div>
+              <article class="w-full max-w-[240px] rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col items-center text-center gap-gutter-xs" style="width: min(100%, 240px);">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrD9uk4cPHyy76Ye2zYtOYS2kLNgnVfWBT0Z9IsOVtSXFJr9Fs8bvJNv9_4ZwTFnGEX2PyNTH_XyBlhB21e8xQnRuYPFiVV-_BCtTnph19oFh-iiIL9duXo4mc1puTXi2I0-Fu5Ii4LuiSeHnjOF9xlsg1uyz-evWsQDeQOBiW0TIs7kS6qgJ6sqGekvne_jOgythEgqLRS8ykn-kRbiQFRuzrs3lsknwA9tcliWsS6cbNHfeDT5XeFN1FI" alt="เลขานุการสภานักเรียน" class="w-16 h-16 rounded-xl object-cover border border-light-outline-variant">
+                <span class="inline-flex px-3 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm mt-1" data-design-text-token="label-sm">เลขานุการสภานักเรียน</span>
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">น.ส.ณัฐนิชา ทองคำ</h3>
+                <span class="font-mono text-mono-md text-light-on-surface-variant">ม.6/3</span>
+              </article>
+
+              <!-- Connector between Secretary & Assistant Secretary -->
+              <div class="w-0.5 h-5 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full max-w-[240px] rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md flex flex-col items-center text-center gap-gutter-xs" style="width: min(100%, 240px);">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrChB9uwf_46xOwAPz2jT8qT2QI2qJ1OtiPKp65cVKtEssLa0XEubERukGJzIjCXnz_3g3vO7O_XdUY14WaEcLCr-Pv8D6OzYKyywNIke2xsZZyvhoLOFnXKVUiwxT5AQaIFDa7-Rw1BEpKoG37WF_yEJMMMQoCubiH4Jp2doVu8x_ongQq9-LT-kwzSh16I8_BApg3DuQDh-DQ60lTE8rqBfeDnPXATB5uL4cnnDIklsBnxp0eYBD5UUhotDxD3-g" alt="ผู้ช่วยเลขานุการสภานักเรียน" class="w-14 h-14 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-secondary mt-1" data-design-text-token="label-lg">ผู้ช่วยเลขานุการสภานักเรียน</span>
+                <span class="font-body text-body-md text-light-on-surface">น.ส.ปวีณ์ธิดา แก้วมณี</span>
+              </article>
+            </div>
           </div>
 
-          <!-- Division 3 -->
-          <div class="flex flex-col items-center">
-            <article class="w-full rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBBLmjz-xZHpW4bkWowwlz-n1PXZsyrxaSixY0UNCRSNeoLs_ETm7xR0gswvpj-j6aSF_Vd9d2pWRwOrfkFlRoRpSnvw8FXreEpq3_YntiI1aSYRdMdFauQIq7skjSCwkh3xYv2qlL7mZ7vxIk5aX2Eh-XwOQ8dCqHvUgDlfsqpsGK1vnJGxsOcJY9KxnCzcb_OR1M0omuVIYIelf5S_m365c7bIw1K54BQycPzk0Mu6HXw3Mqnge_stQQc" alt="รองประธานฝ่ายบริหารงบประมาณ" class="w-16 h-16 rounded-xl object-cover border border-light-outline-variant">
-              <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">รองประธานสภานักเรียน</span>
-              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ฝ่ายบริหารงบประมาณ</h2>
-              <span class="font-body text-body-md text-light-on-surface-variant">น.ส.สุพิชญา ทองดี</span>
-            </article>
-            <div class="w-0.5 h-3 bg-light-outline" aria-hidden="true"></div>
-            <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA6NfFYHKxc4Q934usAGW9OrRr6m0zS2ACsIPm6OVHgYZTfPUmr5uwiVDnk3J706-y6SC4WJob1_FKhruRsUGbIA1vM-6RfMg6ks_9fe3Qm5stRTjfS96yoDOL0gpR1W6pM2bVHjdlNL7LD3T1cpLBByLD4X1EddQSy_D-h7wLv4tjBRUveidYxY2P-rhGFLcXI4NXa8EJT0EvprY-YYdBrhGCNWb-3UHpUZ4yt6srda0dDsIGOEeg0" alt="งานงบประมาณ" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
-              <span class="font-label text-label-lg text-light-on-surface">งานงบประมาณ</span>
-              <span class="font-body text-body-md text-light-on-surface-variant">น.ส.อรปรียา แก้วใส</span>
-            </article>
-            <div class="w-0.5 h-3 bg-light-outline" aria-hidden="true"></div>
-            <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBveGlprLMnadh3rCaFn6RJSuTSDzmCuKRI0WnM4byK1oxsRNeQzHQtOIntCiWsUlkXbiFbf8oJXAURToxhY4bPqdW0d2aJQXI45oegS-yymI7gdGbJjnqio9EfGEF68EHB8bwNh6m7p2kQOI7n1UFER2uei28RC1LbpgXRvkPEp74HQbnq8GWbqVhOG5KP1gOrNWncbWB6evLLA-XMUthrW4Av_ToN1TSHTbuqfscAXdU1T0_x6yM" alt="งานพัสดุและครุภัณฑ์" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
-              <span class="font-label text-label-lg text-light-on-surface">งานพัสดุและครุภัณฑ์</span>
-              <span class="font-body text-body-md text-light-on-surface-variant">นายพีรพล สงวนสิทธิ์</span>
-            </article>
+          <!-- Vertical Spine to 4 Vice-President Horizontal Bar -->
+          <div class="hidden lg:block w-0.5 h-8 bg-light-outline" aria-hidden="true"></div>
+
+          <!-- Horizontal 4-Way Distribution Bar (Desktop) -->
+          <div class="hidden lg:block w-full relative h-7" aria-hidden="true">
+            <div class="absolute top-0 left-[12.5%] right-[12.5%] h-0.5 bg-light-outline"></div>
+            <div class="absolute top-0 left-[12.5%] w-0.5 h-full bg-light-outline"></div>
+            <div class="absolute top-0 left-[37.5%] w-0.5 h-full bg-light-outline"></div>
+            <div class="absolute top-0 left-[62.5%] w-0.5 h-full bg-light-outline"></div>
+            <div class="absolute top-0 left-[87.5%] w-0.5 h-full bg-light-outline"></div>
           </div>
 
-          <!-- Division 4 -->
-          <div class="flex flex-col items-center">
-            <article class="w-full rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC5kS-F86QsAQAjzdGGYqHyYxYFA1udj-ZcNgbpZTB85CokzzgChZ3P-xoAnZ6xrsSQf74uN6kF-UVkqDY-u4hz8hyr6p0PGOSJWOEv_Q6l8spWCPg7EKoHKsfdBA_cVTEzKyQjKZ0hzu-Bai8m3yzBoFyoJV33uE-bDGQPFtYKY0rXPfVgDnGyNGGogWdLBrXpofPiwCazw8aTpLu4zJw104t3RYXs-oGbNQpgx80poyGSHC7EKelrkjOnNw" alt="รองประธานฝ่ายบริหารทั่วไป" class="w-16 h-16 rounded-xl object-cover border border-light-outline-variant">
-              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">รองประธานสภานักเรียน</span>
-              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ฝ่ายบริหารทั่วไป</h2>
-              <span class="font-body text-body-md text-light-on-surface-variant">นายวรพล จันทร์เพ็ญ</span>
-            </article>
-            <div class="w-0.5 h-3 bg-light-outline" aria-hidden="true"></div>
-            <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA31l-BCcHwiVgOgSpLeaWHUnlCxjBtRQ-tmVOFmTHYvX--A37nhHa8QxhQ5gWG2T8S5J8b8c-4xkjuq-zkmnapaT8P6q2oR9TSu1QIM9UQG_X01cJPVsmpFbhcFsuPZUoITccYfMlvRHKXk2aezccw_wavPtv153_0lrdZ3cOi3BId2lsImeNrmmjYlLOD49dRcrH51JiAPiqiFTWzemL3FSsmv1viEEb5iQDTkftHiPu4Zw" alt="งานประชาสัมพันธ์" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
-              <span class="font-label text-label-lg text-light-on-surface">งานประชาสัมพันธ์</span>
-              <span class="font-body text-body-md text-light-on-surface-variant">น.ส.ศศิธร ปานแก้ว</span>
-            </article>
-            <div class="w-0.5 h-3 bg-light-outline" aria-hidden="true"></div>
-            <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBx0iSb9zVW_rK4p5SyW1QYVKLQxyF-pXbY3f6zMmPtdSBMKnL1-cSX2feaBiAgPlhyj8zS03UoRMpISCVmxCNglEAcdnRCrVhVWYqFQR-vzXB3bLg53mpz-9tPWmrGQ-xnbHmQXysPE_jj6FdsILhDiQL4zrdYuE-7TH10AHaQHUTCcKuvnUbKzgfIPBBz5blRlnMAa63qPlQrBa_-a22yBYjgkx8Z6sGDV-D2GUwfbWWLzYmQbnEw6w" alt="งานสวัสดิการ" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
-              <span class="font-label text-label-lg text-light-on-surface">งานสวัสดิการ</span>
-              <span class="font-body text-body-md text-light-on-surface-variant">น.ส.กัญญาพัชร รักไทย</span>
-            </article>
-            <div class="w-0.5 h-3 bg-light-outline" aria-hidden="true"></div>
-            <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDB6ujLf009V7jMqlx9M4gxPVrPUAobm4WGM55_0oY_NvzKu-P23LJhKs6R499_OdEfCePwm0toZ_k4kDt01C6P8MrvK3Gqx9lDyCo-ofQEhZOaebCcbyS6duxAczxDRUssvv3YMYpaQaYTN8ywxqB9ITYSYTFFqKpZn5f1j2GX71LlFb1SyRsfJrqGIBsSAf2fcKVEkYnRnfyP9ochG18HiN6hKc4Ma2ZBo3KBqUMe0qsfnqa_Ra8odSE" alt="งานอาคารสถานที่และสิ่งแวดล้อม" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
-              <span class="font-label text-label-lg text-light-on-surface">งานอาคารสถานที่และสิ่งแวดล้อม</span>
-              <span class="font-body text-body-md text-light-on-surface-variant">นายภานุพงศ์ รัตนพันธ์</span>
-            </article>
-            <div class="w-0.5 h-3 bg-light-outline" aria-hidden="true"></div>
-            <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrApuvPjelSGeNVe4-kwocA6tZcVlSAloaAuF129AvWpDLuqOXwaClOXbuF4UhQkd02IewZn6AVI3nV4Rvr0YhT2UIDvL3X6yp98qIi8oDcHXFJzfCJShm4YYlG8n4GdcmNtX04RZ1XJD7VglSxyUxavnhqS3aNz_7BI_nxomS5TdxqVEJz2UoX_Qpa_yhOd8s8x-lCcDHmms7IgcFPVIO8qMA0FxHFEGEsSNpCF7QgbJpDd9pPNupRVh1M2JdByTQ" alt="ผู้ช่วยงานอาคารสถานที่และสิ่งแวดล้อม" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
-              <span class="font-label text-label-lg text-light-on-surface">ผู้ช่วยงานอาคารสถานที่และสิ่งแวดล้อม</span>
-              <span class="font-body text-body-md text-light-on-surface-variant">นายณัฐวุฒิ ชูเชิด</span>
-            </article>
-            <div class="w-0.5 h-3 bg-light-outline" aria-hidden="true"></div>
-            <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBbuiRPF9cwa5-XN7I2paJn0aQXtHUxPwkG7bezzJdNDmzW7Y1yaSYCMZ_LSlSgdlz7gBUUEHJHg9_D1y8uzAPyUAEMWYRY7QcD3kvt_P_5IGSq4RsMKdx5YbqkXIM3KOVSYNUrNBfhXSQEg6dGTBneD3yyZjaVdh5a0WvV32tEgTusjuDlAxMlEKdWmyflR7LE3FxL-SsU9dl6RwLtHldW6-m8zAJuJfnJEjiP11YmKwLkcl1Px47s" alt="งานโสตทัศนูปกรณ์และเทคโนโลยี" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
-              <span class="font-label text-label-lg text-light-on-surface">งานโสตทัศนูปกรณ์และเทคโนโลยี</span>
-              <span class="font-body text-body-md text-light-on-surface-variant">นายธนวัฒน์ ใจดี</span>
-            </article>
+          <!-- Mobile/Tablet Spacer -->
+          <div class="lg:hidden w-0.5 h-6 bg-light-outline" aria-hidden="true"></div>
+
+          <!-- Tier 2: 4 Vice-President Columns with Vertical Sub-Unit Chains -->
+          <div class="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-start">
+
+            <!-- Column 1: Academic Affairs -->
+            <div class="flex flex-col items-center">
+              <article class="w-full rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCC0nmBATMjkC7Yhkv1ipxEiCS-A43Okuht6B5TFrZI81OVWnCEhfzAEvLOZPf4PmU4LjPb78nczlWrDWpVMShN3wyRXhURyEbLOQ8Sj-RrZTCesjICc4Uy96qm2W6jsnTI0Xt3pPCV13_yI0gkxrlN42gVSheekLpK2RgyGdCioSr2Gssytcz44ZaECRp6PA4ImYG05RwScoMlmS-gV5ov1iqTt7-g0H4M1wbinKsStZDPLmw" alt="รองประธานฝ่ายบริหารวิชาการ" class="w-16 h-16 rounded-xl object-cover border border-light-outline-variant">
+                <span class="font-label text-label-sm text-light-primary mt-1" data-design-text-token="label-sm">รองประธานสภานักเรียน</span>
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ฝ่ายบริหารวิชาการ</h3>
+                <span id="vp1-name" class="font-body text-body-md text-light-on-surface-variant">น.ส.พิชญาพร ศรีสุวรรณ</span>
+              </article>
+
+              <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAiLWqcB-HH5W1MJrnesEJbxpUvEFeja-JTTr_-v1EM8MWQ8WImgWFFtkE3AiKb1I-FMrHxe6LYBgwJUUnjEAHblEQ5HRK3PkiF3JHypPXZvuBU0GZ5-Qu5W77ITyXPkcxTEH05KiotDjjIP_V5eJLXjKCytSD0OiuzeOr288aDDjsNRZYDvvsjkVvzLIPTPP5etmlPCzTpf8iCjhkPaHGgJ84maH1vATf0dyC9oZdjwHKG7RLpyLpVAQ" alt="งานวิชาการ" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface">งานวิชาการ</span>
+                <span class="font-body text-body-md text-light-on-surface-variant">นายปุญญพัฒน์ แก้วมณี</span>
+              </article>
+
+              <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA8UcfQ-YoBzNaOx14WkOljIrdU25u7eCdTcpjCBRCM3Qc3WLIneGOLx15I-7qAad7Hz6gQqntO5McBCmz5LLW35OmgRR-XEK9DSlAEd2lzKRFfGK4p_eMaU-afjM09thO1fbuKYb6MLUqeff5PLJKHs07Hx5SivIo-mKQX-pOcZ-yIz4vDni7jvne8iEhAyhrG6Pi6fF4yI5s6R2mIorQPbkGiH46IFaXZRmuGAhrBHhMB9DY" alt="งานวัดและประเมินผล" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface">งานวัดและประเมินผล</span>
+                <span class="font-body text-body-md text-light-on-surface-variant">น.ส.ณัฐธิดา สุวรรณรัตน์</span>
+              </article>
+            </div>
+
+            <!-- Column 2: Student Affairs -->
+            <div class="flex flex-col items-center">
+              <article class="w-full rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSSKRKQPGEDG-g6p9IC4_qorLs9BOvyD_HHDHBhfHi-RjNqW9qTTbyItXDM_Jm3HdKMUW3siCZfykNtKDsDeaV7AKCEET-hlcDMylY4eRxGwDIlM5RHwuaS6D7fg-prr3tAmpdN-kcpzvoCRco0MLZf9528ESIdrrP-qd9_WFgW-fFiPHs5A1_E4mtUGtmxAqs_M1z9xVHki4fGrqrau76bgT29i496TH1iAm8oc82Tb2UCl0" alt="รองประธานฝ่ายบริหารกิจการนักเรียน" class="w-16 h-16 rounded-xl object-cover border border-light-outline-variant">
+                <span class="font-label text-label-sm text-light-secondary mt-1" data-design-text-token="label-sm">รองประธานสภานักเรียน</span>
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ฝ่ายบริหารกิจการนักเรียน</h3>
+                <span id="vp2-name" class="font-body text-body-md text-light-on-surface-variant">นายกิตติภพ จันทร์เพ็ญ</span>
+              </article>
+
+              <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBmTouNAypL-V_hig_gfNE4H4z_8GC_vflAlDqtAeXcv8JG9NtFnrGfDVk0UgSZ4EHnG3x-Rz2beZuz56zpgvWuq9RDnRScTTXvjXcLJ3D1kIdt4-ADGoXOowsT8ym_CaWWhT-u3ojirOI7KDyBgskMk8eWuY_vhXOqkaxspNHn0XF6tkMjL3DlGg3YI5JK1-9GLCxDA0XeVwnV2IOdArv5An7X9UxnaLl1suJwh-XQeJ_0LJ7rCiiYdB4" alt="งานกิจกรรมนักเรียน" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface">งานกิจกรรมนักเรียน</span>
+                <span class="font-body text-body-md text-light-on-surface-variant">น.ส.กัญญารัตน์ ชูช่วย</span>
+              </article>
+
+              <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrD5mc1WtjhWrimj6n9qO5CMoryQja0nwr0jthvqEVSsvHU3nqlOuGo3oQXsviwvz7-Wvyr1t445SEB6Lyw-DyvxCBH5tTbmYfNaFApp1ha-XBztr_15xaywXPU-nUiAA6OqFkZu_6RX6ALxUapbqz5XACC2pYhFWDbqEJ3Bk767ullZEsiDFDzWzywgIgRfe4_Pe9kfWrRmIkAu7wvnvTzORYMjZCZSdGI0tpT5DZVnqjkoi8kaKHls5hEWXrZU" alt="ผู้ช่วยงานกิจกรรมนักเรียน" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface">ผู้ช่วยงานกิจกรรมนักเรียน</span>
+                <span class="font-body text-body-md text-light-on-surface-variant">นายธีรภัทร ทองแท้</span>
+              </article>
+
+              <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0kNZ5TGCXzQnCPmt7JEg7a7rFJEYV2eZNaql32xlqI28aFs-n5yBJ2G7Y7klR4xHG15p_-fT-JhPcA5hhmjxGmTCMyvOojG-KjIq23tPE2H84dLd0ToucNlC68pq63DavkrD5uNNosqxaqbynQJ1we6Rj27CBZxo-zOB4y-WWUhB7B7wQq__hbl0JQ7RpbBBtVQ5YvdRDDmvY00_4_1HVFxrjWxIE9i6pzR6Mov3cHTWeZgROf3Rj7wPjTQ" alt="งานส่งเสริมวินัยนักเรียน" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface">งานส่งเสริมวินัยนักเรียน</span>
+                <span class="font-body text-body-md text-light-on-surface-variant">นายศุภกร รักเรียน</span>
+              </article>
+
+              <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCio1rBbgdD0kAALTH8_s9n93viKevNqXLaWHnBxF-JtSHYDaNNi5P7E8hM4WuYFP8MGaRzLgwJgI6H387HGBIabAOxpXVZ1k6nu1Aah1aq0TuSvFbkoanSSD0XM1fHxmEKJPwVrAiVE-vZu93UuXntxNQM_tPrTkWTPeIdNGOoP9Amz-MHczg9OxRP5SH8Hux10SKchFPxPq1uacowyUX1ap4Ohk77pjdEUOQXFdmOdQbbzZzN" alt="งานระดับชั้น" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface">งานระดับชั้น</span>
+                <span class="font-body text-body-md text-light-on-surface-variant">น.ส.พิมพ์ชนก มีสุข</span>
+              </article>
+            </div>
+
+            <!-- Column 3: Budget Affairs -->
+            <div class="flex flex-col items-center">
+              <article class="w-full rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBPLki2y6c_tRgBIkI-vnBXxyPQChlprDM5NHXe6RMUjVCLT8IGslHtIaS-OM2nEXzcuQapyMMiVAQ-Y7q50V7ZWuMfCo2pSug9KObOO9h8QpTEywyVha5OJ6PtUClBR6lSouKGQGSpeMTmgU1993glFHcbOjbM55I6mmCqJtxLPpTiErESSK4fT9jTYugvOumTuOgcVhns_lsWNS5rX5P96VjzPXWRxa_7T_b7yuAY2ONIZdNqKFVm5Elf" alt="รองประธานฝ่ายบริหารงบประมาณ" class="w-16 h-16 rounded-xl object-cover border border-light-outline-variant">
+                <span class="font-label text-label-sm text-success mt-1" data-design-text-token="label-sm">รองประธานสภานักเรียน</span>
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ฝ่ายบริหารงบประมาณ</h3>
+                <span class="font-body text-body-md text-light-on-surface-variant">น.ส.สุพิชญา ทองดี</span>
+              </article>
+
+              <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA6NfFYHKxc4Q934usAGW9OrRr6m0zS2ACsIPm6OVHgYZTfPUmr5uwiVDnk3J706-y6SC4WJob1_FKhruRsUGbIA1vM-6RfMg6ks_9fe3Qm5stRTjfS96yoDOL0gpR1W6pM2bVHjdlNL7LD3T1cpLBByLD4X1EddQSy_D-h7wLv4tjBRUveidYxY2P-rhGFLcXI4NXa8EJT0EvprY-YYdBrhGCNWb-3UHpUZ4yt6srda0dDsIGOEeg0" alt="งานงบประมาณ" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface">งานงบประมาณ</span>
+                <span class="font-body text-body-md text-light-on-surface-variant">น.ส.อรปรียา แก้วใส</span>
+              </article>
+
+              <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBveGlprLMnadh3rCaFn6RJSuTSDzmCuKRI0WnM4byK1oxsRNeQzHQtOIntCiWsUlkXbiFbf8oJXAURToxhY4bPqdW0d2aJQXI45oegS-yymI7gdGbJjnqio9EfGEF68EHB8bwNh6m7p2kQOI7n1UFER2uei28RC1LbpgXRvkPEp74HQbnq8GWbqVhOG5KP1gOrNWncbWB6evLLA-XMUthrW4Av_ToN1TSHTbuqfscAXdU1T0_x6yM" alt="งานพัสดุและครุภัณฑ์" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface">งานพัสดุและครุภัณฑ์</span>
+                <span class="font-body text-body-md text-light-on-surface-variant">นายพีรพล สงวนสิทธิ์</span>
+              </article>
+            </div>
+
+            <!-- Column 4: General Affairs -->
+            <div class="flex flex-col items-center">
+              <article class="w-full rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrC5kS-F86QsAQAjzdGGYqHyYxYFA1udj-ZcNgbpZTB85CokzzgChZ3P-xoAnZ6xrsSQf74uN6kF-UVkqDY-u4hz8hyr6p0PGOSJWOEv_Q6l8spWCPg7EKoHKsfdBA_cVTEzKyQjKZ0hzu-Bai8m3yzBoFyoJV33uE-bDGQPFtYKY0rXPfVgDnGyNGGogWdLBrXpofPiwCazw8aTpLu4zJw104t3RYXs-oGbNQpgx80poyGSHC7EKelrkjOnNw" alt="รองประธานฝ่ายบริหารทั่วไป" class="w-16 h-16 rounded-xl object-cover border border-light-outline-variant">
+                <span class="font-label text-label-sm text-light-primary mt-1" data-design-text-token="label-sm">รองประธานสภานักเรียน</span>
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ฝ่ายบริหารทั่วไป</h3>
+                <span class="font-body text-body-md text-light-on-surface-variant">นายวรพล จันทร์เพ็ญ</span>
+              </article>
+
+              <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA31l-BCcHwiVgOgSpLeaWHUnlCxjBtRQ-tmVOFmTHYvX--A37nhHa8QxhQ5gWG2T8S5J8b8c-4xkjuq-zkmnapaT8P6q2oR9TSu1QIM9UQG_X01cJPVsmpFbhcFsuPZUoITccYfMlvRHKXk2aezccw_wavPtv153_0lrdZ3cOi3BId2lsImeNrmmjYlLOD49dRcrH51JiAPiqiFTWzemL3FSsmv1viEEb5iQDTkftHiPu4Zw" alt="งานประชาสัมพันธ์" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface">งานประชาสัมพันธ์</span>
+                <span class="font-body text-body-md text-light-on-surface-variant">น.ส.ศศิธร ปานแก้ว</span>
+              </article>
+
+              <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBx0iSb9zVW_rK4p5SyW1QYVKLQxyF-pXbY3f6zMmPtdSBMKnL1-cSX2feaBiAgPlhyj8zS03UoRMpISCVmxCNglEAcdnRCrVhVWYqFQR-vzXB3bLg53mpz-9tPWmrGQ-xnbHmQXysPE_jj6FdsILhDiQL4zrdYuE-7TH10AHaQHUTCcKuvnUbKzgfIPBBz5blRlnMAa63qPlQrBa_-a22yBYjgkx8Z6sGDV-D2GUwfbWWLzYmQbnEw6w" alt="งานสวัสดิการ" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface">งานสวัสดิการ</span>
+                <span class="font-body text-body-md text-light-on-surface-variant">น.ส.กัญญาพัชร รักไทย</span>
+              </article>
+
+              <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDB6ujLf009V7jMqlx9M4gxPVrPUAobm4WGM55_0oY_NvzKu-P23LJhKs6R499_OdEfCePwm0toZ_k4kDt01C6P8MrvK3Gqx9lDyCo-ofQEhZOaebCcbyS6duxAczxDRUssvv3YMYpaQaYTN8ywxqB9ITYSYTFFqKpZn5f1j2GX71LlFb1SyRsfJrqGIBsSAf2fcKVEkYnRnfyP9ochG18HiN6hKc4Ma2ZBo3KBqUMe0qsfnqa_Ra8odSE" alt="งานอาคารสถานที่และสิ่งแวดล้อม" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface">งานอาคารสถานที่และสิ่งแวดล้อม</span>
+                <span class="font-body text-body-md text-light-on-surface-variant">นายภานุพงศ์ รัตนพันธ์</span>
+              </article>
+
+              <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrApuvPjelSGeNVe4-kwocA6tZcVlSAloaAuF129AvWpDLuqOXwaClOXbuF4UhQkd02IewZn6AVI3nV4Rvr0YhT2UIDvL3X6yp98qIi8oDcHXFJzfCJShm4YYlG8n4GdcmNtX04RZ1XJD7VglSxyUxavnhqS3aNz_7BI_nxomS5TdxqVEJz2UoX_Qpa_yhOd8s8x-lCcDHmms7IgcFPVIO8qMA0FxHFEGEsSNpCF7QgbJpDd9pPNupRVh1M2JdByTQ" alt="ผู้ช่วยงานอาคารสถานที่และสิ่งแวดล้อม" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface">ผู้ช่วยงานอาคารสถานที่และสิ่งแวดล้อม</span>
+                <span class="font-body text-body-md text-light-on-surface-variant">นายณัฐวุฒิ ชูเชิด</span>
+              </article>
+
+              <div class="w-0.5 h-4 bg-light-outline" aria-hidden="true"></div>
+
+              <article class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-sm flex flex-col items-center text-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBbuiRPF9cwa5-XN7I2paJn0aQXtHUxPwkG7bezzJdNDmzW7Y1yaSYCMZ_LSlSgdlz7gBUUEHJHg9_D1y8uzAPyUAEMWYRY7QcD3kvt_P_5IGSq4RsMKdx5YbqkXIM3KOVSYNUrNBfhXSQEg6dGTBneD3yyZjaVdh5a0WvV32tEgTusjuDlAxMlEKdWmyflR7LE3FxL-SsU9dl6RwLtHldW6-m8zAJuJfnJEjiP11YmKwLkcl1Px47s" alt="งานโสตทัศนูปกรณ์และเทคโนโลยี" class="w-12 h-12 rounded-lg object-cover border border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface">งานโสตทัศนูปกรณ์และเทคโนโลยี</span>
+                <span class="font-body text-body-md text-light-on-surface-variant">นายธนวัฒน์ ใจดี</span>
+              </article>
+            </div>
+
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Mobile Footer -->
-    <footer class="bg-light-surface-container-low border-t border-light-outline-variant px-page-margin py-gutter-lg flex flex-col items-center text-center gap-gutter-sm">
-      <img src="https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj" alt="ตราสภานักเรียน" class="w-10 h-10 object-contain">
-      <p class="font-title text-title-md text-light-secondary" data-design-text-token="title-md">Y.P. Student Council</p>
-      <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">โรงเรียนย่านตาขาวรัฐชนูปถัมภ์</p>
+    <!-- Shared Shell Footer -->
+    <footer class="bg-light-surface-container-low border-t border-light-outline-variant py-section-sm">
+      <div class="max-w-[1200px] mx-auto px-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj" alt="ตราสภานักเรียน" class="w-12 h-12 object-contain">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-title text-title-md text-light-secondary" data-design-text-token="title-md">Y.P. Student Council</span>
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">คณะกรรมการสภานักเรียน โรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="#contact" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">ติดต่อสภาฯ</a>
+          <a href="#faq" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">คำถามที่พบบ่อย</a>
+          <a href="#gallery" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">คลังภาพ Google Drive</a>
+          <a href="#admin" class="font-label text-label-lg text-light-secondary hover:underline">สำหรับผู้ดูแลระบบ</a>
+        </div>
+      </div>
     </footer>
   </div>
-
-  <script>
-    function toggleMobileMenu() {
-      const m = document.getElementById('mobile-menu');
-      m.classList.toggle('hidden');
-      m.classList.toggle('flex');
-    }
-  </script>
-
 
 </body></html>

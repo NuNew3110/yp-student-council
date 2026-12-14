@@ -227,29 +227,71 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
-      <!-- Mobile Quick Categories (2x2 Grid) -->
-      <section class="px-page-margin flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between">
-          <h2 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">บริการหลัก</h2>
-          <a href="#all" class="font-label text-label-lg text-light-primary" data-design-text-token="label-lg">ทั้ง 11 หมวด</a>
+      <!-- Mobile: all 11 council services -->
+      <section id="categories" class="px-page-margin flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">บริการทั้ง 11 หมวด</h2>
+            <p class="mt-1 font-body text-body-sm text-light-on-surface-variant">เลือกบริการที่ต้องการใช้งาน</p>
+          </div>
+          <span class="shrink-0 rounded-full bg-light-surface-variant px-3 py-1 font-label text-label-sm text-light-primary">11 บริการ</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
-          <a href="#voting" class="rounded-xl bg-light-surface-variant border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="grid grid-cols-2 gap-gutter-sm items-stretch">
+          <a href="/activities" class="min-h-[112px] rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">event</span>
+            <span class="font-title text-title-md text-light-on-surface">กิจกรรม</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">ข่าวสารและกิจกรรมของสภา</span>
+          </a>
+          <a href="/organization" class="min-h-[112px] rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-secondary text-headline-md" aria-hidden="true">groups</span>
+            <span class="font-title text-title-md text-light-on-surface">โครงสร้างสภาฯ</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">คณะกรรมการและฝ่ายต่าง ๆ</span>
+          </a>
+          <a href="/calendar" class="min-h-[112px] rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">calendar_month</span>
+            <span class="font-title text-title-md text-light-on-surface">ปฏิทินกิจกรรม</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">กำหนดการและวันสำคัญ</span>
+          </a>
+          <a href="/past-activities" class="min-h-[112px] rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-secondary text-headline-md" aria-hidden="true">history</span>
+            <span class="font-title text-title-md text-light-on-surface">กิจกรรมที่ผ่านมา</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">ย้อนดูกิจกรรมที่ดำเนินการแล้ว</span>
+          </a>
+          <a href="/gallery" class="min-h-[112px] rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">photo_library</span>
+            <span class="font-title text-title-md text-light-on-surface">คลังภาพ (Drive)</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">ภาพกิจกรรมและอัลบั้ม</span>
+          </a>
+          <a href="/policies" class="min-h-[112px] rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-secondary text-headline-md" aria-hidden="true">assignment</span>
+            <span class="font-title text-title-md text-light-on-surface">นโยบายและแผนงาน</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">แนวทางและแผนการดำเนินงาน</span>
+          </a>
+          <a href="/achievements" class="min-h-[112px] rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">emoji_events</span>
+            <span class="font-title text-title-md text-light-on-surface">ผลงานสภาฯ</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">ผลงานและผลสำเร็จ</span>
+          </a>
+          <a href="/feedback" class="min-h-[112px] rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-secondary text-headline-md" aria-hidden="true">campaign</span>
+            <span class="font-title text-title-md text-light-on-surface">เสนอความคิดเห็น</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">ส่งข้อเสนอแนะและแจ้งปัญหา</span>
+          </a>
+          <a href="/online-voting" class="min-h-[112px] rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
             <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">how_to_vote</span>
-            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">โหวตออนไลน์</span>
+            <span class="font-title text-title-md text-light-on-surface">โหวตออนไลน์</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">ร่วมแสดงความคิดเห็นผ่านการโหวต</span>
           </a>
-          <a href="#policies" class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
-            <span class="material-symbols-outlined text-light-secondary text-headline-md" aria-hidden="true">track_changes</span>
-            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">นโยบายและแผนงาน</span>
+          <a href="/faq" class="min-h-[112px] rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-secondary text-headline-md" aria-hidden="true">help</span>
+            <span class="font-title text-title-md text-light-on-surface">คำถามที่พบบ่อย</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">ค้นหาคำตอบเกี่ยวกับสภานักเรียน</span>
           </a>
-          <a href="#feedback" class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
-            <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">campaign</span>
-            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">เสนอความเห็น</span>
-          </a>
-          <a href="#calendar" class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
-            <span class="material-symbols-outlined text-light-secondary text-headline-md" aria-hidden="true">calendar_month</span>
-            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ปฏิทินกิจกรรม</span>
+          <a href="/contact" class="min-h-[112px] rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">contact_support</span>
+            <span class="font-title text-title-md text-light-on-surface">ติดต่อเรา</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">ช่องทางติดต่อสภานักเรียน</span>
           </a>
         </div>
       </section>

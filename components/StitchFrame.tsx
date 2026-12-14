@@ -1573,7 +1573,7 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
  const heading=hub.querySelector<HTMLElement>("[data-yp-voting-heading]");
  const back=hub.querySelector<HTMLButtonElement>("[data-yp-voting-back]");
  const voteSection=main.querySelector<HTMLElement>("[data-yp-voting-section]")||main.querySelector("#vote-form")?.closest("section") as HTMLElement|null;
- const detailView=voteSection?.parentElement||voteSection;
+ const detailView=voteSection;
  if(!polls.some(p=>p.id===state.__ypSelectedPollId)){
   state.__ypSelectedPollId=undefined;
   state.__ypVotingView="list";

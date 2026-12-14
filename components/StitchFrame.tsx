@@ -8,7 +8,7 @@ import { auth, db, firebaseApp, googleProvider } from "@/lib/firebase";
 const ACADEMIC_YEAR_PATTERN = /^25\d{2}$/;
 
 const routeByAnchor: Record<string, string> = {
-  top: "/", categories: "/#categories", activities: "/activities", all: "/activities", announcements: "/announcements", news: "/announcements", projects: "/projects", "project-tracking": "/projects",
+  top: "/", categories: "/#categories", activities: "/activities", all: "/#categories", announcements: "/announcements", news: "/announcements", projects: "/projects", "project-tracking": "/projects",
   voting: "/online-voting", organization: "/organization", contact: "/contact",
   calendar: "/calendar", "past-activities": "/past-activities", gallery: "/gallery",
   policies: "/policies", achievements: "/achievements", faq: "/faq",
@@ -476,7 +476,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       anchor.addEventListener("click", (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (isHashLink) {
-          if (pageKey === "home" && href === "#top") return;
+          if (pageKey === "home" && (href === "#top" || href === "#categories")) return;
           const destination = routeByAnchor[href.slice(1)];
           if (!destination) return;
           event.preventDefault(); navigateTopLevel(doc, destination); return;

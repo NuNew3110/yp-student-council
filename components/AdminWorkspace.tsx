@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Archive, Contact, LayoutDashboard, MessageSquare, Newspaper, PanelsTopLeft, Palette, Target, Type, Users, Vote, type LucideIcon } from "lucide-react";
+import { Archive, Contact, LayoutDashboard, MessageSquare, Newspaper, PanelsTopLeft, Palette, Type, Users, Vote, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 import AdminDashboardManager from "@/components/AdminDashboardManager";
 import AdminNewsManager from "@/components/AdminNewsManager";
-import AdminProjectsManager from "@/components/AdminProjectsManager";
 import AdminVotingManager from "@/components/AdminVotingManager";
 import AdminOrganizationManager from "@/components/AdminOrganizationManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
@@ -16,15 +15,14 @@ import AdminContactManager from "@/components/AdminContactManager";
 import AdminFeedbackManager from "@/components/AdminFeedbackManager";
 import AdminArchiveManager from "@/components/AdminArchiveManager";
 
-type Section = "dashboard" | "news" | "projects" | "voting" | "organization" | "pages" | "text-editor" | "branding" | "contact" | "feedback" | "archive";
+type Section = "dashboard" | "news" | "voting" | "organization" | "pages" | "text-editor" | "branding" | "contact" | "feedback" | "archive";
 
 const sections: { id: Section; label: string; short: string; description: string; icon: LucideIcon }[] = [
   { id: "dashboard", icon: LayoutDashboard, label: "ภาพรวมระบบ", short: "ภาพรวม", description: "ติดตามสถานะข้อมูลและงานที่ต้องดำเนินการจากฐานข้อมูลจริง" },
   { id: "news", icon: Newspaper, label: "ข่าวสารและกิจกรรม", short: "ข่าว/กิจกรรม", description: "สร้าง แก้ไข และกำหนดเวลาเผยแพร่ข่าวสารและกิจกรรม" },
-  { id: "projects", icon: Target, label: "โครงการและความคืบหน้า", short: "โครงการ", description: "จัดการโครงการและอัปเดตความคืบหน้าจากข้อมูลจริง" },
   { id: "voting", icon: Vote, label: "จัดการระบบโหวต", short: "โหวต", description: "สร้างหัวข้อ กำหนดตัวเลือก และควบคุมช่วงเวลาโหวต" },
   { id: "organization", icon: Users, label: "โครงสร้างและสมาชิก", short: "สมาชิก", description: "จัดการทำเนียบกรรมการแยกตามตำแหน่ง ฝ่าย และปีการศึกษา" },
-  { id: "pages", icon: PanelsTopLeft, label: "จัดการหน้าเนื้อหา", short: "หน้าเว็บ", description: "จัดการนโยบาย คลังภาพ ปฏิทิน ผลงาน FAQ ข้อความ ตรา และช่องทางติดต่อ" },
+  { id: "pages", icon: PanelsTopLeft, label: "จัดการหน้าเนื้อหา", short: "หน้าเว็บ", description: "จัดการนโยบายและแผนงาน คลังภาพ ปฏิทิน ผลงาน FAQ ข้อความ ตรา และช่องทางติดต่อ" },
   { id: "feedback", icon: MessageSquare, label: "ข้อเสนอแนะนักเรียน", short: "ข้อเสนอแนะ", description: "ตรวจสอบ รับเรื่อง มอบหมาย และติดตามการตอบกลับ" },
   { id: "archive", icon: Archive, label: "ปีการศึกษาและสำรองข้อมูล", short: "คลังข้อมูล", description: "ตั้งค่าปีการศึกษา จัดการผู้ดูแล และสำรองข้อมูล" },
 ];
@@ -36,7 +34,7 @@ const pageTools: { id: Extract<Section, "pages" | "text-editor" | "branding" | "
   { id: "contact", label: "ช่องทางติดต่อ", icon: Contact },
 ];
 
-const pageToolDetails: Record<Exclude<Section, "dashboard" | "news" | "projects" | "voting" | "organization" | "feedback" | "archive">, { label: string; short: string; description: string }> = {
+const pageToolDetails: Record<Exclude<Section, "dashboard" | "news" | "voting" | "organization" | "feedback" | "archive">, { label: string; short: string; description: string }> = {
   pages: { label: "จัดการหน้าเนื้อหา", short: "หน้าเว็บ", description: "จัดการนโยบาย คลังภาพ ปฏิทิน ผลงาน และคำถามที่พบบ่อย" },
   "text-editor": { label: "แก้ไขข้อความหน้าเว็บไซต์", short: "ข้อความ", description: "แก้ไขข้อความที่แสดงบนหน้าเว็บไซต์ โดยไม่ต้องแก้ไขโค้ดหรือเปลี่ยนรูปแบบหน้าเว็บ" },
   branding: { label: "ตราและโทนสีเว็บไซต์", short: "ตรา/โทนสี", description: "จัดการตราสัญลักษณ์และชุดสีประจำเว็บไซต์" },
@@ -123,7 +121,6 @@ export default function AdminWorkspace({ section }: { section: Section }) {
 
           {active === "dashboard" && <AdminDashboardManager />}
           {active === "news" && <AdminNewsManager />}
-          {active === "projects" && <AdminProjectsManager />}
           {active === "voting" && <AdminVotingManager />}
           {active === "organization" && <AdminOrganizationManager />}
           {active === "pages" && <AdminPagesManager />}

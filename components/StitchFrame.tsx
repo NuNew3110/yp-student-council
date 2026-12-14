@@ -308,6 +308,11 @@ function installSharedMotionStyles(doc: Document) {
     section[aria-label="แบนเนอร์ประชาสัมพันธ์"] {
       position: relative;
       isolation: isolate;
+      box-sizing: border-box;
+      width: calc(100% - 64px);
+      max-width: 1080px;
+      margin-left: auto;
+      margin-right: auto;
     }
     section[aria-label="แบนเนอร์ประชาสัมพันธ์"]::before {
       content: "";
@@ -323,8 +328,25 @@ function installSharedMotionStyles(doc: Document) {
     }
     section[aria-label="แบนเนอร์ประชาสัมพันธ์"] > div {
       position: relative;
+      width: 100%;
+      max-width: 100%;
       box-shadow: 0 14px 38px rgba(148, 0, 125, .13), 0 0 24px rgba(217, 54, 217, .10);
       animation: ypSoftGlow 6s ease-in-out infinite;
+    }
+    section[aria-label="แบนเนอร์ประชาสัมพันธ์"] img {
+      max-height: 420px;
+      object-fit: contain;
+    }
+    @media (max-width: 1023px) {
+      section[aria-label="แบนเนอร์ประชาสัมพันธ์"] {
+        width: calc(100% - 32px);
+        max-width: 520px;
+        padding-left: 0;
+        padding-right: 0;
+      }
+      section[aria-label="แบนเนอร์ประชาสัมพันธ์"] img {
+        max-height: 260px;
+      }
     }
     #yp-shared-footer {
       position: relative;

@@ -69,6 +69,8 @@ function applyCouncilIdentity(doc: Document, academicYear = doc.documentElement.
   if (!doc.body) return;
   const replacements: [string, string][] = [
     ["Y.P. Student Council", "SCYP STUDENT COUNCIL"],
+    ["Y.P. Council", "SCYP STUDENT COUNCIL"],
+    ["Y.P. Conucil", "SCYP STUDENT COUNCIL"],
     ...(academicYear ? [["รุ่นปีล่าสุด", "สภานักเรียน ปีการศึกษา " + academicYear] as [string, string]] : []),
     ["สภานักเรียน ร.ร.ย่านตาขาวรัฐชนูปถัมภ์", "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"],
     ["สภานักเรียน ร.ร.ย่านตาขาวฯ", "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"],
@@ -139,10 +141,11 @@ function applyCouncilIdentity(doc: Document, academicYear = doc.documentElement.
 function normalizeCouncilHeader(doc: Document) {
   const logo = doc.querySelector<HTMLImageElement>('header img[alt*="ตราสภานักเรียน"]');
   const brandLink = logo?.closest("a");
-  const brandLines = brandLink?.querySelectorAll<HTMLElement>("span");
-  if (brandLines && brandLines.length >= 2) {
+  const mobileBrand = logo?.parentElement?.querySelector<HTMLElement>("div.flex.flex-col");
+  const brandLines = brandLink?.querySelectorAll<HTMLElement>("span") ?? mobileBrand?.querySelectorAll<HTMLElement>("span");
+  if (brandLines && brandLines.length >= 1) {
     brandLines[0].textContent = "SCYP STUDENT COUNCIL";
-    brandLines[1].textContent = "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์";
+    if (brandLines.length >= 2) brandLines[1].textContent = "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์";
     brandLines[0].style.fontFamily = "'Noto Sans Thai', sans-serif";
     brandLines[0].style.fontWeight = "700";
     brandLines[0].style.lineHeight = "1.25";

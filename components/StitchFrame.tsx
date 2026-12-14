@@ -1326,15 +1326,15 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
   const policyTemplate = doc.querySelector<HTMLElement>('article[data-component-id="card-policy"]');
   const policyList = policyTemplate?.parentElement;
   if (policyTemplate && policyList) {
-    let progressHeading = doc.getElementById("project-progress-heading");
-    if (!progressHeading) {
-      progressHeading = doc.createElement("h2");
-      progressHeading.id = "project-progress-heading";
-      progressHeading.className = "font-title text-title-lg font-bold text-light-secondary";
-      progressHeading.textContent = "นโยบายประจำปีการศึกษา " + selectedYear;
-      policyList.parentElement?.insertBefore(progressHeading, policyList);
+    let policyHeading = doc.getElementById("policy-list-heading");
+    if (!policyHeading) {
+      policyHeading = doc.createElement("h2");
+      policyHeading.id = "policy-list-heading";
+      policyHeading.className = "mb-1 font-title text-title-lg font-bold text-light-secondary";
+      policyHeading.textContent = "นโยบายประจำปีการศึกษา " + selectedYear;
+      policyList.parentElement?.insertBefore(policyHeading, policyList);
     } else {
-      progressHeading.textContent = "นโยบายประจำปีการศึกษา " + selectedYear;
+      policyHeading.textContent = "นโยบายประจำปีการศึกษา " + selectedYear;
     }
     policyList.style.display = "grid";
     policyList.style.gridTemplateColumns = "repeat(auto-fit, minmax(min(100%, 320px), 1fr))";

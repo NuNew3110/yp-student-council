@@ -96,9 +96,9 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
           </span>
         </div>
         <div className="scyp-mobile-actions">
-          <Link href="/contact" className="scyp-mobile-line">LINE OA</Link>
+          <Link href="/contact" className="scyp-mobile-line">ช่องทางติดต่อ</Link>
           <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "ปิดเมนู" : "เปิดเมนู"} aria-expanded={menuOpen} className="scyp-mobile-menu-button">
-            <span className="material-symbols-outlined" aria-hidden="true">menu</span>
+            <span aria-hidden="true" style={{ display: "inline-flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: "4px", width: "22px", height: "22px" }}><span style={{ display: "block", width: "19px", height: "2px", borderRadius: "999px", background: "currentColor" }} /><span style={{ display: "block", width: "19px", height: "2px", borderRadius: "999px", background: "currentColor" }} /><span style={{ display: "block", width: "19px", height: "2px", borderRadius: "999px", background: "currentColor" }} /></span>
           </button>
         </div>
       </header>

@@ -192,12 +192,7 @@ function normalizeCouncilHeader(doc: Document) {
     }
   }
 
-  // Remove duplicate year/name badges; the brand itself is the only header identity.
-  doc.querySelectorAll<HTMLElement>("header span.inline-flex.items-center.rounded-full").forEach((badge) => {
-    if (/สภานักเรียน ปีการศึกษา|รุ่นปีล่าสุด|SCYP STUDENT COUNCIL|ปีการศึกษา\s+25\d{2}/.test(badge.textContent || "")) {
-      badge.remove();
-    }
-  });
+  // Preserve the shared desktop academic-year pill; its text is updated from settings/global.
 
   // Remove the standalone academic-year label beside the mobile brand.
   doc.querySelectorAll<HTMLElement>("header span.font-mono").forEach((label) => {
@@ -503,18 +498,18 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
 
   const activeAnchorByPage: Record<string, string> = {
     home: "top", activities: "activities", announcements: "activities",
-    "project-tracking": "projects", projects: "projects", policies: "projects",
-    "online-voting": "voting", voting: "voting", organization: "categories",
-    contact: "contact", feedback: "categories", calendar: "activities",
-    "past-activities": "activities", gallery: "categories",
-    achievements: "categories", faq: "categories"
+    "project-tracking": "", projects: "", policies: "policies",
+    "online-voting": "voting", voting: "voting", organization: "",
+    contact: "", feedback: "", calendar: "activities",
+    "past-activities": "activities", gallery: "",
+    achievements: "", faq: ""
   };
   const mobileActiveAnchorByPage: Record<string, string> = {
     ...activeAnchorByPage, organization: "organization", feedback: "feedback"
   };
 
   const setActiveNavigation = () => {
-    const active = (isMobile ? mobileActiveAnchorByPage : activeAnchorByPage)[pageKey] || "categories";
+    const active = (isMobile ? mobileActiveAnchorByPage : activeAnchorByPage)[pageKey] ?? "categories";
     doc.querySelectorAll<HTMLAnchorElement>('header nav a[href^="#"], nav#mobile-menu a[href^="#"]').forEach((anchor) => {
       const selected = anchor.getAttribute("href") === "#" + active;
       anchor.removeAttribute("aria-current");

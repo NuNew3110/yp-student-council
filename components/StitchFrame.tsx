@@ -2059,44 +2059,39 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    center.appendChild(sideRow);
    const stem=makeLine("h-8 w-px bg-[#b65a9b]");center.appendChild(stem);
    const divisions=["ฝ่ายบริหารวิชาการ","ฝ่ายบริหารกิจการนักเรียน","ฝ่ายบริหารงบประมาณ","ฝ่ายบริหารทั่วไป"];
-   // Keep all four departments in one horizontal row on every device.
-   // On narrow phones the row can be swiped horizontally instead of wrapping.
-   const divisionScroller=doc.createElement("div");
-   divisionScroller.className="w-full overflow-x-auto overscroll-x-contain pb-3";
-   divisionScroller.setAttribute("aria-label","เลื่อนเพื่อดูทั้ง 4 ฝ่าย");
+   // Four compact columns always fit the available screen width.
    const divisionGrid=doc.createElement("div");
-   divisionGrid.className="relative grid min-w-[900px] w-full grid-cols-4 gap-3 pt-5";
+   divisionGrid.className="relative grid w-full min-w-0 grid-cols-4 gap-1 sm:gap-2 pt-4 sm:pt-5";
    const branchBar=makeLine("absolute left-[12.5%] right-[12.5%] top-0 h-px bg-[#60a5fa]");
    divisionGrid.appendChild(branchBar);
    divisions.forEach(department=>{
      const members=byDepartment(department);
      if(!members.length){const emptyColumn=doc.createElement("section");emptyColumn.className="min-w-0";divisionGrid.appendChild(emptyColumn);return;}
-     const section=doc.createElement("section");section.className="relative grid min-w-0 content-start justify-items-center gap-2";
-     const branch=makeLine("absolute left-1/2 top-[-20px] h-5 w-px bg-[#60a5fa]");
+     const section=doc.createElement("section");section.className="relative grid min-w-0 content-start justify-items-center gap-1 sm:gap-2";
+     const branch=makeLine("absolute left-1/2 top-[-16px] sm:top-[-20px] h-4 sm:h-5 w-px bg-[#60a5fa]");
      section.appendChild(branch);
-     const heading=doc.createElement("h3");heading.className="w-full rounded-xl bg-[#eaf4ff] px-2 py-2 text-center text-xs font-bold leading-relaxed text-[#1763a6] sm:text-sm";heading.textContent=department;section.appendChild(heading);
+     const heading=doc.createElement("h3");heading.className="w-full min-w-0 rounded-md sm:rounded-xl bg-[#eaf4ff] px-0.5 sm:px-2 py-1 sm:py-2 text-center text-[9px] sm:text-sm font-bold leading-tight sm:leading-relaxed text-[#1763a6] break-words";heading.textContent=department;section.appendChild(heading);
      const viceIndex=members.findIndex(member=>/รองประธาน/.test(String(member.position||"")));
      const ordered=viceIndex>0?[members[viceIndex],...members.filter((_,index)=>index!==viceIndex)]:members;
      ordered.forEach((member,index)=>{
-       if(index>0)section.appendChild(makeLine("h-3 w-px bg-[#60a5fa]"));
+       if(index>0)section.appendChild(makeLine("h-2 sm:h-3 w-px bg-[#60a5fa]"));
        const card=makeCard(member);
-       card.className="flex min-w-0 w-full flex-col items-center gap-2 rounded-xl border border-[#bfdbfe] bg-[#f4f9ff] p-2 text-center transition hover:-translate-y-0.5 hover:shadow-md";
+       card.className="flex min-w-0 w-full flex-col items-center gap-1 sm:gap-2 rounded-md sm:rounded-xl border border-[#bfdbfe] bg-[#f4f9ff] p-1 sm:p-2 text-center transition hover:-translate-y-0.5 hover:shadow-md";
        const photo=card.querySelector("img, div.size-14");
-       if(photo)photo.className="size-10 shrink-0 rounded-lg object-cover";
+       if(photo)photo.className="size-6 sm:size-10 shrink-0 rounded-md sm:rounded-lg object-cover";
        const info=card.querySelector("div.min-w-0");
        if(info)info.className="min-w-0 w-full";
        const position=card.querySelector("p");
-       if(position)position.className="text-[10px] font-semibold leading-snug text-[#1763a6]";
+       if(position)position.className="text-[8px] sm:text-[10px] font-semibold leading-tight text-[#1763a6] break-words";
        const name=card.querySelector("h3");
-       if(name)name.className="mt-1 break-words text-xs font-semibold leading-snug text-[#1e3a8a]";
+       if(name)name.className="mt-0.5 sm:mt-1 break-words text-[9px] sm:text-xs font-semibold leading-tight sm:leading-snug text-[#1e3a8a]";
        const classroom=card.querySelectorAll("p")[1];
-       if(classroom)classroom.className="mt-1 text-[10px] leading-snug text-[#64748b]";
+       if(classroom)classroom.className="mt-0.5 sm:mt-1 text-[8px] sm:text-[10px] leading-tight text-[#64748b]";
        section.appendChild(card);
      });
      divisionGrid.appendChild(section);
    });
-   divisionScroller.appendChild(divisionGrid);
-   center.appendChild(divisionScroller);
+   center.appendChild(divisionGrid);
    chart.appendChild(center);
   }
  }

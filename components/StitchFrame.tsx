@@ -1254,18 +1254,20 @@ function setAnimatedProgress(doc: Document, bar: HTMLElement, progress: number) 
   bar.style.width = Math.max(0, Math.min(100, progress)) + "%";
 }
 
-function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYear = "", availableYears: string[] = []) {
+function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYear = "", availableYears: string[] = [], policyRows: PublicRow[] = []) {
   const list = doc.querySelector<HTMLElement>("[data-yp-project-list]");
   const template = list?.querySelector<HTMLElement>("article.project-card");
   if (!list || !template) return;
 
-  const state = doc as Document & { __ypPolicySelectedYear?: string; __ypPolicyActiveYear?: string; __ypPolicyRows?: PublicRow[]; __ypPolicyAvailableYears?: string[] };
+  const state = doc as Document & { __ypPolicySelectedYear?: string; __ypPolicyActiveYear?: string; __ypPolicyRows?: PublicRow[]; __ypPolicyContentRows?: PublicRow[]; __ypPolicyAvailableYears?: string[] };
   state.__ypPolicyRows = rows;
+  state.__ypPolicyContentRows = policyRows;
   state.__ypPolicyAvailableYears = availableYears;
   const years = Array.from(new Set([
     ...availableYears,
     activeAcademicYear,
     ...rows.map((row) => String(row.academicYear || "")),
+    ...policyRows.map((row) => String(row.academicYear || "")),
   ])).filter((year) => ACADEMIC_YEAR_PATTERN.test(year)).sort((a, b) => Number(b) - Number(a));
 
   if (state.__ypPolicyActiveYear !== activeAcademicYear) {
@@ -1311,7 +1313,7 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
       yearControl.dataset.ypYearBound = "true";
       yearControl.addEventListener("change", () => {
         state.__ypPolicySelectedYear = yearControl!.value;
-        renderPolicyProjects(doc, state.__ypPolicyRows || [], state.__ypPolicyActiveYear || "", state.__ypPolicyAvailableYears || []);
+        renderPolicyProjects(doc, state.__ypPolicyRows || [], state.__ypPolicyActiveYear || "", state.__ypPolicyAvailableYears || [], state.__ypPolicyContentRows || []);
       });
     }
   }
@@ -1325,6 +1327,76 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     );
   }
 
+  const policyTemplate = doc.querySelector<HTMLElement>('article[data-component-id="card-policy"]');
+  const policyList = policyTemplate?.parentElement;
+  if (policyTemplate && policyList) {
+    policyList.style.display = "grid";
+    policyList.style.gridTemplateColumns = "repeat(auto-fit, minmax(min(100%, 320px), 1fr))";
+    policyList.style.gap = "18px";
+    policyList.querySelectorAll("[data-yp-dynamic-policy], [data-yp-policy-empty]").forEach((node) => node.remove());
+    policyTemplate.style.display = "none";
+
+    const visiblePolicies = policyRows.filter((row) => {
+      const rowYear = String(row.academicYear || "");
+      return row.visible !== false
+        && !!String(row.title || "").trim()
+        && (rowYear ? rowYear === selectedYear : selectedYear === activeAcademicYear);
+    }).sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
+
+    if (!visiblePolicies.length) {
+      const empty = doc.createElement("p");
+      empty.dataset.ypPolicyEmpty = "true";
+      empty.className = "rounded-xl border border-dashed border-light-outline-variant p-6 text-center text-sm text-light-on-surface-variant";
+      empty.textContent = "ยังไม่มีข้อมูลนโยบายในปีการศึกษานี้";
+      empty.style.gridColumn = "1 / -1";
+      policyList.appendChild(empty);
+    } else {
+      visiblePolicies.forEach((row, index) => {
+        const card = policyTemplate.cloneNode(true) as HTMLElement;
+        card.removeAttribute("data-component-id");
+        card.removeAttribute("aria-hidden");
+        card.dataset.ypDynamicPolicy = "true";
+        card.style.display = "flex";
+        card.style.flexDirection = "column";
+        card.style.gap = "12px";
+        card.style.padding = "22px";
+        card.style.borderRadius = "18px";
+        card.style.background = "#fff";
+        card.style.border = "1px solid #eadfea";
+        card.style.boxShadow = "0 8px 24px rgba(48, 18, 54, .045)";
+        card.style.animationDelay = Math.min(index * 45, 405) + "ms";
+        card.classList.add("yp-policy-card-enter");
+
+        const labels = card.querySelectorAll<HTMLElement>("span");
+        if (labels[0]) {
+          labels[0].textContent = String(row.category || row.department || "นโยบาย");
+          labels[0].style.alignSelf = "flex-start";
+        }
+        if (labels[1]) {
+          labels[1].textContent = "ปีการศึกษา " + selectedYear;
+          labels[1].style.whiteSpace = "nowrap";
+        }
+        const title = card.querySelector<HTMLElement>("h2, h3, h4");
+        if (title) {
+          title.textContent = String(row.title || "");
+          title.style.fontSize = "clamp(1.15rem, 2vw, 1.4rem)";
+          title.style.lineHeight = "1.45";
+          title.style.fontWeight = "700";
+          title.style.color = "#211C8A";
+          title.style.overflowWrap = "anywhere";
+        }
+        const description = card.querySelector<HTMLElement>("p");
+        if (description) {
+          description.textContent = String(row.description || row.summary || row.content || "");
+          description.style.fontSize = "14px";
+          description.style.lineHeight = "1.8";
+          description.style.color = "#665968";
+        }
+        policyList.appendChild(card);
+      });
+    }
+  }
+
   const visible = rows
     .filter((row) => {
       const rowYear = String(row.academicYear || "");
@@ -1334,6 +1406,9 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     })
     .sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
 
+  list.style.display = "grid";
+  list.style.gridTemplateColumns = "repeat(auto-fit, minmax(min(100%, 320px), 1fr))";
+  list.style.gap = "18px";
   list.querySelectorAll("[data-yp-dynamic-project], [data-yp-project-empty]").forEach((node) => node.remove());
   template.style.display = "none";
 
@@ -2428,7 +2503,7 @@ function hidePublicExamples(doc: Document, pageKey: string) {
     "project-tracking": ["article.project-card"],
     "past-activities": ["main > section:nth-of-type(2) article"],
     gallery: ['article[data-component-id="card-gallery"]'],
-    policies: ['article[data-component-id="card-policy"]', "article.project-card"],
+    policies: ['article[data-component-id="card-policy"]', "article.project-card", "main > section:nth-of-type(2) article"],
     achievements: ['article[data-component-id="card-achievement"]'],
     calendar: ["aside article"],
     faq: ["main details"],
@@ -2693,7 +2768,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       let publicRows:PublicRow[]=[];let projectRows:PublicRow[]=[];let publicYears:string[]=[];let faqCategories:FaqCategoryRow[]=[];
       const renderPageRows=()=>{
         if(pageKey==="policies"){
-          renderPolicyProjects(frameDoc,[...publicRows,...projectRows],activeAcademicYear,publicYears);
+          renderPolicyProjects(frameDoc,projectRows,activeAcademicYear,publicYears,publicRows);
           return;
         }
         if(pageKey==="faq")renderFaq(frameDoc,publicRows,faqCategories);else if(pageKey!=="calendar"&&pageConfig)renderPublicCards(frameDoc,pageKey,publicRows,publicYears,activeAcademicYear);

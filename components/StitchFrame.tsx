@@ -2450,11 +2450,12 @@ function installMobileLayout(doc: Document, pageKey: string) {
       menu.setAttribute("aria-label", "เมนูหลักบนมือถือ");
       menu.style.cssText = "display:none;position:sticky;top:0;z-index:39;padding:12px 14px 16px;background:#fff;border-bottom:1px solid #ead7e7;box-shadow:0 10px 24px rgba(40,10,50,.08);grid-template-columns:repeat(2,minmax(0,1fr));gap:8px";
       const links = [
-        ["/", "หน้าหลัก"], ["/activities", "กิจกรรม"], ["/projects", "ติดตามโครงการ"],
-        ["/online-voting", "โหวตออนไลน์"], ["/organization", "โครงสร้างสภาฯ"],
-        ["/calendar", "ปฏิทินกิจกรรม"], ["/past-activities", "กิจกรรมที่ผ่านมา"],
+        ["/", "หน้าหลัก"], ["/activities", "กิจกรรม"],
+        ["/organization", "โครงสร้างสภาฯ"], ["/calendar", "ปฏิทินกิจกรรม"],
+        ["/past-activities", "กิจกรรมที่ผ่านมา"], ["/gallery", "คลังภาพ"],
         ["/policies", "นโยบายและแผนงาน"], ["/achievements", "ผลงานสภาฯ"],
-        ["/gallery", "คลังภาพ"], ["/contact", "ติดต่อสภาฯ"], ["/faq", "คำถามที่พบบ่อย"]
+        ["/feedback", "เสนอความคิดเห็น"], ["/online-voting", "โหวตออนไลน์"],
+        ["/faq", "คำถามที่พบบ่อย"], ["/contact", "ช่องทางติดต่อ"]
       ];
       links.forEach(([href, label]) => {
         const link = doc.createElement("a");

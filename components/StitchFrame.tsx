@@ -2572,7 +2572,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           }
           renderHomePolicyActivities();
         }
-        if(pageKey==="online-voting"&&votingItems.length) renderVotingHub(frameDoc,votingItems,activeAcademicYear);
+        if(pageKey==="online-voting") renderVotingHub(frameDoc,votingItems,activeAcademicYear);
         renderPageRows();
       });
       const stopAcademicYears=onSnapshot(collection(firestore,"academicYears"),snapshot=>{publicYears=snapshot.docs.map(item=>String(item.id||item.data().year||item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));renderPageRows();});
@@ -2675,6 +2675,11 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         const polls=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow)).filter(p=>p.visible!==false);
         votingItems=polls;
         renderVotingHub(frameDoc,polls,activeAcademicYear);
+      },error=>{
+        console.error("[SCYP] Public voting polls could not be loaded:",error);
+        let notice=frameDoc.getElementById("yp-voting-load-error");
+        if(!notice){notice=frameDoc.createElement("p");notice.id="yp-voting-load-error";notice.setAttribute("role","alert");notice.className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700";const main=frameDoc.querySelector("main");main?.prepend(notice);}
+        notice.textContent="โหลดหัวข้อโหวตไม่สำเร็จ กรุณาลองใหม่อีกครั้งหรือติดต่อผู้ดูแลระบบ";
       }) : () => {};
       const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>{updateVotingAuthUI(frameDoc,user);if(user)showSchoolEmailRequiredModal(frameDoc,user);else{const state=frameDoc as Document & {__ypSchoolEmailModal?:HTMLElement;__ypSchoolEmailLoginPending?:boolean};if(!state.__ypSchoolEmailLoginPending){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;}}const state=frameDoc as Document & {__ypVotingPolls?:PublicRow[];__ypSelectedPollId?:string};renderActivePoll(frameDoc,(state.__ypVotingPolls||[]).find(p=>p.id===state.__ypSelectedPollId));}) : () => {};
       const stopText = onSnapshot(overridesQuery, (snapshot) => {
@@ -2718,8 +2723,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
 
   return (
     <main className="min-h-screen w-full overflow-x-auto overflow-y-hidden bg-white">
-      <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="scyp-frame-desktop hidden h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:block" />
-      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc || desktopSrc} className="scyp-frame-mobile block h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:hidden" />
+      <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="scyp-frame-desktop hidden h-[100dvh] w-full border-0 opacity-100 transition-opacity duration-700 lg:block" />
+      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc || desktopSrc} className="scyp-frame-mobile block h-[100dvh] w-full border-0 opacity-100 transition-opacity duration-700 lg:hidden" />
     </main>
   );
 }

@@ -145,7 +145,7 @@ function normalizeCouncilHeader(doc: Document) {
   if (logo) {
     logo.style.flex = "0 0 auto";
     logo.style.objectFit = "contain";
-    logo.style.width = doc.defaultView?.matchMedia("(min-width: 1024px)").matches ? "40px" : "34px";
+    logo.style.width = doc.defaultView?.matchMedia("(hover: hover) and (pointer: fine)").matches ? "40px" : "34px";
     logo.style.height = logo.style.width;
   }
 
@@ -164,7 +164,7 @@ function normalizeCouncilHeader(doc: Document) {
     brandText.style.justifyContent = "center";
     brandText.style.alignItems = "flex-start";
     brandText.style.minWidth = "0";
-    brandText.style.maxWidth = doc.defaultView?.matchMedia("(min-width: 1024px)").matches ? "360px" : "230px";
+    brandText.style.maxWidth = doc.defaultView?.matchMedia("(hover: hover) and (pointer: fine)").matches ? "360px" : "230px";
     brandText.style.gap = "2px";
   }
 
@@ -172,7 +172,7 @@ function normalizeCouncilHeader(doc: Document) {
     const english = brandLines[0];
     english.textContent = "SCYP STUDENT COUNCIL";
     english.style.fontFamily = "'Noto Sans Thai', sans-serif";
-    english.style.fontSize = doc.defaultView?.matchMedia("(min-width: 1024px)").matches ? "15px" : "11px";
+    english.style.fontSize = doc.defaultView?.matchMedia("(hover: hover) and (pointer: fine)").matches ? "15px" : "11px";
     english.style.fontWeight = "700";
     english.style.lineHeight = "1.25";
     english.style.letterSpacing = "0.01em";
@@ -183,7 +183,7 @@ function normalizeCouncilHeader(doc: Document) {
       const thai = brandLines[1];
       thai.textContent = "สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์";
       thai.style.fontFamily = "'Noto Sans Thai', sans-serif";
-      thai.style.fontSize = doc.defaultView?.matchMedia("(min-width: 1024px)").matches ? "10px" : "8px";
+      thai.style.fontSize = doc.defaultView?.matchMedia("(hover: hover) and (pointer: fine)").matches ? "10px" : "8px";
       thai.style.fontWeight = "400";
       thai.style.lineHeight = "1.35";
       thai.style.letterSpacing = "0";
@@ -207,7 +207,7 @@ function normalizeCouncilHeader(doc: Document) {
   });
 
   // Give the mobile header enough room for the two-line identity without crowding the menu button.
-  if (doc.defaultView?.matchMedia("(max-width: 1023px)").matches) {
+  if (doc.defaultView?.matchMedia("(hover: none) and (pointer: coarse)").matches) {
     const header = doc.querySelector<HTMLElement>("header");
     if (header) {
       header.style.minHeight = "60px";
@@ -2710,7 +2710,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
   }, [pageKey, mobileSrc]);
 
   return (
-    <main className="min-h-screen w-full overflow-hidden bg-white">
+    <main className="min-h-screen w-full overflow-x-auto overflow-y-hidden bg-white">
       <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="scyp-frame-desktop hidden h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:block" />
       <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc || desktopSrc} className="scyp-frame-mobile block h-[100dvh] w-full border-0 opacity-0 transition-opacity duration-700 lg:hidden" />
     </main>

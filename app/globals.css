@@ -331,3 +331,35 @@ button, a { -webkit-tap-highlight-color: transparent; }
   }
 }
 
+
+
+/* Device-based layout: desktop browsers keep desktop navigation/layout even
+   when their window is narrow; touch-first devices use the mobile version. */
+@media (hover: hover) and (pointer: fine) {
+  .admin-workspace aside {
+    display: flex !important;
+  }
+  .admin-workspace .admin-mobile-nav {
+    display: none !important;
+  }
+  .admin-workspace .admin-content {
+    height: 100%;
+    min-height: 0;
+    padding-bottom: 2rem;
+  }
+  .scyp-frame-desktop {
+    display: block !important;
+  }
+  .scyp-frame-mobile {
+    display: none !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .scyp-frame-desktop {
+    display: none !important;
+  }
+  .scyp-frame-mobile {
+    display: block !important;
+  }
+}

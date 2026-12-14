@@ -1,11 +1,10 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import AdminWorkspace from "@/components/AdminWorkspace";
 import AdminGate from "@/components/AdminGate";
 
 const adminSections = [
   "dashboard",
   "news",
-  "projects",
   "voting",
   "organization",
   "pages",
@@ -28,6 +27,7 @@ export default async function AdminSectionPage({
   params: Promise<{ section: string }>;
 }) {
   const { section } = await params;
+  if (section === "projects") redirect("/admin/pages?tab=policies");
   if (!adminSections.includes(section as AdminSection)) notFound();
 
   return (

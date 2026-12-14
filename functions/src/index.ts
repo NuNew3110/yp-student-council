@@ -550,6 +550,56 @@ export const castVote = onCall(
  * Returns only the signed-in student's own participation status for one poll.
  * No selected option or other voter's information is ever returned.
  */
+
+
+/**
+ * Deletes a closed poll and its voter participation markers.
+ * Only active administrators may perform this destructive action.
+ */
+export const deletePoll = onCall(
+  { region: "asia-southeast1", maxInstances: 5 },
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบผู้ดูแลระบบก่อนลบหัวข้อโหวต");
+    }
+
+    const adminSnapshot = await db.collection("adminMembers").doc(request.auth.uid).get();
+    if (!adminSnapshot.exists || adminSnapshot.data()?.active !== true) {
+      throw new HttpsError("permission-denied", "คุณไม่มีสิทธิ์ลบหัวข้อโหวต");
+    }
+
+    const pollId = typeof request.data?.pollId === "string" ? request.data.pollId.trim() : "";
+    if (!/^[A-Za-z0-9_-]{1,150}$/.test(pollId)) {
+      throw new HttpsError("invalid-argument", "รหัสหัวข้อโหวตไม่ถูกต้อง");
+    }
+
+    const pollRef = db.collection("polls").doc(pollId);
+    const pollSnapshot = await pollRef.get();
+    if (!pollSnapshot.exists) {
+      throw new HttpsError("not-found", "ไม่พบหัวข้อโหวตนี้");
+    }
+    if (pollSnapshot.data()?.status === "open") {
+      throw new HttpsError("failed-precondition", "กรุณาปิดรับโหวตก่อนลบหัวข้อนี้");
+    }
+
+    // Firestore does not cascade-delete subcollections when a parent document
+    // is deleted. Remove participation markers in bounded batches first.
+    let deletedVoters = 0;
+    while (true) {
+      const voterSnapshot = await pollRef.collection("voters").limit(400).get();
+      if (voterSnapshot.empty) break;
+      const batch = db.batch();
+      voterSnapshot.docs.forEach((voter) => batch.delete(voter.ref));
+      await batch.commit();
+      deletedVoters += voterSnapshot.size;
+    }
+
+    await pollRef.delete();
+    logger.info("Closed poll deleted by administrator", { pollId, deletedVoters, uid: request.auth.uid });
+    return { ok: true, deletedVoters };
+  },
+);
+
 export const getVoteStatus = onCall(
   { region: "asia-southeast1", maxInstances: 20 },
   async (request) => {

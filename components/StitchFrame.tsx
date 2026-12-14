@@ -1345,6 +1345,7 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     const visiblePolicies = policyRows.filter((row) => {
       const rowYear = String(row.academicYear || "");
       return row.visible !== false
+        && row.status !== "draft"
         && !!String(row.title || "").trim()
         && (rowYear ? rowYear === selectedYear : selectedYear === activeAcademicYear);
     }).sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
@@ -1407,6 +1408,7 @@ function renderPolicyProjects(doc: Document, rows: PublicRow[], activeAcademicYe
     .filter((row) => {
       const rowYear = String(row.academicYear || "");
       return row.visible !== false
+        && row.status !== "draft"
         && !!String(row.title || "").trim()
         && (rowYear ? rowYear === selectedYear : selectedYear === activeAcademicYear);
     })

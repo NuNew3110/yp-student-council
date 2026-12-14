@@ -153,7 +153,7 @@ function normalizeCouncilHeader(doc: Document) {
   }
 
   // Replace the right-side academic-year badge with the council identity on two lines.
-  doc.querySelectorAll<HTMLElement>('header span.inline-flex.items-center.rounded-full').forEach((badge) => {
+  doc.querySelectorAll<HTMLElement>("header span").forEach((badge) => {
     if (!/สภานักเรียน ปีการศึกษา|รุ่นปีล่าสุด|SCYP STUDENT COUNCIL/.test(badge.textContent || "")) return;
     badge.replaceChildren();
     badge.style.display = "inline-flex";
@@ -2527,6 +2527,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const localCleanups: (() => void)[] = [];
       const frameDoc = frame.contentDocument;
       if (!frameDoc) return;
+      // Normalize the visible header immediately; do not wait for Firebase listeners.
+      normalizeCouncilHeader(frameDoc);
       // Dedicated Stitch mobile screens already contain their own responsive layout and menu.
       // Keep the generic mobile patch only as a fallback when no mobile screen is supplied.
       if (frame === mobileRef.current && !mobileSrc) installMobileLayout(frameDoc, pageKey);

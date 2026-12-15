@@ -390,7 +390,7 @@ export default function AdminNewsManager() {
                 </select>
               </label>
             </div>
-            <div className="mt-5"><AdminLivePreview title={form.title} subtitle={form.type + " · สภานักเรียน"} description={form.content} imageUrl={form.coverImage} metadata={form.academicYear ? "ปีการศึกษา " + form.academicYear + (form.eventDate ? " · " + form.eventDate : "") : ""} eyebrow="ตัวอย่างการแสดงผลประกาศและกิจกรรม" /></div>
+            <div className="mt-5"><AdminLivePreview title={form.title} subtitle={form.type + " · สภานักเรียน"} description={form.content} imageUrl={form.coverImage} imageAspectRatio={form.type === "ประกาศ" ? "8 / 3" : "16 / 9"} metadata={form.academicYear ? "ปีการศึกษา " + form.academicYear + (form.eventDate ? " · " + form.eventDate : "") : ""} eyebrow="ตัวอย่างการแสดงผลประกาศและกิจกรรม" /></div>
             <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-[#eee6ef] pt-4">
               <button type="button" onClick={() => setEditorOpen(false)} className="min-h-10 rounded-xl border border-[#e7dce8] px-4 text-sm font-semibold text-[#211C8A]">ยกเลิก</button>
               <button disabled={saving} type="submit" className="min-h-10 rounded-xl bg-[#94007D] px-5 text-sm font-semibold text-white disabled:opacity-60">{saving ? "กำลังบันทึก..." : "บันทึกลงฐานข้อมูล"}</button>

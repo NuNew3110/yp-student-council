@@ -378,7 +378,7 @@ export default function AdminNewsManager() {
                 </label>
               </div>
               <div className="sm:col-span-2">
-                <ImageUploadField label={form.type === "ประกาศ" ? "ภาพประกาศ" : "ภาพกิจกรรม (ไม่บังคับ)"} value={form.coverImage} onChange={(url) => setForm({ ...form, coverImage: url })} folder={form.type === "ประกาศ" ? "announcements" : "activities"} hint={form.type === "ประกาศ" ? "ภาพจะแสดงบนบอร์ดประกาศหน้าแรก" : "เพิ่มภาพประกอบกิจกรรมได้"} />
+                <ImageUploadField label={form.type === "ประกาศ" ? "ภาพประกาศ" : "ภาพกิจกรรม (ไม่บังคับ)"} value={form.coverImage} onChange={(url) => setForm({ ...form, coverImage: url })} folder={form.type === "ประกาศ" ? "announcements" : "activities"} hint={form.type === "ประกาศ" ? "ขนาดแนะนำ 1600 × 600 px · สัดส่วน 8:3 · JPG, PNG หรือ WebP เพื่อให้พอดีกับบอร์ดประกาศหน้าแรก" : "ขนาดแนะนำ 1200 × 675 px · สัดส่วน 16:9 · JPG, PNG หรือ WebP ภาพจะแสดงแบบครอบตัดในกรอบกิจกรรม"} />
               </div>
               <label className={`${labelClass} sm:col-span-2`}>{form.type === "ประกาศ" ? "ลิงก์ปลายทาง (ไม่บังคับ)" : "ลิงก์เพิ่มเติม (ไม่บังคับ)"}
                 <input type="url" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} className={inputClass} placeholder="https://..." />

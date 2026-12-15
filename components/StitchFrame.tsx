@@ -309,8 +309,8 @@ function installSharedMotionStyles(doc: Document) {
       position: relative;
       isolation: isolate;
       box-sizing: border-box;
-      width: calc(100% - 64px);
-      max-width: 1080px;
+      width: calc(100% - 120px);
+      max-width: 1000px;
       margin-left: auto;
       margin-right: auto;
     }
@@ -334,7 +334,7 @@ function installSharedMotionStyles(doc: Document) {
       animation: ypSoftGlow 6s ease-in-out infinite;
     }
     section[aria-label="แบนเนอร์ประชาสัมพันธ์"] img {
-      max-height: 420px;
+      max-height: 360px;
       object-fit: contain;
     }
     @media (max-width: 1023px) {

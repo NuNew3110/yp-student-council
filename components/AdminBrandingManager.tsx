@@ -81,7 +81,7 @@ export default function AdminBrandingManager() {
         <p className="mt-2 text-sm leading-6 text-[#817584]">เปลี่ยนตราและชุดสีหลักได้จากหลังบ้าน โดยไม่ต้องแก้ไฟล์โค้ด ค่าที่บันทึกจะถูกใช้กับหน้า Stitch ที่เชื่อมระบบอัตลักษณ์ไว้</p>
         {loading ? <p className="py-8 text-sm text-[#817584]">กำลังโหลดค่าปัจจุบัน...</p> : (
           <form onSubmit={save} className="mt-5 grid gap-5">
-            <ImageUploadField label="ตราสภานักเรียน" value={branding.logoUrl} onChange={(url) => update("logoUrl", url)} folder="branding" hint="แนะนำภาพ PNG พื้นหลังโปร่งใส เพื่อให้ตราแสดงผลสวยงามบนทุกพื้นหลัง" />
+            <ImageUploadField label="ตราสภานักเรียน" value={branding.logoUrl} onChange={(url) => update("logoUrl", url)} folder="branding" hint="ขนาดแนะนำ 512 × 512 px · สัดส่วน 1:1 · PNG พื้นหลังโปร่งใส เพื่อให้ตราแสดงผลคมชัดและไม่ติดพื้นหลัง" />
             {branding.logoUrl && (
               <div className="flex items-center gap-4 rounded-xl border border-dashed border-[#dfd0e1] p-4">
                 <div className="grid size-20 place-items-center rounded-xl bg-[#faf8fb] p-2">

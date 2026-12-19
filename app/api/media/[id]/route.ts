@@ -17,7 +17,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         "Content-Disposition": "inline",
       },
     });
-  } catch {
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "Unknown error";
+    const safeDetail = detail.replace(/(client_secret|refresh_token|access_token)\s*[:=]\s*[^\s,;&]+/gi, "$1=[redacted]").slice(0, 400);
+    console.error("[media] Drive image request failed:", safeDetail);
     return new NextResponse("Image unavailable", { status: 404 });
   }
 }

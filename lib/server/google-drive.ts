@@ -48,18 +48,49 @@ export async function verifyActiveAdmin(request: Request) {
 }
 
 async function getAccessToken() {
-  if (cachedAccessToken && Date.now() < tokenExpiresAt - 60_000) return cachedAccessToken;
+  if (cachedAccessToken && Date.now() < tokenExpiresAt - 60_000) {
+    return cachedAccessToken;
+  }
+
   const body = new URLSearchParams({
     client_id: requiredEnv("GOOGLE_DRIVE_CLIENT_ID"),
     client_secret: requiredEnv("GOOGLE_DRIVE_CLIENT_SECRET"),
     refresh_token: requiredEnv("GOOGLE_DRIVE_REFRESH_TOKEN"),
     grant_type: "refresh_token",
   });
+
   const response = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store",
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+    cache: "no-store",
   });
-  const result = await response.json() as { access_token?: string; expires_in?: number };
-  if (!response.ok || !result.access_token) throw new Error("เชื่อมต่อ Google Drive ไม่สำเร็จ");
+
+  let result: {
+    access_token?: string;
+    expires_in?: number;
+    error?: unknown;
+  };
+
+  try {
+    result = await response.json() as typeof result;
+  } catch {
+    throw new Error(
+      Google OAuth token response was invalid (HTTP ${response.status}),
+    );
+  }
+
+  if (!response.ok || !result.access_token) {
+    const code =
+      typeof result.error === "string" && /^[a-z_]+$/.test(result.error)
+        ? result.error
+        : "unknown";
+
+    throw new Error(
+      Google OAuth token exchange failed (HTTP ${response.status}; ${code}),
+    );
+  }
+
   cachedAccessToken = result.access_token;
   tokenExpiresAt = Date.now() + (result.expires_in || 3600) * 1000;
   return cachedAccessToken;

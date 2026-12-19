@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import {
+  getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from "firebase/auth";
@@ -19,6 +21,7 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!auth) return;
+    getRedirectResult(auth).catch(() => undefined);
     return onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       if (!nextUser) {
@@ -54,6 +57,15 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
+      const code = (error as { code?: string })?.code;
+      if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch {
+          // fall through to the generic message below
+        }
+      }
       setMessage(error instanceof Error ? error.message : "เข้าสู่ระบบไม่สำเร็จ");
     }
   }

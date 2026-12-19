@@ -183,7 +183,11 @@ export async function uploadImage(file: File, folderKey: string) {
   };
 }
 
-export async function getPickerAccessToken() {\n  return getAccessToken();\n}\n\nexport async function getDriveImage(fileId: string) {
+export async function getPickerAccessToken() {
+  return getAccessToken();
+}
+
+export async function getDriveImage(fileId: string) {
   const metadataResponse = await driveRequest(`files/${encodeURIComponent(fileId)}?fields=id,mimeType,name`);
   const metadata = await metadataResponse.json() as { mimeType?: string; name?: string };
   const mediaResponse = await driveRequest(`files/${encodeURIComponent(fileId)}?alt=media`);

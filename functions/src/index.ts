@@ -3,6 +3,7 @@ import { getFirestore, Timestamp, FieldValue } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
+import { buildNextVoteTally, normalizeSchoolEmail } from "./voting-utils";
 
 if (getApps().length === 0) initializeApp();
 
@@ -459,11 +460,10 @@ export const castVote = onCall(
       throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน");
     }
 
-    const email = String(request.auth.token.email || "").trim().toLowerCase();
-    if (
-      request.auth.token.email_verified !== true ||
-      !email.endsWith("@yantakao.ac.th")
-    ) {
+    let email: string;
+    try {
+      email = normalizeSchoolEmail(request.auth.token.email, request.auth.token.email_verified);
+    } catch {
       throw new HttpsError(
         "permission-denied",
         "ระบบนี้อนุญาตเฉพาะบัญชีอีเมลโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)",
@@ -472,18 +472,13 @@ export const castVote = onCall(
 
     const pollId = typeof request.data?.pollId === "string" ? request.data.pollId.trim() : "";
     const optionIndex = request.data?.optionIndex;
-    if (
-      !/^[A-Za-z0-9_-]{1,150}$/.test(pollId) ||
-      !Number.isInteger(optionIndex) ||
-      optionIndex < 0 ||
-      optionIndex > 7
-    ) {
+    if (!/^[A-Za-z0-9_-]{1,150}$/.test(pollId) || !Number.isSafeInteger(optionIndex) || optionIndex < 0) {
       throw new HttpsError("invalid-argument", "ข้อมูลการลงคะแนนไม่ถูกต้อง");
     }
 
     const pollRef = db.collection("polls").doc(pollId);
+    const eligibleRef = pollRef.collection("eligibleVoters").doc(email);
     const voterRef = pollRef.collection("voters").doc(request.auth.uid);
-    const now = new Date();
 
     await db.runTransaction(async (transaction) => {
       const pollSnapshot = await transaction.get(pollRef);
@@ -496,6 +491,7 @@ export const castVote = onCall(
         throw new HttpsError("failed-precondition", "หัวข้อนี้ไม่ได้เปิดรับคะแนน");
       }
 
+      const now = new Date();
       const startAt = poll.startAtTs instanceof Timestamp ? poll.startAtTs.toDate() : parseBangkokDateTime(poll.startAt);
       const endAt = poll.endAtTs instanceof Timestamp ? poll.endAtTs.toDate() : parseBangkokDateTime(poll.endAt);
       if (poll.startAt && !startAt) {
@@ -511,33 +507,33 @@ export const castVote = onCall(
         throw new HttpsError("failed-precondition", "หมดเวลารับคะแนนแล้ว");
       }
 
-      const options = Array.isArray(poll.options) ? poll.options : [];
-      if (optionIndex >= options.length || options.length < 2) {
-        throw new HttpsError("invalid-argument", "ไม่พบตัวเลือกที่เลือก");
+      const [eligibleSnapshot, voterSnapshot] = await Promise.all([
+        transaction.get(eligibleRef),
+        transaction.get(voterRef),
+      ]);
+      const approvedEmail = String(eligibleSnapshot.data()?.email || "").trim().toLowerCase();
+      if (!eligibleSnapshot.exists || eligibleSnapshot.data()?.active !== true || approvedEmail !== email) {
+        throw new HttpsError("permission-denied", "บัญชีนี้ไม่มีรายชื่อเป็นผู้มีสิทธิ์ในหัวข้อโหวตนี้");
       }
-
-      const voterSnapshot = await transaction.get(voterRef);
       if (voterSnapshot.exists) {
         throw new HttpsError("already-exists", "บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว");
       }
 
-      const storedCounts =
-        poll.counts && typeof poll.counts === "object" && !Array.isArray(poll.counts)
-          ? (poll.counts as Record<string, number>)
-          : {};
-      const counts: Record<string, number> = {};
-      options.forEach((option, index) => {
-        counts[String(index)] = Number(storedCounts[String(index)] ?? storedCounts[String(option)] ?? 0) || 0;
-      });
-      const countKey = String(optionIndex);
-      counts[countKey] = (Number(counts[countKey]) || 0) + 1;
-      // Do not save the selected option or email in the voter record.
-      transaction.create(voterRef, {
-        createdAt: FieldValue.serverTimestamp(),
-      });
+      let tally: ReturnType<typeof buildNextVoteTally>;
+      try {
+        tally = buildNextVoteTally(poll.options, poll.counts, optionIndex);
+      } catch (error) {
+        throw new HttpsError(
+          "failed-precondition",
+          error instanceof Error ? error.message : "ข้อมูลคะแนนของหัวข้อนี้ไม่ถูกต้อง",
+        );
+      }
+
+      // Store no email or selected option in the participation marker.
+      transaction.create(voterRef, { createdAt: FieldValue.serverTimestamp() });
       transaction.update(pollRef, {
-        counts,
-        voteCount: Object.values(counts).reduce((sum, value) => sum + (Number(value) || 0), 0),
+        counts: tally.counts,
+        voteCount: tally.voteCount,
         updatedAt: FieldValue.serverTimestamp(),
       });
     });
@@ -582,21 +578,43 @@ export const deletePoll = onCall(
       throw new HttpsError("failed-precondition", "กรุณาปิดรับโหวตก่อนลบหัวข้อนี้");
     }
 
+    // Re-check and mark atomically so neither a vote nor a concurrent reopen can
+    // race the paged cleanup after the initial read.
+    await db.runTransaction(async (transaction) => {
+      const latest = await transaction.get(pollRef);
+      if (!latest.exists) throw new HttpsError("not-found", "ไม่พบหัวข้อโหวตนี้");
+      if (latest.data()?.status === "open") {
+        throw new HttpsError("failed-precondition", "กรุณาปิดรับโหวตก่อนลบหัวข้อนี้");
+      }
+      transaction.update(pollRef, {
+        status: "deleting",
+        visible: false,
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+    });
+
     // Firestore does not cascade-delete subcollections when a parent document
-    // is deleted. Remove participation markers in bounded batches first.
-    let deletedVoters = 0;
-    while (true) {
-      const voterSnapshot = await pollRef.collection("voters").limit(400).get();
-      if (voterSnapshot.empty) break;
-      const batch = db.batch();
-      voterSnapshot.docs.forEach((voter) => batch.delete(voter.ref));
-      await batch.commit();
-      deletedVoters += voterSnapshot.size;
+    // is deleted. Remove participation and private eligibility records in bounded batches.
+    const deleted = { voters: 0, eligibleVoters: 0 };
+    for (const collectionName of ["voters", "eligibleVoters"] as const) {
+      while (true) {
+        const snapshot = await pollRef.collection(collectionName).limit(400).get();
+        if (snapshot.empty) break;
+        const batch = db.batch();
+        snapshot.docs.forEach((item) => batch.delete(item.ref));
+        await batch.commit();
+        deleted[collectionName] += snapshot.size;
+      }
     }
 
     await pollRef.delete();
-    logger.info("Closed poll deleted by administrator", { pollId, deletedVoters, uid: request.auth.uid });
-    return { ok: true, deletedVoters };
+    logger.info("Closed poll deleted by administrator", {
+      pollId,
+      deletedVoters: deleted.voters,
+      deletedEligibleVoters: deleted.eligibleVoters,
+      uid: request.auth.uid,
+    });
+    return { ok: true, deletedVoters: deleted.voters, deletedEligibleVoters: deleted.eligibleVoters };
   },
 );
 
@@ -606,8 +624,10 @@ export const getVoteStatus = onCall(
     if (!request.auth) {
       throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนตรวจสอบสิทธิ์");
     }
-    const email = String(request.auth.token.email || "").trim().toLowerCase();
-    if (request.auth.token.email_verified !== true || !email.endsWith("@yantakao.ac.th")) {
+    let email: string;
+    try {
+      email = normalizeSchoolEmail(request.auth.token.email, request.auth.token.email_verified);
+    } catch {
       throw new HttpsError("permission-denied", "ระบบนี้อนุญาตเฉพาะบัญชีอีเมลโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)");
     }
     const pollId = typeof request.data?.pollId === "string" ? request.data.pollId.trim() : "";
@@ -615,9 +635,16 @@ export const getVoteStatus = onCall(
       throw new HttpsError("invalid-argument", "รหัสหัวข้อโหวตไม่ถูกต้อง");
     }
     const pollRef = db.collection("polls").doc(pollId);
-    const pollSnapshot = await pollRef.get();
+    const [pollSnapshot, eligibleSnapshot, voterSnapshot] = await Promise.all([
+      pollRef.get(),
+      pollRef.collection("eligibleVoters").doc(email).get(),
+      pollRef.collection("voters").doc(request.auth.uid).get(),
+    ]);
     if (!pollSnapshot.exists) throw new HttpsError("not-found", "ไม่พบหัวข้อโหวตนี้");
-    const voterSnapshot = await pollRef.collection("voters").doc(request.auth.uid).get();
+    const approvedEmail = String(eligibleSnapshot.data()?.email || "").trim().toLowerCase();
+    if (!eligibleSnapshot.exists || eligibleSnapshot.data()?.active !== true || approvedEmail !== email) {
+      throw new HttpsError("permission-denied", "บัญชีนี้ไม่มีรายชื่อเป็นผู้มีสิทธิ์ในหัวข้อโหวตนี้");
+    }
     return { hasVoted: voterSnapshot.exists };
   },
 );

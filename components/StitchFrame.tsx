@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
-import { collection, doc, getDoc, doc as firestoreDoc, onSnapshot, or, query, runTransaction, serverTimestamp, where } from "firebase/firestore";
-import { auth, db, firebaseApp, googleProvider } from "@/lib/firebase";
+import { collection, doc, getDoc, doc as firestoreDoc, onSnapshot, or, query, where } from "firebase/firestore";
+import { auth, db, firebaseApp, firebaseFunctions, googleProvider } from "@/lib/firebase";
+import { httpsCallable } from "firebase/functions";
 
 const ACADEMIC_YEAR_PATTERN = /^25\d{2}$/;
 
@@ -1523,7 +1524,7 @@ function showVotingPrivacyNotice(doc: Document) {
  state.ypVotingNoticeShown = "true";
  void showVotingModal(doc, {
   title: "โปรดอ่านก่อนใช้สิทธิ์ลงคะแนน",
-  message: "ระบบจะตรวจสอบสิทธิ์ผ่านอีเมลของโรงเรียนเท่านั้น เพื่อป้องกันการลงคะแนนซ้ำ ระบบจะไม่เปิดเผยตัวตนหรือคำตอบรายบุคคลต่อสาธารณะ โปรดตรวจสอบตัวเลือกให้ถูกต้อง เพราะเมื่อส่งคะแนนแล้วจะไม่สามารถแก้ไขได้",
+  message: "ระบบตรวจสอบสิทธิ์จากรายชื่อผู้มีสิทธิ์ที่ผู้ดูแลอนุมัติรายหัวข้อ เพื่อป้องกันการลงคะแนนซ้ำ ระบบจะแยกข้อมูลการใช้สิทธิ์ออกจากตัวเลือกและไม่เปิดเผยคำตอบรายบุคคลต่อสาธารณะ โปรดตรวจสอบตัวเลือกให้ถูกต้อง เพราะเมื่อส่งคะแนนแล้วจะไม่สามารถแก้ไขได้",
   highlightMessage: true,
   confirmText: "รับทราบและดำเนินการต่อ",
  });
@@ -1683,36 +1684,41 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  const beforeStart=start!==null&&now<start,afterEnd=end!==null&&now>=end;
  const votingState=doc as Document & {__ypVotedPollKeys?:string[]};
  const voteKey=auth?.currentUser?auth.currentUser.uid+":"+poll.id:"";
+ const voteStatusState=doc as Document & {__ypVoteStatusChecked?:string[];__ypVoteStatusPending?:string[];__ypVoteAccessDenied?:string[]};
  const hasVoted=!!voteKey&&!!votingState.__ypVotedPollKeys?.includes(voteKey);
- const voteStatusState=doc as Document & {__ypVoteStatusChecked?:string[];__ypVoteStatusPending?:string[]};
- if(voteKey&&auth?.currentUser&&db&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
-  const voterUid=auth.currentUser.uid;
+ const notEligible=!!voteKey&&!!voteStatusState.__ypVoteAccessDenied?.includes(voteKey);
+ if(voteKey&&auth?.currentUser&&firebaseFunctions&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
   voteStatusState.__ypVoteStatusPending=[...(voteStatusState.__ypVoteStatusPending||[]),voteKey];
-  void getDoc(firestoreDoc(db,"polls",poll.id,"voters",voterUid)).then(snapshot=>{
-   if(snapshot.exists())votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
+  const getVoteStatus=httpsCallable<{pollId:string},{hasVoted:boolean}>(firebaseFunctions,"getVoteStatus");
+  void getVoteStatus({pollId:poll.id}).then(({data})=>{
+   if(data.hasVoted)votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
+   voteStatusState.__ypVoteAccessDenied=(voteStatusState.__ypVoteAccessDenied||[]).filter(key=>key!==voteKey);
    voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));
    voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==voteKey);
    if((doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId===poll.id)renderActivePoll(doc,poll);
-  }).catch(()=>{
+  }).catch((cause)=>{
+   const code=(cause as {code?:string})?.code||"";
+   if(code.includes("permission-denied"))voteStatusState.__ypVoteAccessDenied=Array.from(new Set([...(voteStatusState.__ypVoteAccessDenied||[]),voteKey]));
    voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));
    voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==voteKey);
+   if((doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId===poll.id)renderActivePoll(doc,poll);
   });
  }
  if(status)status.textContent=beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"กำลังเปิดรับโหวต";
  if(endAt)endAt.textContent=end===null?"ไม่กำหนดเวลาปิด": "ปิดรับคะแนน: "+new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Bangkok"}).format(new Date(end));
  updateVotingAuthUI(doc,auth?.currentUser||null);
  if(button){
-  button.disabled=beforeStart||afterEnd||options.length<2||hasVoted;
-  button.textContent=hasVoted?"ใช้สิทธิ์แล้ว":beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"ยืนยันการลงคะแนน";
+  button.disabled=beforeStart||afterEnd||options.length<3||hasVoted||notEligible;
+  button.textContent=hasVoted?"ใช้สิทธิ์แล้ว":notEligible?"ไม่มีสิทธิ์ในหัวข้อนี้":beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"ยืนยันการลงคะแนน";
   button.onclick=async()=>{
-   if(!auth||!firebaseApp){if(message)message.textContent="ระบบยืนยันตัวตนยังไม่พร้อมใช้งาน";return;}
+   if(!auth||!firebaseApp||!firebaseFunctions){if(message)message.textContent="ระบบยืนยันตัวตนหรือระบบลงคะแนนยังไม่พร้อมใช้งาน";return;}
    const selected=form?.querySelector<HTMLInputElement>('input[name="poll_theme"]:checked');
    if(!selected){if(message)message.textContent="กรุณาเลือกตัวเลือกก่อนยืนยัน";return;}
    const selectedOption=options[Number(selected.value)]||"ตัวเลือกที่เลือก";
    const confirmed=await showVotingModal(doc,{title:"ยืนยันการส่งคะแนน",message:"คุณเลือก: "+selectedOption+" — เมื่อยืนยันส่งคะแนนแล้ว จะไม่สามารถแก้ไขหรือเปลี่ยนคำตอบได้ ต้องการยืนยันหรือไม่?",confirmText:"ยืนยันส่งคะแนน",cancelText:"กลับไปตรวจสอบ"});
    if(!confirmed)return;
    let user=auth.currentUser;
-   if(user&&(!user.emailVerified||!(user.email||"").toLowerCase().endsWith("@yantakao.ac.th"))){
+   if(user&&(!user.emailVerified||!/^[^@/\s]+@yantakao\.ac\.th$/i.test(user.email||""))){
     showSchoolEmailRequiredModal(doc,user);
     if(message)message.textContent="ไม่สามารถส่งคะแนนได้ กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียนที่ยืนยันแล้ว";
     return;
@@ -1721,44 +1727,14 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
    try{
     if(!user)user=(await signInWithPopup(auth,googleProvider)).user;
     const email=(user.email||"").toLowerCase();
-    if(!user.emailVerified||!email.endsWith("@yantakao.ac.th")){
+    if(!user.emailVerified||!/^[^@/\s]+@yantakao\.ac\.th$/i.test(email)){
      showSchoolEmailRequiredModal(doc,user);
      throw new Error("กรุณาใช้บัญชี Google ของโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)");
     }
     if(!db)throw new Error("ระบบฐานข้อมูลยังไม่พร้อมใช้งาน");
     const optionIndex=Number(selected.value);
-    const pollRef=firestoreDoc(db,"polls",poll.id);
-    const voterRef=firestoreDoc(db,"polls",poll.id,"voters",user.uid);
-
-    // Atomically record the student's one-time ballot and increment the public total.
-    // Firestore Rules validate both writes together through getAfter/existsAfter.
-    await runTransaction(db,async transaction=>{
-     const [latestPoll,voterRecord]=await Promise.all([
-      transaction.get(pollRef),
-      transaction.get(voterRef),
-     ]);
-     if(!latestPoll.exists())throw new Error("ไม่พบหัวข้อโหวตนี้");
-     if(voterRecord.exists()){
-      const alreadyVotedError=new Error("บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว") as Error & {code:string};
-      alreadyVotedError.code="already-exists";
-      throw alreadyVotedError;
-     }
-
-     const latestData=latestPoll.data();
-     const latestOptions=Array.isArray(latestData.options)?latestData.options as string[]:[];
-     if(latestData.status!=="open"||optionIndex<0||optionIndex>=latestOptions.length){
-      throw new Error("หัวข้อโหวตนี้ปิดรับคะแนนแล้ว หรือไม่มีตัวเลือกนี้");
-     }
-
-     const latestCounts=(latestData.counts&&typeof latestData.counts==="object"?latestData.counts:{}) as Record<string,number>;
-     const nextCounts={...latestCounts,[String(optionIndex)]:Number(latestCounts[String(optionIndex)]??0)+1};
-     transaction.update(pollRef,{
-      counts:nextCounts,
-      voteCount:Number(latestData.voteCount??0)+1,
-      updatedAt:serverTimestamp(),
-     });
-     transaction.set(voterRef,{createdAt:serverTimestamp()});
-    });
+    const castVote=httpsCallable<{pollId:string;optionIndex:number},{ok:boolean}>(firebaseFunctions,"castVote");
+    await castVote({pollId:poll.id,optionIndex});
 
     // Build the voter key after sign-in so first-time voters are tracked correctly.
     const successfulVoteKey=user.uid+":"+poll.id;
@@ -1790,13 +1766,13 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     });
    }catch(error){
     const code=(error as {code?:string})?.code||"";
-    if(code.includes("already-exists")){votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));}
+    if(code.includes("already-exists")){votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));}if(code.includes("permission-denied")){voteStatusState.__ypVoteAccessDenied=Array.from(new Set([...(voteStatusState.__ypVoteAccessDenied||[]),voteKey]));}
     if(message)message.textContent=code.includes("already-exists")?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว":error instanceof Error?error.message:"บันทึกคะแนนไม่สำเร็จ";
     button.disabled=code.includes("already-exists");button.textContent=code.includes("already-exists")?"ใช้สิทธิ์แล้ว":"ยืนยันการลงคะแนน";
    }
   };
  }
- if(message)message.textContent=hasVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้แล้ว":auth?.currentUser?"เลือกตัวเลือกที่ต้องการแล้วกดยืนยันคะแนน":"เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน";
+ if(message)message.textContent=hasVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้แล้ว":notEligible?"บัญชีนี้ไม่มีรายชื่อผู้มีสิทธิ์ในหัวข้อนี้":auth?.currentUser?"เลือกตัวเลือกที่ต้องการแล้วกดยืนยันคะแนน":"เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน";
 }
 
 type PublicRow = { id:string; budget?:number|string; dueDate?:string; createdAt?:unknown; updatedAt?:unknown; type?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; startAtTs?:unknown; endAtTs?:unknown; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; contentType?:string; sortOrder?:number; };

@@ -7,8 +7,10 @@ service cloud.firestore {
 
     function isAdmin() {
       return signedIn()
-        && exists(/databases/$(database)/documents/adminMembers/$(request.auth.uid))
-        && get(/databases/$(database)/documents/adminMembers/$(request.auth.uid)).data.active == true;
+        ? (exists(/databases/$(database)/documents/adminMembers/$(request.auth.uid))
+          ? get(/databases/$(database)/documents/adminMembers/$(request.auth.uid)).data.get("active", false) == true
+          : false)
+        : false;
     }
 
     // Only the designated Super Admin may manage the admin roster.
@@ -20,16 +22,10 @@ service cloud.firestore {
 
     function isSchoolStudent() {
       return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email.lower().matches('^[^@]+@yantakao\\.ac\\.th$');
-    }
-
-    function pollPath(pollId) {
-      return /databases/$(database)/documents/polls/$(pollId);
-    }
-
-    function voterPath(pollId, uid) {
-      return /databases/$(database)/documents/polls/$(pollId)/voters/$(uid);
+        && request.auth.token.get("email_verified", false) == true
+        && request.auth.token.get("email", "") is string
+        && request.auth.token.get("email", "").lower()
+          .matches('^[^@]+@yantakao\\.ac\\.th$');
     }
 
     function startOk(poll) {
@@ -44,91 +40,35 @@ service cloud.firestore {
         || (ts is timestamp && request.time < ts);
     }
 
-    function pollAcceptsVotes(poll) {
-      return poll.get("status", "") == "open"
-        && poll.get("visible", true) != false
-        && poll.get("options", []) is list
-        && poll.get("options", []).size() >= 2
-        && poll.get("options", []).size() <= 8
-        && startOk(poll)
-        && endOk(poll);
+    function isAdminPollCreate() {
+      return request.resource != null
+        && isAdmin()
+        && request.resource.data.get("options", []) is list
+        && request.resource.data.get("options", []).size() >= 3
+        && request.resource.data.get("counts", {}) is map
+        && request.resource.data.get("counts", {}).size() == 0
+        && request.resource.data.get("voteCount", 0) is int
+        && request.resource.data.get("voteCount", 0) == 0;
     }
 
-    function indexKeys() {
-      return ["0", "1", "2", "3", "4", "5", "6", "7"];
+    function isAdminPollMetadataUpdate() {
+      return request.resource != null && resource != null
+        ? (isAdmin()
+          && request.resource.data.get("counts", {}).diff(resource.data.get("counts", {})).affectedKeys().size() == 0
+          && request.resource.data.get("voteCount", 0) == resource.data.get("voteCount", 0)
+          && (request.resource.data.get("options", []) == resource.data.get("options", [])
+            || (resource.data.get("voteCount", 0) == 0
+              && resource.data.get("counts", {}).size() == 0)))
+        : false;
     }
 
-    function countOk(counts, key) {
-      return !(key in counts)
-        || (counts[key] is int && counts[key] >= 0);
-    }
-
-    function allCountsOk(counts) {
-      return countOk(counts, "0")
-        && countOk(counts, "1")
-        && countOk(counts, "2")
-        && countOk(counts, "3")
-        && countOk(counts, "4")
-        && countOk(counts, "5")
-        && countOk(counts, "6")
-        && countOk(counts, "7");
-    }
-
-    function sumCounts(counts) {
-      return counts.get("0", 0) + counts.get("1", 0)
-        + counts.get("2", 0) + counts.get("3", 0)
-        + counts.get("4", 0) + counts.get("5", 0)
-        + counts.get("6", 0) + counts.get("7", 0);
-    }
-
-    function noIndexBeyond(counts, optionCount) {
-      return (optionCount > 2 || !("2" in counts))
-        && (optionCount > 3 || !("3" in counts))
-        && (optionCount > 4 || !("4" in counts))
-        && (optionCount > 5 || !("5" in counts))
-        && (optionCount > 6 || !("6" in counts))
-        && (optionCount > 7 || !("7" in counts));
-    }
-
-    function nonNegInt(value) {
-      return value is int && value >= 0;
-    }
-
-    function storedTotalsValid(poll) {
-      let counts = poll.get("counts", {});
-      return counts is map
-        && counts.keys().hasOnly(indexKeys())
-        && allCountsOk(counts)
-        && noIndexBeyond(counts, poll.get("options", []).size())
-        && nonNegInt(poll.get("voteCount", 0))
-        && sumCounts(counts) == poll.get("voteCount", 0);
-    }
-
-    function isVoteIncrement(pollId) {
-      let before = resource.data;
-      let after = request.resource.data;
-      let beforeCounts = before.get("counts", {});
-      let afterCounts = after.get("counts", {});
-
-      return isSchoolStudent()
-        && pollAcceptsVotes(before)
-        && beforeCounts is map
-        && afterCounts is map
-        && storedTotalsValid(before)
-        && after.diff(before).affectedKeys()
-          .hasOnly(["counts", "voteCount", "updatedAt"])
-        && after.get("updatedAt", null) == request.time
-        && after.get("voteCount", null) is int
-        && after.get("voteCount", -1)
-          == before.get("voteCount", 0) + 1
-        && afterCounts.diff(beforeCounts).affectedKeys().size() == 1
-        && afterCounts.diff(beforeCounts).affectedKeys()
-          .hasOnly(indexKeys())
-        && allCountsOk(afterCounts)
-        && noIndexBeyond(afterCounts, before.options.size())
-        && sumCounts(afterCounts) == sumCounts(beforeCounts) + 1
-        && !exists(voterPath(pollId, request.auth.uid))
-        && existsAfter(voterPath(pollId, request.auth.uid));
+    function validEligibleVoter(email, data) {
+      return email.matches('^[^@/]+@yantakao\\.ac\\.th$')
+        && data.keys().hasAll(["email", "active"])
+        && data.keys().hasOnly(["email", "active", "updatedAt"])
+        && data.get("email", "") is string
+        && data.get("email", "").lower() == email
+        && data.get("active", false) is bool;
     }
 
     function isPublished() {
@@ -243,23 +183,31 @@ service cloud.firestore {
 
     match /polls/{pollId} {
       allow read: if isAdmin() || resource.data.get("status", "") == "open" || resource.data.get("status", "") == "published";
-      allow create, delete: if isAdmin();
-      allow update: if isAdmin() || isVoteIncrement(pollId);
+      allow create: if exists(/databases/$(database)/documents/polls/$(pollId))
+        ? false : isAdminPollCreate();
+      allow delete: if exists(/databases/$(database)/documents/polls/$(pollId))
+        ? isAdmin() : false;
+      allow update: if exists(/databases/$(database)/documents/polls/$(pollId))
+        ? isAdminPollMetadataUpdate() : false;
     }
 
     match /polls/{pollId}/voters/{uid} {
       allow get: if isSchoolStudent() && request.auth.uid == uid;
       allow list: if false;
-      allow create: if isSchoolStudent()
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasAll(["createdAt"])
-        && request.resource.data.keys().hasOnly(["createdAt"])
-        && request.resource.data.get("createdAt", null) == request.time
-        && exists(pollPath(pollId))
-        && pollAcceptsVotes(get(pollPath(pollId)).data)
-        && getAfter(pollPath(pollId)).data.get("voteCount", -1)
-          == get(pollPath(pollId)).data.get("voteCount", 0) + 1;
-      allow update, delete: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /polls/{pollId}/eligibleVoters/{email} {
+      // The roster contains private school email addresses and is admin-managed.
+      allow read: if isAdmin();
+      allow create: if exists(/databases/$(database)/documents/polls/$(pollId)/eligibleVoters/$(email))
+        ? false : request.resource != null && isAdmin()
+          && validEligibleVoter(email, request.resource.data);
+      allow update: if exists(/databases/$(database)/documents/polls/$(pollId)/eligibleVoters/$(email))
+        ? request.resource != null && isAdmin()
+          && validEligibleVoter(email, request.resource.data) : false;
+      allow delete: if exists(/databases/$(database)/documents/polls/$(pollId)/eligibleVoters/$(email))
+        ? isAdmin() : false;
     }
 
     match /votes/{voteId} {

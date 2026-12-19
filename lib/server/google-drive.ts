@@ -67,29 +67,29 @@ async function getAccessToken() {
   });
 
   let result: {
-    access_token?: string;
-    expires_in?: number;
-    error?: unknown;
-  };
+  access_token?: string;
+  expires_in?: number;
+  error?: unknown;
+};
 
-  try {
-    result = await response.json() as typeof result;
-  } catch {
-    throw new Error(
-      Google OAuth token response was invalid (HTTP ${response.status}),
-    );
-  }
+try {
+  result = await response.json() as typeof result;
+} catch {
+  throw new Error(
+    "Google OAuth token response was invalid (HTTP " + response.status + ")",
+  );
+}
 
-  if (!response.ok || !result.access_token) {
-    const code =
-      typeof result.error === "string" && /^[a-z_]+$/.test(result.error)
-        ? result.error
-        : "unknown";
+if (!response.ok || !result.access_token) {
+  const code =
+    typeof result.error === "string" && /^[a-z_]+$/.test(result.error)
+      ? result.error
+      : "unknown";
 
-    throw new Error(
-      Google OAuth token exchange failed (HTTP ${response.status}; ${code}),
-    );
-  }
+  throw new Error(
+    "Google OAuth token exchange failed (HTTP " + response.status + "; " + code + ")",
+  );
+}
 
   cachedAccessToken = result.access_token;
   tokenExpiresAt = Date.now() + (result.expires_in || 3600) * 1000;
@@ -246,4 +246,8 @@ export async function getDriveImage(fileId: string) {
     throw new Error("Media content does not match its declared image type");
   }
   return { body: new Uint8Array(bytes), mimeType: metadata.mimeType!, name: metadata.name || "image" };
+}
+
+export async function getPickerAccessToken() {
+  return getAccessToken();
 }

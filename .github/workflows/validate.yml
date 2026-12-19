@@ -21,6 +21,8 @@ jobs:
           cache: npm
       - name: Install web dependencies
         run: npm ci
+      - name: Test Firestore security rules
+        run: npm run test:rules
       - name: Build web application
         run: npm run build
       - name: Install Functions dependencies

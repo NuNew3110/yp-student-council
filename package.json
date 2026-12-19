@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "import:stitch": "node scripts/import-stitch.mjs"
+    "import:stitch": "node scripts/import-stitch.mjs",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-scyp-rules \"node --test test/firestore.rules.test.mjs\""
   },
   "dependencies": {
     "next": "^15.5.0",
@@ -17,12 +18,14 @@
     "firebase": "^11.10.0"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^15.5.0",
+    "firebase-tools": "^15.39.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.0.0"
   }

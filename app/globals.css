@@ -88,13 +88,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .scyp-home-year-pill {
   display: inline-flex;
   align-items: center;
-  white-space: nowrap;
+  justify-content: center;
+  max-width: 290px;
+  white-space: normal;
+  text-align: center;
   border-radius: 999px;
   background: #FAF7FC;
   border: 1px solid #E6DCE4;
   padding: 6px 12px;
   color: #211C8A;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   line-height: 16px;
 }

@@ -95,6 +95,9 @@ async function findOrCreateFolder(name: string, parentId: string) {
 }
 
 async function findOrCreateRootFolder() {
+  const configuredRootId = process.env.GOOGLE_DRIVE_ROOT_FOLDER_ID?.trim();
+  if (configuredRootId) return configuredRootId;
+
   const rootName = "Y.P. Student Council";
   const query = `name = '${rootName}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
   const search = await driveRequest(`files?q=${encodeURIComponent(query)}&pageSize=10&fields=files(id,name)`);

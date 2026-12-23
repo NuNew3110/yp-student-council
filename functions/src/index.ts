@@ -460,9 +460,8 @@ export const castVote = onCall(
       throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน");
     }
 
-    let email: string;
     try {
-      email = normalizeSchoolEmail(request.auth.token.email, request.auth.token.email_verified);
+      normalizeSchoolEmail(request.auth.token.email, request.auth.token.email_verified);
     } catch {
       throw new HttpsError(
         "permission-denied",
@@ -622,9 +621,8 @@ export const getVoteStatus = onCall(
     if (!request.auth) {
       throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนตรวจสอบสิทธิ์");
     }
-    let email: string;
     try {
-      email = normalizeSchoolEmail(request.auth.token.email, request.auth.token.email_verified);
+      normalizeSchoolEmail(request.auth.token.email, request.auth.token.email_verified);
     } catch {
       throw new HttpsError("permission-denied", "ระบบนี้อนุญาตเฉพาะบัญชีอีเมลโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)");
     }

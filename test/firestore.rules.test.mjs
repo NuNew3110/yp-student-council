@@ -146,6 +146,40 @@ test("an admin can update poll status metadata without changing the tally", asyn
   );
 });
 
+test("poll documents cannot be deleted directly from clients, including by admins", async () => {
+  await seedAdmin();
+  await assertFails(deleteDoc(doc(adminDb(), "polls", "poll")));
+
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "polls", "inactive-admin-poll"), {
+      status: "draft",
+      options: manyOptions,
+      counts: {},
+      voteCount: 0,
+    });
+  });
+  await seedInactiveAdmin("inactive-admin");
+  await assertFails(deleteDoc(doc(adminDb("inactive-admin"), "polls", "inactive-admin-poll")));
+});
+
+test("an admin cannot reopen or edit a poll once server-side deletion has started", async () => {
+  await seedAdmin();
+  await env.withSecurityRulesDisabled(async (context) => {
+    await updateDoc(doc(context.firestore(), "polls", "poll"), {
+      status: "deleting",
+      visible: false,
+    });
+  });
+  await assertFails(updateDoc(doc(adminDb(), "polls", "poll"), {
+    status: "open",
+    visible: true,
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(updateDoc(doc(adminDb(), "polls", "poll"), {
+    title: "Changed during deletion",
+  }));
+});
+
 test("admin poll creation requires at least three options, an empty tally, and has no eight-option ceiling", async () => {
   await seedAdmin();
   const db = adminDb();
@@ -175,13 +209,12 @@ test("admin poll creation requires at least three options, an empty tally, and h
   );
 });
 
-test("only admins may create, list, or delete eligible-voter records", async () => {
+test("eligible-voter subcollections are not client-managed; school-domain verification is automatic", async () => {
   await seedAdmin();
   const email = "student@yantakao.ac.th";
   const rosterDoc = doc(adminDb(), "polls", "poll", "eligibleVoters", email);
-  await assertSucceeds(setDoc(rosterDoc, { email, active: true, updatedAt: serverTimestamp() }));
-  await assertSucceeds(getDocs(collection(adminDb(), "polls", "poll", "eligibleVoters")));
-  await seedInactiveAdmin("student-1");
+  await assertFails(setDoc(rosterDoc, { email, active: true, updatedAt: serverTimestamp() }));
+  await assertFails(getDocs(collection(adminDb(), "polls", "poll", "eligibleVoters")));
   const student = studentDb();
   await assertFails(getDoc(doc(student, "polls", "poll", "eligibleVoters", email)));
   await assertFails(setDoc(doc(student, "polls", "poll", "eligibleVoters", email), { email, active: true }));

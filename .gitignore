@@ -10,3 +10,5 @@ build/
 
 functions/node_modules/
 functions/lib/
+.vercel
+.env*

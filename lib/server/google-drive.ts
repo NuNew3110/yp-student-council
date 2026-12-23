@@ -58,8 +58,16 @@ async function getAccessToken() {
   const response = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store",
   });
-  const result = await response.json() as { access_token?: string; expires_in?: number; error_description?: string };
-  if (!response.ok || !result.access_token) throw new Error(result.error_description || "เชื่อมต่อ Google Drive ไม่สำเร็จ");
+  let result: { access_token?: string; expires_in?: number; error?: unknown };
+  try {
+    result = await response.json() as typeof result;
+  } catch {
+    throw new Error(`Google OAuth token response was invalid (HTTP ${response.status})`);
+  }
+  if (!response.ok || !result.access_token) {
+    const code = typeof result.error === "string" && /^[a-z_]+$/.test(result.error) ? result.error : "unknown";
+    throw new Error(`Google OAuth token exchange failed (HTTP ${response.status}; ${code})`);
+  }
   cachedAccessToken = result.access_token;
   tokenExpiresAt = Date.now() + (result.expires_in || 3600) * 1000;
   return cachedAccessToken;
@@ -95,6 +103,9 @@ async function findOrCreateFolder(name: string, parentId: string) {
 }
 
 async function findOrCreateRootFolder() {
+  const configuredRootId = process.env.GOOGLE_DRIVE_ROOT_FOLDER_ID?.trim();
+  if (configuredRootId) return configuredRootId;
+
   const rootName = "Y.P. Student Council";
   const query = `name = '${rootName}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
   const search = await driveRequest(`files?q=${encodeURIComponent(query)}&pageSize=10&fields=files(id,name)`);
@@ -170,6 +181,10 @@ export async function uploadImage(file: File, folderKey: string) {
     mimeType: string;
     size?: string;
   };
+}
+
+export async function getPickerAccessToken() {
+  return getAccessToken();
 }
 
 export async function getDriveImage(fileId: string) {

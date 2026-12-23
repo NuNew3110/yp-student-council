@@ -157,7 +157,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-screen flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Shared Shell Header -->
     <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
@@ -188,7 +188,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </header>
 
-    <main class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-lg py-section-sm flex flex-col gap-gutter-xl">
+    <main class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-lg py-6 flex flex-col gap-6">
       <!-- Page Title & School Email Auth Status -->
       <section class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
@@ -212,7 +212,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <!-- Active Poll + Live Results Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
         <!-- Voting Ballot -->
         <section class="lg:col-span-7 rounded-xl bg-light-surface border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
           <div class="flex flex-wrap items-center justify-between gap-gutter-sm">

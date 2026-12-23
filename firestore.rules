@@ -54,21 +54,13 @@ service cloud.firestore {
     function isAdminPollMetadataUpdate() {
       return request.resource != null && resource != null
         ? (isAdmin()
+          && resource.data.get("status", "") != "deleting"
           && request.resource.data.get("counts", {}).diff(resource.data.get("counts", {})).affectedKeys().size() == 0
           && request.resource.data.get("voteCount", 0) == resource.data.get("voteCount", 0)
           && (request.resource.data.get("options", []) == resource.data.get("options", [])
             || (resource.data.get("voteCount", 0) == 0
               && resource.data.get("counts", {}).size() == 0)))
         : false;
-    }
-
-    function validEligibleVoter(email, data) {
-      return email.matches('^[^@/]+@yantakao\\.ac\\.th$')
-        && data.keys().hasAll(["email", "active"])
-        && data.keys().hasOnly(["email", "active", "updatedAt"])
-        && data.get("email", "") is string
-        && data.get("email", "").lower() == email
-        && data.get("active", false) is bool;
     }
 
     function isPublished() {
@@ -185,8 +177,10 @@ service cloud.firestore {
       allow read: if isAdmin() || resource.data.get("status", "") == "open" || resource.data.get("status", "") == "published";
       allow create: if exists(/databases/$(database)/documents/polls/$(pollId))
         ? false : isAdminPollCreate();
-      allow delete: if exists(/databases/$(database)/documents/polls/$(pollId))
-        ? isAdmin() : false;
+      // Poll deletion must go through the trusted deletePoll callable so its
+      // voter subcollections are cleaned up before the parent document is removed.
+      // Admin SDK calls from the callable bypass these client security rules.
+      allow delete: if false;
       allow update: if exists(/databases/$(database)/documents/polls/$(pollId))
         ? isAdminPollMetadataUpdate() : false;
     }
@@ -195,19 +189,6 @@ service cloud.firestore {
       allow get: if isSchoolStudent() && request.auth.uid == uid;
       allow list: if false;
       allow create, update, delete: if false;
-    }
-
-    match /polls/{pollId}/eligibleVoters/{email} {
-      // The roster contains private school email addresses and is admin-managed.
-      allow read: if isAdmin();
-      allow create: if exists(/databases/$(database)/documents/polls/$(pollId)/eligibleVoters/$(email))
-        ? false : request.resource != null && isAdmin()
-          && validEligibleVoter(email, request.resource.data);
-      allow update: if exists(/databases/$(database)/documents/polls/$(pollId)/eligibleVoters/$(email))
-        ? request.resource != null && isAdmin()
-          && validEligibleVoter(email, request.resource.data) : false;
-      allow delete: if exists(/databases/$(database)/documents/polls/$(pollId)/eligibleVoters/$(email))
-        ? isAdmin() : false;
     }
 
     match /votes/{voteId} {

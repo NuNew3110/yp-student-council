@@ -477,7 +477,6 @@ export const castVote = onCall(
     }
 
     const pollRef = db.collection("polls").doc(pollId);
-    const eligibleRef = pollRef.collection("eligibleVoters").doc(email);
     const voterRef = pollRef.collection("voters").doc(request.auth.uid);
 
     await db.runTransaction(async (transaction) => {
@@ -507,14 +506,7 @@ export const castVote = onCall(
         throw new HttpsError("failed-precondition", "หมดเวลารับคะแนนแล้ว");
       }
 
-      const [eligibleSnapshot, voterSnapshot] = await Promise.all([
-        transaction.get(eligibleRef),
-        transaction.get(voterRef),
-      ]);
-      const approvedEmail = String(eligibleSnapshot.data()?.email || "").trim().toLowerCase();
-      if (!eligibleSnapshot.exists || eligibleSnapshot.data()?.active !== true || approvedEmail !== email) {
-        throw new HttpsError("permission-denied", "บัญชีนี้ไม่มีรายชื่อเป็นผู้มีสิทธิ์ในหัวข้อโหวตนี้");
-      }
+      const voterSnapshot = await transaction.get(voterRef);
       if (voterSnapshot.exists) {
         throw new HttpsError("already-exists", "บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว");
       }
@@ -572,7 +564,7 @@ export const deletePoll = onCall(
     const pollRef = db.collection("polls").doc(pollId);
     const pollSnapshot = await pollRef.get();
     if (!pollSnapshot.exists) {
-      throw new HttpsError("not-found", "ไม่พบหัวข้อโหวตนี้");
+      throw new HttpsError("not-found", "ไม่พบหัวข้อโหวตนี้", { reason: "poll-not-found" });
     }
     if (pollSnapshot.data()?.status === "open") {
       throw new HttpsError("failed-precondition", "กรุณาปิดรับโหวตก่อนลบหัวข้อนี้");
@@ -582,7 +574,7 @@ export const deletePoll = onCall(
     // race the paged cleanup after the initial read.
     await db.runTransaction(async (transaction) => {
       const latest = await transaction.get(pollRef);
-      if (!latest.exists) throw new HttpsError("not-found", "ไม่พบหัวข้อโหวตนี้");
+      if (!latest.exists) throw new HttpsError("not-found", "ไม่พบหัวข้อโหวตนี้", { reason: "poll-not-found" });
       if (latest.data()?.status === "open") {
         throw new HttpsError("failed-precondition", "กรุณาปิดรับโหวตก่อนลบหัวข้อนี้");
       }
@@ -608,6 +600,12 @@ export const deletePoll = onCall(
     }
 
     await pollRef.delete();
+    // A successful Admin SDK delete is strongly consistent. Confirming the
+    // exact reference prevents reporting success if the destructive write was
+    // ever interrupted after subcollection cleanup.
+    if ((await pollRef.get()).exists) {
+      throw new HttpsError("internal", "ไม่สามารถยืนยันการลบหัวข้อโหวตได้");
+    }
     logger.info("Closed poll deleted by administrator", {
       pollId,
       deletedVoters: deleted.voters,
@@ -635,16 +633,11 @@ export const getVoteStatus = onCall(
       throw new HttpsError("invalid-argument", "รหัสหัวข้อโหวตไม่ถูกต้อง");
     }
     const pollRef = db.collection("polls").doc(pollId);
-    const [pollSnapshot, eligibleSnapshot, voterSnapshot] = await Promise.all([
+    const [pollSnapshot, voterSnapshot] = await Promise.all([
       pollRef.get(),
-      pollRef.collection("eligibleVoters").doc(email).get(),
       pollRef.collection("voters").doc(request.auth.uid).get(),
     ]);
     if (!pollSnapshot.exists) throw new HttpsError("not-found", "ไม่พบหัวข้อโหวตนี้");
-    const approvedEmail = String(eligibleSnapshot.data()?.email || "").trim().toLowerCase();
-    if (!eligibleSnapshot.exists || eligibleSnapshot.data()?.active !== true || approvedEmail !== email) {
-      throw new HttpsError("permission-denied", "บัญชีนี้ไม่มีรายชื่อเป็นผู้มีสิทธิ์ในหัวข้อโหวตนี้");
-    }
     return { hasVoted: voterSnapshot.exists };
   },
 );

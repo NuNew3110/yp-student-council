@@ -146,6 +146,22 @@ test("an admin can update poll status metadata without changing the tally", asyn
   );
 });
 
+test("only an active admin can delete a poll document", async () => {
+  await seedAdmin();
+  await assertSucceeds(deleteDoc(doc(adminDb(), "polls", "poll")));
+
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "polls", "inactive-admin-poll"), {
+      status: "draft",
+      options: manyOptions,
+      counts: {},
+      voteCount: 0,
+    });
+  });
+  await seedInactiveAdmin("inactive-admin");
+  await assertFails(deleteDoc(doc(adminDb("inactive-admin"), "polls", "inactive-admin-poll")));
+});
+
 test("admin poll creation requires at least three options, an empty tally, and has no eight-option ceiling", async () => {
   await seedAdmin();
   const db = adminDb();

@@ -62,15 +62,6 @@ service cloud.firestore {
         : false;
     }
 
-    function validEligibleVoter(email, data) {
-      return email.matches('^[^@/]+@yantakao\\.ac\\.th$')
-        && data.keys().hasAll(["email", "active"])
-        && data.keys().hasOnly(["email", "active", "updatedAt"])
-        && data.get("email", "") is string
-        && data.get("email", "").lower() == email
-        && data.get("active", false) is bool;
-    }
-
     function isPublished() {
       return resource.data.get("status", "") == "published"
         || resource.data.get("visible", false) == true;
@@ -195,19 +186,6 @@ service cloud.firestore {
       allow get: if isSchoolStudent() && request.auth.uid == uid;
       allow list: if false;
       allow create, update, delete: if false;
-    }
-
-    match /polls/{pollId}/eligibleVoters/{email} {
-      // The roster contains private school email addresses and is admin-managed.
-      allow read: if isAdmin();
-      allow create: if exists(/databases/$(database)/documents/polls/$(pollId)/eligibleVoters/$(email))
-        ? false : request.resource != null && isAdmin()
-          && validEligibleVoter(email, request.resource.data);
-      allow update: if exists(/databases/$(database)/documents/polls/$(pollId)/eligibleVoters/$(email))
-        ? request.resource != null && isAdmin()
-          && validEligibleVoter(email, request.resource.data) : false;
-      allow delete: if exists(/databases/$(database)/documents/polls/$(pollId)/eligibleVoters/$(email))
-        ? isAdmin() : false;
     }
 
     match /votes/{voteId} {

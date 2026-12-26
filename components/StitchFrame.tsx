@@ -1742,7 +1742,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  if(message)message.textContent=hasVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้แล้ว":notEligible?"บัญชีนี้ไม่มีรายชื่อผู้มีสิทธิ์ในหัวข้อนี้":auth?.currentUser?"เลือกตัวเลือกที่ต้องการแล้วกดยืนยันคะแนน":"เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน";
 }
 
-type PublicRow = { id:string; budget?:number|string; dueDate?:string; createdAt?:unknown; updatedAt?:unknown; type?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; startAtTs?:unknown; endAtTs?:unknown; location?:string; academicYear?:string; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; contentType?:string; sortOrder?:number; };
+type PublicRow = { id:string; budget?:number|string; dueDate?:string; createdAt?:unknown; updatedAt?:unknown; type?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; startAtTs?:unknown; endAtTs?:unknown; location?:string; academicYear?:string; academic_year?:string|number; year?:string|number; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; contentType?:string; sortOrder?:number; };
 const publicPageConfig: Record<string,{collection:string;selector:string}> = {
  "project-tracking":{collection:"projects",selector:"article.project-card"},
  "past-activities":{collection:"news",selector:"article"},
@@ -1752,6 +1752,18 @@ const publicPageConfig: Record<string,{collection:string;selector:string}> = {
  calendar:{collection:"events",selector:"aside article"},
  faq:{collection:"faqs",selector:"details"},
 };
+function publicRowAcademicYear(row: PublicRow, fallback = "") {
+ const value = row.academicYear ?? row.academic_year ?? row.year;
+ return value === undefined || value === null || value === "" ? fallback : String(value);
+}
+
+function isPublicActivityRow(row: PublicRow) {
+ const rawType = String(row.type ?? row.category ?? row.contentType ?? "").trim().toLocaleLowerCase("th-TH");
+ if (["กิจกรรม", "activity", "activities", "event", "events"].includes(rawType)) return true;
+ if (["ประกาศ", "announcement", "announcements", "news"].includes(rawType)) return false;
+ return Boolean(row.eventDate || row.eventEndDate || row.startTime || row.endTime);
+}
+
 function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availableYears:string[] = [],activeAcademicYear = "") {
  const config=publicPageConfig[pageKey]; if(!config)return;
  const template=doc.querySelector<HTMLElement>(config.selector) || (pageKey==="past-activities" ? doc.querySelector<HTMLElement>("main > section:nth-of-type(2) article") : null); if(!template)return;
@@ -1766,13 +1778,14 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
  const yearRows=rows.filter(x=>{
   if(x.visible===false||!String(x.title||x.question||"").trim())return false;
   if(pageKey==="past-activities"){
-   if(x.type!=="กิจกรรม"||!x.eventDate)return false;
+   if(!isPublicActivityRow(x)||!calendarDate(x.eventDate))return false;
    const status=String(x.status||"").trim().toLocaleLowerCase("th-TH");
-   if(["draft","upcoming","in-progress","กำลังดำเนินการ","ยังไม่เริ่ม","วางแผน"].includes(status))return false;
+   if(["draft","scheduled","upcoming","in-progress","active","กำลังดำเนินการ","ยังไม่เริ่ม","วางแผน"].includes(status))return false;
    const endDate=calendarDate(x.eventEndDate)||calendarDate(x.eventDate);
    if(!endDate||activityBoundary(endDate,x.endTime,!x.endTime)>=now)return false;
   }
-  return !year||(pageKey==="past-activities"?String(x.academicYear||availableYears[0]||"")===year:!x.academicYear||String(x.academicYear)===year);
+  const rowYear=publicRowAcademicYear(x,availableYears[0]||"");
+  return !year||(pageKey==="past-activities"?rowYear===year:!rowYear||rowYear===year);
  });
  const visible=yearRows
    .sort((a,b)=>pageKey==="faq"?(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0):(b.eventDate||"").localeCompare(a.eventDate||"")).slice(0,pageKey==="faq"?30:pageKey==="past-activities"?Number.MAX_SAFE_INTEGER:12);
@@ -2547,6 +2560,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       const publicSource = pageConfig ? (pageKey === "policies" ? query(collection(firestore, pageConfig.collection), or(where("status", "==", "published"), where("visible", "==", true))) : pageKey === "past-activities" ? query(collection(firestore, pageConfig.collection), or(where("status", "==", "published"), where("visible", "==", true))) : query(collection(firestore, pageConfig.collection), where("visible", "==", true))) : null;
       const stopPublicCollection = publicSource ? onSnapshot(publicSource, (snapshot) => {
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));publicRows=pageKey==="past-activities"?rows.filter(row=>row.status==="published"||row.visible===true||(row.visible===undefined&&!row.status)).map(row=>({...row,visible:true})):rows;
+        frameDoc.querySelector("[data-yp-public-load-error]")?.remove();
         if (pageKey === "calendar") {
           calendarBaseRows = rows;
           const errorNode = frameDoc.querySelector<HTMLElement>("[data-calendar-error]");
@@ -2561,6 +2575,15 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           if (errorNode) errorNode.textContent = "โหลดกิจกรรมไม่สำเร็จ: " + error.message;
         } else {
           console.error("Public content subscription failed:", pageKey, error);
+          let errorNode = frameDoc.querySelector<HTMLElement>("[data-yp-public-load-error]");
+          if (!errorNode) {
+            errorNode = frameDoc.createElement("p");
+            errorNode.dataset.ypPublicLoadError = "true";
+            errorNode.setAttribute("role", "alert");
+            errorNode.className = "my-5 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700";
+            frameDoc.querySelector("main")?.appendChild(errorNode);
+          }
+          errorNode.textContent = "โหลดข้อมูลหน้านี้ไม่สำเร็จ กรุณารีเฟรชหรือติดต่อผู้ดูแลระบบ";
         }
       }) : () => {};
       const stopCalendarActivities = pageKey === "calendar" ? onSnapshot(

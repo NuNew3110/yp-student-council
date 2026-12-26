@@ -277,7 +277,9 @@ function ensureSharedHeader(doc: Document, _pageKey: string) {
   if (!doc.body) return;
   // The canonical header is rendered once by the Next.js root layout.
   doc.querySelectorAll<HTMLElement>("header").forEach((header) => header.remove());
-  doc.querySelectorAll<HTMLElement>("body > nav").forEach((nav) => nav.remove());
+  doc.querySelectorAll<HTMLElement>("body nav").forEach((nav) => {
+    if (!nav.closest("main")) nav.remove();
+  });
 }
 
 function ensureSharedFooter(doc: Document) {

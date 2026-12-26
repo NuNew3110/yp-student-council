@@ -1379,7 +1379,67 @@ function renderFaq(doc: Document, rows: PublicRow[], categories: FaqCategoryRow[
   }
   answer.textContent = String(row.answer || row.description || "");
    answer.style.whiteSpace = "pre-line";
-  if (index === 0) item.open = true;
+  const disclosure = item.querySelector<HTMLElement>("summary");
+  const answerPanel = item.querySelector<HTMLElement>("p");
+  const arrow = disclosure?.querySelector<HTMLElement>(".material-symbols-outlined");
+  const initiallyOpen = index === 0;
+  item.open = initiallyOpen;
+  if (disclosure) {
+   disclosure.setAttribute("role", "button");
+   disclosure.setAttribute("aria-expanded", String(initiallyOpen));
+   disclosure.style.cursor = "pointer";
+  }
+  if (arrow) {
+   arrow.style.transition = "transform 220ms ease";
+   arrow.style.transform = initiallyOpen ? "rotate(180deg)" : "rotate(0deg)";
+  }
+  if (answerPanel) {
+   answerPanel.style.overflow = "hidden";
+   answerPanel.style.willChange = "height, opacity";
+  }
+  type AnimatedFaqDetails = HTMLDetailsElement & { __ypFaqAnimation?: Animation };
+  const animateItem = (target: HTMLDetailsElement, opening: boolean) => {
+   const panel = target.querySelector<HTMLElement>("p");
+   const trigger = target.querySelector<HTMLElement>("summary");
+   const chevron = trigger?.querySelector<HTMLElement>(".material-symbols-outlined");
+   const animated = target as AnimatedFaqDetails;
+   animated.__ypFaqAnimation?.cancel();
+   if (trigger) trigger.setAttribute("aria-expanded", String(opening));
+   if (chevron) chevron.style.transform = opening ? "rotate(180deg)" : "rotate(0deg)";
+   if (!panel || typeof panel.animate !== "function" || doc.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    target.open = opening;
+    if (panel) { panel.style.height = ""; panel.style.opacity = ""; panel.style.overflow = ""; }
+    return;
+   }
+   if (opening) target.open = true;
+   const fromHeight = opening ? 0 : panel.getBoundingClientRect().height;
+   const toHeight = opening ? panel.scrollHeight : 0;
+   animated.__ypFaqAnimation = panel.animate(
+    [{ height: fromHeight + "px", opacity: opening ? 0 : 1 }, { height: toHeight + "px", opacity: opening ? 1 : 0 }],
+    { duration: 240, easing: "cubic-bezier(.2,.75,.25,1)" }
+   );
+   animated.__ypFaqAnimation.onfinish = () => {
+    if (opening) {
+     panel.style.height = "auto";
+     panel.style.opacity = "1";
+    } else {
+     target.open = false;
+     panel.style.height = "";
+     panel.style.opacity = "";
+    }
+    panel.style.overflow = "hidden";
+    animated.__ypFaqAnimation = undefined;
+   };
+  };
+  disclosure?.addEventListener("click", event => {
+   event.preventDefault();
+   const shouldOpen = !item.open;
+   list!.querySelectorAll<HTMLDetailsElement>("details[data-yp-faq-row]").forEach(other => {
+    if (other !== item && other.open) animateItem(other, false);
+   });
+   if (shouldOpen) animateItem(item, true);
+   else animateItem(item, false);
+  });
   list!.appendChild(item);
  });
 }

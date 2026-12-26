@@ -1834,6 +1834,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
    selector.setAttribute("aria-label","เลือกปีการศึกษา");
   }else{
    headerSection?.querySelector("[data-yp-academic-year-wrap]")?.remove();
+   headerSection?.style.setProperty("margin-bottom","32px","important");
   }
 
   const cardsSection=template.closest<HTMLElement>("section");

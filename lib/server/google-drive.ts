@@ -58,8 +58,8 @@ async function getAccessToken() {
   const response = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store",
   });
-  const result = await response.json() as { access_token?: string; expires_in?: number; error_description?: string };
-  if (!response.ok || !result.access_token) throw new Error(result.error_description || "เชื่อมต่อ Google Drive ไม่สำเร็จ");
+  const result = await response.json() as { access_token?: string; expires_in?: number };
+  if (!response.ok || !result.access_token) throw new Error("เชื่อมต่อ Google Drive ไม่สำเร็จ");
   cachedAccessToken = result.access_token;
   tokenExpiresAt = Date.now() + (result.expires_in || 3600) * 1000;
   return cachedAccessToken;
@@ -73,14 +73,14 @@ async function driveRequest(path: string, init: RequestInit = {}) {
     cache: "no-store",
   });
   if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(`Google Drive ตอบกลับไม่สำเร็จ (${response.status}): ${detail.slice(0, 500)}`);
+    // Keep provider diagnostics server-side; never echo raw upstream responses to clients.
+    throw new Error(`Google Drive request failed (${response.status})`);
   }
   return response;
 }
 
 async function findOrCreateFolder(name: string, parentId: string) {
-  const query = `name = '${name.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}' and '${parentId}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+  const query = `name = '${name.replace(/\\\\/g, "\\\\\\\\").replace(/'/g, "\\\\'")}' and '${parentId}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
   const search = await driveRequest(`files?q=${encodeURIComponent(query)}&pageSize=10&fields=files(id,name)`);
   const found = (await search.json()) as { files?: Array<{ id: string }> };
   if (found.files?.[0]?.id) return found.files[0].id;
@@ -113,14 +113,32 @@ async function findOrCreateRootFolder() {
 const maxImageSize = 10 * 1024 * 1024;
 const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
+function hasValidImageSignature(bytes: Uint8Array, mimeType: string) {
+  if (mimeType === "image/jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (mimeType === "image/png") {
+    return bytes.length >= 8 && [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((value, index) => bytes[index] === value);
+  }
+  if (mimeType === "image/gif") {
+    return bytes.length >= 6 && new TextDecoder().decode(bytes.slice(0, 6)).match(/^GIF8[79]a$/) !== null;
+  }
+  if (mimeType === "image/webp") {
+    return bytes.length >= 12
+      && new TextDecoder().decode(bytes.slice(0, 4)) === "RIFF"
+      && new TextDecoder().decode(bytes.slice(8, 12)) === "WEBP";
+  }
+  return false;
+}
+
 export async function uploadImage(file: File, folderKey: string) {
   const folderName = allowedFolders[folderKey];
   if (!folderName) throw new Error("ไม่พบหมวดจัดเก็บภาพที่กำหนด");
-  if (!allowedMimeTypes.includes(file.type)) {
-    throw new Error("รองรับเฉพาะไฟล์ JPG, PNG, WebP และ GIF");
-  }
-  if (file.size > maxImageSize) {
-    throw new Error("ไฟล์ภาพต้องมีขนาดไม่เกิน 10 MB");
+  if (!allowedMimeTypes.includes(file.type)) throw new Error("รองรับเฉพาะไฟล์ JPG, PNG, WebP และ GIF");
+  if (file.size <= 0 || file.size > maxImageSize) throw new Error("ไฟล์ภาพต้องมีขนาดไม่เกิน 10 MB");
+
+  // Validate the actual file signature, not only the client-provided MIME type.
+  const fileBuffer = Buffer.from(await file.arrayBuffer());
+  if (!hasValidImageSignature(fileBuffer, file.type)) {
+    throw new Error("ชนิดไฟล์ไม่ตรงกับข้อมูลภาพจริง กรุณาเลือกไฟล์ภาพใหม่");
   }
 
   const rootId = await findOrCreateRootFolder();
@@ -128,20 +146,9 @@ export async function uploadImage(file: File, folderKey: string) {
   const token = await getAccessToken();
 
   const boundary = `yp-boundary-${crypto.randomUUID()}`;
-  const metadata = {
-    name: file.name || `upload-${Date.now()}`,
-    parents: [folderId],
-  };
-  const fileBuffer = Buffer.from(await file.arrayBuffer());
-
+  const metadata = { name: file.name || `upload-${Date.now()}`, parents: [folderId] };
   const body = Buffer.concat([
-    Buffer.from(
-      `--${boundary}\r\n` +
-        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
-        `${JSON.stringify(metadata)}\r\n` +
-        `--${boundary}\r\n` +
-        `Content-Type: ${file.type}\r\n\r\n`,
-    ),
+    Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: ${file.type}\r\n\r\n`),
     fileBuffer,
     Buffer.from(`\r\n--${boundary}--`),
   ]);
@@ -150,31 +157,25 @@ export async function uploadImage(file: File, folderKey: string) {
     "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,size",
     {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": `multipart/related; boundary=${boundary}`,
-      },
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": `multipart/related; boundary=${boundary}` },
       body: new Uint8Array(body),
       cache: "no-store",
     },
   );
-
-  if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(`Google Drive ตอบกลับไม่สำเร็จ (${response.status}): ${detail.slice(0, 500)}`);
-  }
-
-  return (await response.json()) as {
-    id: string;
-    name: string;
-    mimeType: string;
-    size?: string;
-  };
+  if (!response.ok) throw new Error(`Google Drive upload failed (${response.status})`);
+  return (await response.json()) as { id: string; name: string; mimeType: string; size?: string };
 }
 
 export async function getDriveImage(fileId: string) {
-  const metadataResponse = await driveRequest(`files/${encodeURIComponent(fileId)}?fields=id,mimeType,name`);
-  const metadata = await metadataResponse.json() as { mimeType?: string; name?: string };
+  const metadataResponse = await driveRequest(`files/${encodeURIComponent(fileId)}?fields=id,mimeType,name,size`);
+  const metadata = await metadataResponse.json() as { mimeType?: string; name?: string; size?: string };
+  if (!allowedMimeTypes.includes(metadata.mimeType || "")) {
+    throw new Error("Unsupported media type");
+  }
+  const size = Number(metadata.size || 0);
+  if (!Number.isFinite(size) || size <= 0 || size > maxImageSize) {
+    throw new Error("Invalid media size");
+  }
   const mediaResponse = await driveRequest(`files/${encodeURIComponent(fileId)}?alt=media`);
-  return { body: mediaResponse.body, mimeType: metadata.mimeType || "application/octet-stream", name: metadata.name || "image" };
+  return { body: mediaResponse.body, mimeType: metadata.mimeType!, name: metadata.name || "image" };
 }

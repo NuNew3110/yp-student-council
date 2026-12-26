@@ -271,6 +271,138 @@ function normalizeMobileMenuIcons(doc: Document) {
   });
 }
 
+function ensureSharedHeader(doc: Document, pageKey: string) {
+  if (!doc.body || doc.getElementById("yp-shared-header")) return;
+
+  // All StitchFrame routes use this exact header. Remove template-specific
+  // headers and standalone menus so old navigation cannot remain underneath it.
+  doc.querySelectorAll<HTMLElement>("header").forEach((header) => header.remove());
+  doc.querySelectorAll<HTMLElement>("nav#mobile-menu, nav[data-yp-legacy-menu]").forEach((nav) => nav.remove());
+
+  const activeByPage: Record<string, string> = {
+    home: "home",
+    activities: "activities",
+    announcements: "activities",
+    "project-tracking": "policies",
+    projects: "policies",
+    policies: "policies",
+    "online-voting": "voting",
+    voting: "voting",
+    organization: "",
+    contact: "",
+    feedback: "",
+    calendar: "activities",
+    "past-activities": "activities",
+    gallery: "",
+    achievements: "",
+    faq: "",
+  };
+  const active = activeByPage[pageKey] || "";
+  const links = [
+    { id: "home", href: "/", label: "หน้าหลัก" },
+    { id: "activities", href: "/activities", label: "กิจกรรม" },
+    { id: "policies", href: "/policies", label: "นโยบายและแผนงาน" },
+    { id: "voting", href: "/online-voting", label: "โหวตออนไลน์" },
+  ];
+
+  const header = doc.createElement("header");
+  header.id = "yp-shared-header";
+  header.setAttribute("aria-label", "ส่วนหัวเว็บไซต์ SCYP STUDENT COUNCIL");
+  header.innerHTML = `
+    <div class="yp-header-inner">
+      <a class="yp-header-brand" href="/" aria-label="กลับสู่หน้าแรก">
+        <img src="/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP" alt="ตราสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์">
+        <span class="yp-header-brand-copy">
+          <strong>SCYP STUDENT COUNCIL</strong>
+          <span>สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
+        </span>
+      </a>
+      <nav class="yp-header-desktop-nav" aria-label="เมนูหลัก">
+        ${links.map((item) => `<a href="${item.href}" data-nav-id="${item.id}" ${active === item.id ? 'aria-current="page"' : ""}>${item.label}</a>`).join("")}
+      </nav>
+      <div class="yp-header-actions">
+        <span id="yp-shared-year">สภานักเรียน ปีการศึกษา 2569</span>
+        <a class="yp-header-contact" href="/contact" aria-label="ช่องทางติดต่อ">◉ <span>ช่องทางติดต่อ</span></a>
+        <button class="yp-header-menu-toggle" type="button" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="yp-shared-mobile-menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <nav id="yp-shared-mobile-menu" class="yp-header-mobile-nav" aria-label="เมนูมือถือ" hidden>
+      ${[
+        ...links,
+        { id: "organization", href: "/organization", label: "โครงสร้างสภาฯ" },
+        { id: "calendar", href: "/calendar", label: "ปฏิทินกิจกรรม" },
+        { id: "gallery", href: "/gallery", label: "คลังภาพ" },
+        { id: "achievements", href: "/achievements", label: "ผลงานสภาฯ" },
+        { id: "faq", href: "/faq", label: "คำถามที่พบบ่อย" },
+        { id: "contact", href: "/contact", label: "ช่องทางติดต่อ" },
+      ].map((item) => `<a href="${item.href}" ${active === item.id ? 'aria-current="page"' : ""}>${item.label}</a>`).join("")}
+    </nav>`;
+
+  const style = doc.createElement("style");
+  style.id = "yp-shared-header-styles";
+  style.textContent = `
+    #yp-shared-header { position:sticky;top:0;z-index:2147482000;width:100%;background:#fff;border-bottom:1px solid #e9e3ec;box-shadow:0 3px 14px rgba(42,20,54,.035);font-family:'Noto Sans Thai',Arial,sans-serif;color:#211c35;isolation:isolate; }
+    #yp-shared-header * { box-sizing:border-box; }
+    #yp-shared-header .yp-header-inner { width:min(1200px,100%);min-height:58px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:20px; }
+    #yp-shared-header .yp-header-brand { display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit;flex:0 1 auto; }
+    #yp-shared-header .yp-header-brand img { width:38px;height:38px;object-fit:contain;flex:none; }
+    #yp-shared-header .yp-header-brand-copy { display:flex;flex-direction:column;gap:2px;min-width:0; }
+    #yp-shared-header .yp-header-brand-copy strong { color:#211c8a;font-size:14px;line-height:1.25;font-weight:800;letter-spacing:.01em;white-space:nowrap; }
+    #yp-shared-header .yp-header-brand-copy span { color:#55414d;font-size:10px;line-height:1.35;white-space:nowrap; }
+    #yp-shared-header .yp-header-desktop-nav { display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px); }
+    #yp-shared-header .yp-header-desktop-nav a { color:#55414d;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;transition:color .18s ease; }
+    #yp-shared-header .yp-header-desktop-nav a:hover,#yp-shared-header .yp-header-desktop-nav a[aria-current="page"] { color:#94007d; }
+    #yp-shared-header .yp-header-actions { display:flex;align-items:center;gap:10px;flex:none; }
+    #yp-shared-header #yp-shared-year { display:inline-flex;align-items:center;white-space:nowrap;border:1px solid #e8e1eb;border-radius:999px;background:#fcf9fc;padding:7px 12px;color:#211c8a;font-size:11px;font-weight:600; }
+    #yp-shared-header .yp-header-contact { display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border-radius:999px;background:#94007d;color:#fff;text-decoration:none;padding:9px 15px;font-size:12px;font-weight:700; }
+    #yp-shared-header .yp-header-menu-toggle,#yp-shared-header .yp-header-mobile-nav { display:none; }
+    #yp-shared-mobile-menu { display:none; }
+    @media(max-width:900px) {
+      #yp-shared-header .yp-header-inner { min-height:58px;padding:8px 16px;gap:10px; }
+      #yp-shared-header .yp-header-desktop-nav { gap:10px; }
+      #yp-shared-header .yp-header-desktop-nav a { font-size:11px; }
+      #yp-shared-header #yp-shared-year { display:none; }
+    }
+    @media(max-width:700px) {
+      #yp-shared-header .yp-header-inner { min-height:58px;padding:8px 14px;gap:8px; }
+      #yp-shared-header .yp-header-brand { gap:8px; }
+      #yp-shared-header .yp-header-brand img { width:34px;height:34px; }
+      #yp-shared-header .yp-header-brand-copy strong { font-size:11px; }
+      #yp-shared-header .yp-header-brand-copy span { font-size:8px; }
+      #yp-shared-header .yp-header-desktop-nav { display:none; }
+      #yp-shared-header .yp-header-actions { gap:7px; }
+      #yp-shared-header .yp-header-contact { padding:8px 10px;font-size:10px; }
+      #yp-shared-header .yp-header-menu-toggle { display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:36px;height:36px;border:1px solid #e8e1eb;border-radius:50%;background:#fcf9fc;color:#211c8a;padding:0;cursor:pointer; }
+      #yp-shared-header .yp-header-menu-toggle span { display:block;width:17px;height:2px;border-radius:99px;background:currentColor; }
+      #yp-shared-mobile-menu { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;padding:12px 14px 16px;border-top:1px solid #eee7f0;background:#fcf9fc; }
+      #yp-shared-mobile-menu[hidden] { display:none !important; }
+      #yp-shared-mobile-menu a { display:flex;align-items:center;min-height:40px;padding:8px 11px;border-radius:9px;background:#fff;color:#55414d;text-decoration:none;font-size:12px;font-weight:600; }
+      #yp-shared-mobile-menu a[aria-current="page"] { background:#f7e8f4;color:#94007d; }
+    }
+    @media(prefers-reduced-motion:reduce) { #yp-shared-header * { transition:none !important; } }
+  `;
+  doc.head?.appendChild(style);
+  doc.body.insertBefore(header, doc.body.firstChild);
+
+  const toggle = header.querySelector<HTMLButtonElement>(".yp-header-menu-toggle");
+  const menu = header.querySelector<HTMLElement>("#yp-shared-mobile-menu");
+  toggle?.addEventListener("click", () => {
+    if (!menu || !toggle) return;
+    const opening = menu.hidden;
+    menu.hidden = !opening;
+    toggle.setAttribute("aria-expanded", String(opening));
+    toggle.setAttribute("aria-label", opening ? "ปิดเมนู" : "เปิดเมนู");
+  });
+  menu?.querySelectorAll<HTMLAnchorElement>("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (menu) menu.hidden = true;
+      toggle?.setAttribute("aria-expanded", "false");
+    });
+  });
+}
+
 function ensureSharedFooter(doc: Document) {
   if (!doc.body || doc.getElementById("yp-shared-footer")) return;
 
@@ -453,126 +585,6 @@ function installSharedMotionStyles(doc: Document) {
 function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: boolean) {
   const doc = frame.contentDocument;
   if (!doc) return;
-  // The former project-tracking destination is now part of the policies page.
-  doc.querySelectorAll<HTMLAnchorElement>('header a[href="#projects"], nav#mobile-menu a[href="#projects"], a[href="/project-tracking"]').forEach((link) => {
-    const walker = doc.createTreeWalker(link, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const node = walker.currentNode as Text;
-      if (node.nodeValue?.includes("ติดตามโครงการ")) node.nodeValue = node.nodeValue.replace(/ติดตามโครงการ/g, "นโยบายและแผนงาน");
-    }
-  });
-
-  const activeAnchorByPage: Record<string, string> = {
-    home: "top", activities: "activities", announcements: "activities",
-    "project-tracking": "", projects: "", policies: "policies",
-    "online-voting": "voting", voting: "voting", organization: "",
-    contact: "", feedback: "", calendar: "activities",
-    "past-activities": "activities", gallery: "",
-    achievements: "", faq: ""
-  };
-  const mobileActiveAnchorByPage: Record<string, string> = {
-    ...activeAnchorByPage, organization: "organization", feedback: "feedback"
-  };
-
-  const setActiveNavigation = () => {
-    const active = (isMobile ? mobileActiveAnchorByPage : activeAnchorByPage)[pageKey] ?? "categories";
-    doc.querySelectorAll<HTMLAnchorElement>('header nav a[href^="#"], nav#mobile-menu a[href^="#"]').forEach((anchor) => {
-      const selected = anchor.getAttribute("href") === "#" + active;
-      anchor.removeAttribute("aria-current");
-      if (selected) anchor.setAttribute("aria-current", "page");
-      if (isMobile) {
-        anchor.classList.remove("bg-light-surface-variant", "text-light-primary", "bg-light-surface", "text-light-on-surface");
-        anchor.classList.add(selected ? "bg-light-surface-variant" : "bg-light-surface");
-        anchor.classList.add(selected ? "text-light-primary" : "text-light-on-surface");
-      } else {
-        anchor.classList.remove("text-light-primary", "text-light-on-surface-variant");
-        anchor.classList.add(selected ? "text-light-primary" : "text-light-on-surface-variant");
-      }
-    });
-  };
-
-  const installHomepageHeader = async () => {
-    if (pageKey === "home" || doc.documentElement.dataset.ypHomepageHeader) return;
-    doc.documentElement.dataset.ypHomepageHeader = "loading";
-    const currentHeaders = Array.from(doc.querySelectorAll<HTMLElement>("header"));
-    const currentHeader = currentHeaders[0] || null;
-    // Hide every legacy header/menu before preparing the shared navigation.
-    // Old page templates sometimes keep a second menu outside their header.
-    currentHeaders.forEach((legacyHeader) => { legacyHeader.style.visibility = "hidden"; });
-    Array.from(doc.body.querySelectorAll<HTMLElement>("nav"))
-      .filter((legacyMenu) => !legacyMenu.closest("main") && !legacyMenu.closest("header"))
-      .forEach((legacyMenu) => {
-        legacyMenu.style.visibility = "hidden";
-        legacyMenu.setAttribute("data-yp-legacy-menu", "true");
-      });
-    try {
-      const response = await fetch(isMobile ? "/stitch/home/mobile.html" : "/stitch/home/desktop.html", { cache: "no-cache" });
-      if (!response.ok) throw new Error("Unable to load the homepage header template");
-      const html = await response.text();
-      const templateDoc = new DOMParser().parseFromString(html, "text/html");
-      const sourceHeader = templateDoc.querySelector("header");
-      if (!sourceHeader) throw new Error("Homepage header template is missing");
-      const header = doc.importNode(sourceHeader, true) as HTMLElement;
-      header.style.visibility = "hidden";
-      // Use the council's uploaded logo as the reliable default on every shared header.
-      // The Firestore branding listener can still replace it with a newer configured logo.
-      const councilLogo = header.querySelector<HTMLImageElement>('img[alt*="ตราสภานักเรียน"]');
-      if (councilLogo) councilLogo.src = "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
-      if (currentHeader) currentHeader.replaceWith(header);
-      else doc.body.insertBefore(header, doc.body.firstChild);
-      // Remove duplicate legacy headers and top-level navigation entirely:
-      // the shared homepage header/menu is the only public-site navigation.
-      currentHeaders.slice(1).forEach((legacyHeader) => legacyHeader.remove());
-      doc.querySelectorAll<HTMLElement>('nav[data-yp-legacy-menu], nav#mobile-menu').forEach((legacyMenu) => legacyMenu.remove());
-
-      if (isMobile) {
-        const sourceMenu = templateDoc.querySelector("nav#mobile-menu");
-        if (sourceMenu) {
-          const menu = doc.importNode(sourceMenu, true);
-          header.insertAdjacentElement("afterend", menu);
-          const toggle = header.querySelector<HTMLButtonElement>('button[onclick*="toggleMobileMenu"]');
-          toggle?.removeAttribute("onclick");
-          if (toggle) {
-            toggle.setAttribute("aria-expanded", "false");
-            toggle.addEventListener("click", () => {
-              menu.classList.toggle("hidden");
-              menu.classList.toggle("flex");
-              toggle.setAttribute("aria-expanded", String(!menu.classList.contains("hidden")));
-            });
-          }
-        }
-        const lineLink = header.querySelector<HTMLAnchorElement>('a[href="#line-oa"], a[aria-label="ช่องทางติดต่อสภานักเรียน"]');
-        if (lineLink) {
-          lineLink.href = "/contact";
-          lineLink.setAttribute("aria-label", "ช่องทางติดต่อสภานักเรียน");
-          lineLink.textContent = "ช่องทางติดต่อ";
-        }
-      }
-      // Wait for the shared logo to decode before revealing the new header.
-      await Promise.all(Array.from(header.querySelectorAll<HTMLImageElement>("img")).map((image) =>
-        typeof image.decode === "function" ? image.decode().catch(() => undefined) : Promise.resolve()
-      ));
-      header.style.visibility = "visible";
-      frame.style.opacity = "1";
-      doc.documentElement.dataset.ypHomepageHeader = "true";
-      applyCouncilIdentity(doc);
-      normalizeCouncilHeader(doc);
-      normalizeMobileMenuIcons(doc);
-      connectHomeNavigation(doc);
-      setActiveNavigation();
-      bindLinks();
-    } catch (error) {
-      // If the template cannot be loaded, restore the page's original header.
-      // Do not resurrect an outdated menu if the shared template fails.
-      // Keep the page content available and report the template error.
-      doc.querySelectorAll<HTMLElement>("header, nav[data-yp-legacy-menu]").forEach((element) => {
-        element.style.visibility = "hidden";
-      });
-      frame.style.opacity = "1";
-      doc.documentElement.dataset.ypHomepageHeader = "error";
-      console.error("Could not apply the shared homepage header:", error);
-    }
-  };
 
   const bindLinks = () => {
     doc.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((anchor) => {
@@ -585,12 +597,14 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       anchor.addEventListener("click", (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (isHashLink) {
-          if (pageKey === "home" && (href === "#top" || href === "#categories")) return;
           const destination = routeByAnchor[href.slice(1)];
           if (!destination) return;
-          event.preventDefault(); navigateTopLevel(doc, destination); return;
+          event.preventDefault();
+          navigateTopLevel(doc, destination);
+          return;
         }
-        event.preventDefault(); navigateTopLevel(doc, href);
+        event.preventDefault();
+        navigateTopLevel(doc, href);
       });
     });
   };
@@ -598,35 +612,27 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
   const connectAll = () => {
     installPageReveal(doc);
     installSharedMotionStyles(doc);
+    ensureSharedHeader(doc, pageKey);
     ensureSharedFooter(doc);
     applyCouncilIdentity(doc);
-    normalizeCouncilHeader(doc);
-    normalizeMobileMenuIcons(doc);
     connectHomeNavigation(doc);
-    setActiveNavigation();
     bindLinks();
     addHomeButton(doc);
+    frame.style.opacity = "1";
   };
   connectAll();
-  if (pageKey === "home") frame.style.opacity = "1";
-  void installHomepageHeader();
+
   if (doc.body && !doc.body.dataset.ypObserverBound) {
     doc.body.dataset.ypObserverBound = "true";
     let reconnectScheduled = false;
     const observer = new MutationObserver((records) => {
-      // Dynamic Firestore cards can add many nodes. Re-running the full page
-      // normalizer for every card used to rescan every text node and rewrite
-      // headers repeatedly, causing jank and visible flicker. Only bind newly
-      // inserted internal links here; header replacement is handled explicitly.
       if (!records.some((record) => record.addedNodes.length)) return;
       if (reconnectScheduled) return;
-
       reconnectScheduled = true;
       const reconnect = () => {
         reconnectScheduled = false;
         bindLinks();
       };
-
       if (doc.defaultView) doc.defaultView.requestAnimationFrame(reconnect);
       else reconnect();
     });

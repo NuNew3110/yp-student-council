@@ -1807,13 +1807,25 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
  if(pageKey==="past-activities"){
   doc.getElementById("past-archive-drawer")?.remove();
   doc.querySelector("[data-yp-year-archive]")?.closest("section")?.remove();
-  const heading=doc.getElementById("past-title"),headingGroup=heading?.parentElement;
-  if(headingGroup&&selector&&years.length>0){
-   let wrap=headingGroup.querySelector<HTMLElement>("[data-yp-past-year-wrap]");
-   if(!wrap){wrap=doc.createElement("div");wrap.dataset.ypPastYearWrap="true";wrap.className="mt-2 flex justify-start";heading?.insertAdjacentElement("afterend",wrap);}
-   wrap.appendChild(selector);
+  const heading=doc.getElementById("past-title");
+  const headerSection=heading?.closest("section");
+  if(headerSection&&selector&&years.length>0){
+   let control=headerSection.querySelector<HTMLElement>("[data-yp-past-year-wrap]");
+   if(!control){
+    control=doc.createElement("div");
+    control.dataset.ypPastYearWrap="true";
+    control.className="flex flex-col gap-1.5 md:items-end md:justify-end";
+    headerSection.appendChild(control);
+   }
+   let label=control.querySelector<HTMLElement>("[data-yp-year-label]");
+   if(!label){label=doc.createElement("span");label.dataset.ypYearLabel="true";label.className="text-xs font-semibold tracking-wide text-[#756A7A]";label.textContent="ปีการศึกษา";control.appendChild(label);}
+   control.appendChild(selector);
+   selector.className="block w-full md:w-[200px] max-w-full rounded-xl border border-[#DED3E2] bg-white px-4 text-sm font-semibold text-[#211C8A] shadow-sm transition-colors focus:border-[#8B168F] focus:outline-none focus:ring-2 focus:ring-[#8B168F]/15";
+   selector.style.cssText="display:block;visibility:visible;opacity:1;width:200px;max-width:100%;height:44px;box-sizing:border-box;padding:0 2.5rem 0 1rem;appearance:auto;-webkit-appearance:menulist;background-image:none;";
+  }else if(!years.length){
+   headerSection?.querySelector("[data-yp-past-year-wrap]")?.remove();
   }
-  const pageMain=doc.querySelector<HTMLElement>("main");if(pageMain)pageMain.style.rowGap="12px";
+  const pageMain=doc.querySelector<HTMLElement>("main");if(pageMain)pageMain.style.rowGap="16px";
   const cardsParent=template.parentElement;if(cardsParent){cardsParent.style.marginTop="0";cardsParent.style.paddingTop="0";}
  }
  const year=selector?.value||(years.includes(activeAcademicYear)?activeAcademicYear:(years[0]||activeAcademicYear));

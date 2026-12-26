@@ -1837,7 +1837,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   if(headingGroup){headingGroup.style.setProperty("gap","0","important");}
   if(heading){heading.style.setProperty("margin-bottom","0","important");}
   const yearWrap=headerSection?.querySelector<HTMLElement>("[data-yp-past-year-wrap]");
-  if(yearWrap){yearWrap.style.setProperty("margin-top","4px","important");yearWrap.style.setProperty("margin-bottom","0","important");}
+  if(yearWrap){yearWrap.style.setProperty("margin-top","4px","important");yearWrap.style.setProperty("margin-bottom","16px","important");}
  }
  const year=selector?.value||(years.includes(activeAcademicYear)?activeAcademicYear:(years[0]||activeAcademicYear));
  const now=new Date();

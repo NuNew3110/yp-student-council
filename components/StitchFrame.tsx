@@ -1853,7 +1853,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
    control.style.setProperty("max-width","100%","important");
    control.style.setProperty("height","auto","important");
    control.style.setProperty("min-height","40px","important");
-   control.style.setProperty("margin","8px 0 0 0","important");
+   control.style.setProperty("margin","8px 0 12px 0","important");
    control.style.setProperty("padding","0","important");
    heading.insertAdjacentElement("afterend",control);
    control.appendChild(selector);
@@ -1862,7 +1862,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
    Object.entries(selectStyles).forEach(([key,value])=>selector!.style.setProperty(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),value,"important"));
   }
   const cardsSection=template.closest<HTMLElement>("section");
-  if(cardsSection){cardsSection.style.setProperty("position","relative","important");cardsSection.style.setProperty("z-index","0","important");cardsSection.style.setProperty("margin-top","clamp(16px, 2vw, 20px)","important");cardsSection.style.setProperty("padding-top","0","important");}
+  if(cardsSection){cardsSection.style.setProperty("position","relative","important");cardsSection.style.setProperty("z-index","0","important");cardsSection.style.setProperty("margin-top","0","important");cardsSection.style.setProperty("padding-top","0","important");}
   const headingSection=heading?.closest<HTMLElement>("section");
   if(headingSection){headingSection.style.setProperty("margin-bottom","0","important");headingSection.style.setProperty("padding-bottom","0","important");}
  }

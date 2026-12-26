@@ -1778,15 +1778,16 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   const endDate=calendarDate(row.eventEndDate)||calendarDate(row.eventDate);
   return !!endDate&&activityBoundary(endDate,row.endTime,!row.endTime)<new Date();
  });
- const years=supportsAcademicYear?Array.from(new Set(yearEligibleRows.map(row=>{
+ const rowAcademicYear=(row:PublicRow)=>{
   const explicit=publicRowAcademicYear(row,"");
-  if(/^25\\d{2}$/.test(explicit))return explicit;
+  if(/^25\d{2}$/.test(explicit))return explicit;
   if(pageKey==="past-activities"){
    const date=calendarDate(row.eventDate);
    if(date)return String(Number(date.slice(0,4))+543);
   }
-  return activeAcademicYear;
- }).filter(year=>/^25\\d{2}$/.test(year)))).sort((a,b)=>Number(b)-Number(a)):[];
+  return "";
+ };
+ const years=supportsAcademicYear?Array.from(new Set(yearEligibleRows.map(rowAcademicYear).filter(year=>/^25\d{2}$/.test(year)))).sort((a,b)=>Number(b)-Number(a)):[];
  let selector=yearSelect;
  if(selector&&!years.length){selector.closest("[data-yp-past-year-wrap]")?.remove();selector.closest("label")?.remove();selector.remove();selector=null;}
  if(!selector&&years.length>1){const host=template.parentElement?.parentElement||template.parentElement;if(host){const wrap=doc.createElement("div");wrap.className="flex flex-wrap items-center justify-start gap-2";selector=doc.createElement("select");selector.dataset.ypYearSelect="true";selector.className="max-w-full rounded-xl border border-[#e7dce8] bg-white px-4 py-2 text-sm font-semibold text-[#211C8A]";wrap.appendChild(selector);host.insertBefore(wrap,template.parentElement);}}
@@ -1826,7 +1827,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
    const endDate=calendarDate(x.eventEndDate)||calendarDate(x.eventDate);
    if(!endDate||activityBoundary(endDate,x.endTime,!x.endTime)>=now)return false;
   }
-  const rowYear=publicRowAcademicYear(x,availableYears[0]||"");
+  const rowYear=rowAcademicYear(x)||publicRowAcademicYear(x,activeAcademicYear);
   return !year||(pageKey==="past-activities"?rowYear===year:!rowYear||rowYear===year);
  });
  const visible=yearRows

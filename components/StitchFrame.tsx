@@ -1818,7 +1818,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   if(headerSection&&selector&&years.length>0&&heading){
    let control=headerSection.querySelector<HTMLElement>("[data-yp-past-year-wrap]");
    if(!control){control=doc.createElement("div");control.dataset.ypPastYearWrap="true";}
-   control.style.cssText="display:block;width:fit-content;max-width:100%;height:auto;min-height:0;margin:8px 0 0 0!important;padding:0!important;";
+   control.style.cssText="display:block;position:relative;z-index:10;width:fit-content;max-width:100%;height:auto;min-height:40px;margin:8px 0 0 0!important;padding:0!important;";
    // Keep the year picker directly below the main page title, without a separate label or spacer.
    heading.insertAdjacentElement("afterend",control);
    control.appendChild(selector);
@@ -1831,7 +1831,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   const cardsParent=template.parentElement;
   const cardsSection=cardsParent?.closest<HTMLElement>("section");
   if(cardsParent){cardsParent.style.setProperty("margin-top","0","important");cardsParent.style.setProperty("padding-top","0","important");}
-  if(cardsSection){cardsSection.style.setProperty("margin-top","0","important");cardsSection.style.setProperty("padding-top","0","important");}
+  if(cardsSection){cardsSection.style.setProperty("position","relative","important");cardsSection.style.setProperty("z-index","0","important");cardsSection.style.setProperty("margin-top","clamp(16px, 2vw, 32px)","important");cardsSection.style.setProperty("padding-top","0","important");}
   if(headerSection){headerSection.style.setProperty("margin-bottom","0","important");headerSection.style.setProperty("padding-bottom","0","important");}
   const headingGroup=heading?.parentElement;
   if(headingGroup){headingGroup.style.setProperty("gap","0","important");}

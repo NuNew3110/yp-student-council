@@ -23,6 +23,7 @@ const stitchPages: Record<string, { title: string; folder: string }> = {
 function MissingScreen({ type }: { type: "activities" | "announcements" | "feedback" }) {
   const isActivities = type === "activities";
   const isAnnouncements = type === "announcements";
+  const isFeedback = type === "feedback";
   const title = isActivities ? "กิจกรรม" : isAnnouncements ? "ประกาศ" : "เสนอความคิดเห็น";
   const description = isActivities
     ? "ติดตามกิจกรรมของสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"
@@ -32,12 +33,12 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
     <main className="min-h-screen bg-white text-[#211c35]">
       <PublicSiteHeader activePage={type} />
       <section className="bg-[linear-gradient(120deg,#fff7fb_0%,#fff_55%,#f7f4ff_100%)]">
-        <div className="mx-auto max-w-[1200px] px-5 py-10 md:px-6 md:py-14">
+        <div className={`mx-auto max-w-[1200px] px-5 md:px-6 ${isFeedback ? "pt-10 pb-4 md:pt-14 md:pb-4" : "py-10 md:py-14"}`}>
           <h1 className="text-3xl font-black tracking-tight text-[#13087d] md:text-4xl">{title}</h1>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-[#716b7c] md:text-base">{description}</p>
         </div>
       </section>
-      <section className="mx-auto max-w-[1200px] px-5 py-9 md:px-6 md:py-12">
+      <section className={`mx-auto max-w-[1200px] px-5 md:px-6 ${isFeedback ? "pt-6 pb-9 md:pt-8 md:pb-12" : "py-9 md:py-12"}`}>
         {isActivities ? (
           <>
             <PublicNewsList type="กิจกรรม" />
@@ -51,9 +52,7 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
         ) : isAnnouncements ? (
           <PublicNewsList type="ประกาศ" />
         ) : (
-          <>
-            <PublicFeedbackForm />
-          </>
+          <PublicFeedbackForm />
         )}
       </section>
       <footer className="border-t border-[#f0eaf2] bg-[#fcf9fc] py-8">

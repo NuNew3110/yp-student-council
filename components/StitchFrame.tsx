@@ -408,6 +408,44 @@ function installSharedMotionStyles(doc: Document) {
       box-shadow: 0 14px 38px rgba(148, 0, 125, .13), 0 0 24px rgba(217, 54, 217, .10);
       animation: ypSoftGlow 6s ease-in-out infinite;
     }
+    /* One identical academic-year capsule on all archive pages. */
+    select.yp-academic-year-select {
+      color: #211C8A !important;
+      background-color: #FFFFFF !important;
+      border: 1px solid #DED3E2 !important;
+      border-radius: 9999px !important;
+      font-family: inherit !important;
+      font-size: 16px !important;
+      font-weight: 600 !important;
+      line-height: 1.5 !important;
+      min-width: 200px !important;
+      width: auto !important;
+      max-width: 100% !important;
+      height: 48px !important;
+      padding: 0 44px 0 16px !important;
+      white-space: nowrap !important;
+      box-shadow: 0 1px 2px rgba(33, 28, 138, .06) !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23211C8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+      background-repeat: no-repeat !important;
+      background-position: right 16px center !important;
+      background-size: 18px 18px !important;
+    }
+    select.yp-academic-year-select:hover {
+      border-color: #C7B2CE !important;
+    }
+    select.yp-academic-year-select:focus,
+    select.yp-academic-year-select:focus-visible {
+      outline: none !important;
+      border-color: #94007D !important;
+      box-shadow: 0 0 0 3px rgba(148, 0, 125, .12) !important;
+    }
+    select.yp-academic-year-select option {
+      color: #211C8A !important;
+      background: #FFFFFF !important;
+      font-weight: 600 !important;
+    }
     #yp-shared-footer {
       position: relative;
       border-top: 1px solid rgba(148, 0, 125, .18);

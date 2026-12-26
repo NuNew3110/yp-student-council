@@ -1789,32 +1789,45 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
  };
  const years=supportsAcademicYear?Array.from(new Set(yearEligibleRows.map(rowAcademicYear).filter(year=>/^25\d{2}$/.test(year)))).sort((a,b)=>Number(b)-Number(a)):[];
  let selector=yearSelect;
- if(selector&&!years.length){selector.closest("[data-yp-past-year-wrap]")?.remove();selector.closest("label")?.remove();selector.remove();selector=null;}
- if(!selector&&years.length>0){const host=template.parentElement?.parentElement||template.parentElement;if(host){const wrap=doc.createElement("div");wrap.className="flex flex-wrap items-center justify-start gap-2";selector=doc.createElement("select");selector.dataset.ypYearSelect="true";selector.className="max-w-full rounded-xl border border-[#e7dce8] bg-white px-4 py-2 text-sm font-semibold text-[#211C8A]";wrap.appendChild(selector);host.insertBefore(wrap,template.parentElement);}}
- if(selector&&years.length){
-  selector.style.appearance="auto";selector.style.webkitAppearance="menulist";selector.style.backgroundImage="none";selector.style.boxSizing="border-box";
-  const current=selector.value,previousActiveYear=selector.dataset.ypActiveYear||"";
-  selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));
-  const followActiveYear=!!activeAcademicYear&&previousActiveYear!==activeAcademicYear;
-  const preferredYear=followActiveYear?activeAcademicYear:(current||activeAcademicYear);
-  selector.value=years.includes(preferredYear)?preferredYear:years[0];
-  if(activeAcademicYear)selector.dataset.ypActiveYear=activeAcademicYear;
-  selector.setAttribute("aria-label","เลือกปีการศึกษา");
-  selector.className="max-w-full appearance-auto rounded-xl border border-[#e7dce8] bg-white px-4 py-2 text-sm font-semibold leading-6 text-[#211C8A]";
-  selector.style.minWidth="190px";selector.style.height="42px";selector.style.paddingRight="2.5rem";
-  if(!selector.dataset.ypYearBound){selector.dataset.ypYearBound="true";selector.addEventListener("change",()=>renderPublicCards(doc,pageKey,rows,availableYears,activeAcademicYear));}
- }
  if(pageKey==="past-activities"){
+  // Always render the year picker directly under the page heading. The old archive drawer
+  // was removed before the selector was mounted, which could leave no visible control.
   doc.getElementById("past-archive-drawer")?.remove();
-  doc.querySelector("[data-yp-year-archive]")?.closest("section")?.remove();
-  const heading=doc.getElementById("past-title"),headingGroup=heading?.parentElement;
-  if(headingGroup&&selector&&years.length>0){
-   let wrap=headingGroup.querySelector<HTMLElement>("[data-yp-past-year-wrap]");
-   if(!wrap){wrap=doc.createElement("div");wrap.dataset.ypPastYearWrap="true";wrap.className="mt-2 flex justify-start";heading?.insertAdjacentElement("afterend",wrap);}
-   wrap.appendChild(selector);
+  const heading=doc.getElementById("past-title");
+  let wrap=doc.querySelector<HTMLElement>("[data-yp-past-year-wrap]");
+  if(!years.length){
+   wrap?.remove();
+   selector?.remove();
+   selector=null;
+  }else if(heading){
+   if(!wrap){wrap=doc.createElement("div");wrap.dataset.ypPastYearWrap="true";wrap.className="mt-3 mb-2 flex w-full items-center justify-start";heading.insertAdjacentElement("afterend",wrap);}
+   if(!selector){selector=doc.createElement("select");selector.dataset.ypYearSelect="true";}
+   selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));
+   const current=selector.value;
+   selector.value=years.includes(current)?current:(years.includes(activeAcademicYear)?activeAcademicYear:years[0]);
+   selector.setAttribute("aria-label","เลือกปีการศึกษา");
+   selector.className="block w-[190px] max-w-full appearance-auto rounded-xl border border-[#e7dce8] bg-white px-4 py-2 text-sm font-semibold leading-6 text-[#211C8A]";
+   selector.style.cssText="display:block;visibility:visible;opacity:1;min-width:190px;height:42px;box-sizing:border-box;padding-right:2.5rem;appearance:auto;-webkit-appearance:menulist;background-image:none;";
+   wrap.replaceChildren(selector);
+   if(!selector.dataset.ypYearBound){selector.dataset.ypYearBound="true";selector.addEventListener("change",()=>renderPublicCards(doc,pageKey,rows,availableYears,activeAcademicYear));}
   }
   const pageMain=doc.querySelector<HTMLElement>("main");if(pageMain)pageMain.style.rowGap="12px";
   const cardsParent=template.parentElement;if(cardsParent){cardsParent.style.marginTop="0";cardsParent.style.paddingTop="0";}
+ }else{
+  if(selector&&!years.length){selector.closest("[data-yp-past-year-wrap]")?.remove();selector.closest("label")?.remove();selector.remove();selector=null;}
+  if(!selector&&years.length>0){const host=template.parentElement?.parentElement||template.parentElement;if(host){const wrap=doc.createElement("div");wrap.className="flex flex-wrap items-center justify-start gap-2";selector=doc.createElement("select");selector.dataset.ypYearSelect="true";wrap.appendChild(selector);host.insertBefore(wrap,template.parentElement);}}
+  if(selector&&years.length){
+   const current=selector.value,previousActiveYear=selector.dataset.ypActiveYear||"";
+   selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));
+   const followActiveYear=!!activeAcademicYear&&previousActiveYear!==activeAcademicYear;
+   const preferredYear=followActiveYear?activeAcademicYear:(current||activeAcademicYear);
+   selector.value=years.includes(preferredYear)?preferredYear:years[0];
+   if(activeAcademicYear)selector.dataset.ypActiveYear=activeAcademicYear;
+   selector.setAttribute("aria-label","เลือกปีการศึกษา");
+   selector.className="max-w-full appearance-auto rounded-xl border border-[#e7dce8] bg-white px-4 py-2 text-sm font-semibold leading-6 text-[#211C8A]";
+   selector.style.minWidth="190px";selector.style.height="42px";selector.style.paddingRight="2.5rem";
+   if(!selector.dataset.ypYearBound){selector.dataset.ypYearBound="true";selector.addEventListener("change",()=>renderPublicCards(doc,pageKey,rows,availableYears,activeAcademicYear));}
+  }
  }
  const year=selector?.value||(years.includes(activeAcademicYear)?activeAcademicYear:(years[0]||activeAcademicYear));
  const now=new Date();

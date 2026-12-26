@@ -273,176 +273,23 @@ function normalizeMobileMenuIcons(doc: Document) {
   });
 }
 
-function ensureSharedHeader(doc: Document, pageKey: string) {
-  if (!doc.body || doc.getElementById("yp-shared-header")) return;
-
-  // All StitchFrame routes use this exact header. Remove every template-level
-  // header/menu outside main, including those nested inside legacy wrapper divs.
-  // Do not rely on body > header: several templates wrap their header in a div.
-  doc.querySelectorAll<HTMLElement>("header").forEach((header) => {
-    if (!header.closest("main")) header.remove();
-  });
+function ensureSharedHeader(doc: Document, _pageKey: string) {
+  if (!doc.body) return;
+  // The canonical header is rendered once by the Next.js root layout.
+  doc.querySelectorAll<HTMLElement>("header").forEach((header) => header.remove());
   doc.querySelectorAll<HTMLElement>("body nav").forEach((nav) => {
-    if (!nav.closest("main") && !nav.closest("header")) nav.remove();
-  });
-
-  const activeByPage: Record<string, string> = {
-    home: "home",
-    activities: "activities",
-    announcements: "activities",
-    "project-tracking": "policies",
-    projects: "policies",
-    policies: "policies",
-    "online-voting": "voting",
-    voting: "voting",
-    organization: "",
-    contact: "",
-    feedback: "",
-    calendar: "activities",
-    "past-activities": "activities",
-    gallery: "",
-    achievements: "",
-    faq: "",
-  };
-  const active = activeByPage[pageKey] || "";
-  const links = [
-    { id: "home", href: "/", label: "หน้าหลัก" },
-    { id: "activities", href: "/activities", label: "กิจกรรม" },
-    { id: "policies", href: "/policies", label: "นโยบายและแผนงาน" },
-    { id: "voting", href: "/online-voting", label: "โหวตออนไลน์" },
-  ];
-
-  const header = doc.createElement("header");
-  header.id = "yp-shared-header";
-  header.setAttribute("aria-label", "ส่วนหัวเว็บไซต์ SCYP STUDENT COUNCIL");
-  header.innerHTML = `
-    <div class="yp-header-inner">
-      <a class="yp-header-brand" href="/" aria-label="กลับสู่หน้าแรก">
-        <img src="/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP" alt="ตราสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์">
-        <span class="yp-header-brand-copy">
-          <strong>SCYP STUDENT COUNCIL</strong>
-          <span>สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
-        </span>
-      </a>
-      <nav class="yp-header-desktop-nav" aria-label="เมนูหลัก">
-        ${links.map((item) => `<a href="${item.href}" data-nav-id="${item.id}" ${active === item.id ? 'aria-current="page"' : ""}>${item.label}</a>`).join("")}
-      </nav>
-      <div class="yp-header-actions">
-        <span id="yp-shared-year">สภานักเรียน ปีการศึกษา 2569</span>
-        <a class="yp-header-contact" href="/contact" aria-label="ช่องทางติดต่อ">◉ <span>ช่องทางติดต่อ</span></a>
-        <button class="yp-header-menu-toggle" type="button" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="yp-shared-mobile-menu">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </div>
-    <nav id="yp-shared-mobile-menu" class="yp-header-mobile-nav" aria-label="เมนูมือถือ" hidden>
-      ${[
-        ...links,
-        { id: "organization", href: "/organization", label: "โครงสร้างสภาฯ" },
-        { id: "calendar", href: "/calendar", label: "ปฏิทินกิจกรรม" },
-        { id: "gallery", href: "/gallery", label: "คลังภาพ" },
-        { id: "achievements", href: "/achievements", label: "ผลงานสภาฯ" },
-        { id: "faq", href: "/faq", label: "คำถามที่พบบ่อย" },
-        { id: "contact", href: "/contact", label: "ช่องทางติดต่อ" },
-      ].map((item) => `<a href="${item.href}" ${active === item.id ? 'aria-current="page"' : ""}>${item.label}</a>`).join("")}
-    </nav>`;
-
-  const style = doc.createElement("style");
-  style.id = "yp-shared-header-styles";
-  style.textContent = `
-    #yp-shared-header { position:sticky;top:0;z-index:2147482000;width:100%;background:#fff;border-bottom:1px solid #e9e3ec;box-shadow:0 3px 14px rgba(42,20,54,.035);font-family:'Noto Sans Thai',Arial,sans-serif;color:#211c35;isolation:isolate; }
-    #yp-shared-header * { box-sizing:border-box; }
-    #yp-shared-header .yp-header-inner { width:min(1200px,100%);height:64px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:20px; }
-    #yp-shared-header .yp-header-brand { display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit;flex:0 1 auto; }
-    #yp-shared-header .yp-header-brand img { width:40px;height:40px;object-fit:contain;flex:none; }
-    #yp-shared-header .yp-header-brand-copy { display:flex;flex-direction:column;gap:2px;min-width:0; }
-    #yp-shared-header .yp-header-brand-copy strong { color:#211c8a;font-size:16px;line-height:1.25;font-weight:600;letter-spacing:.01em;white-space:nowrap; }
-    #yp-shared-header .yp-header-brand-copy span { color:#55414d;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap; }
-    #yp-shared-header .yp-header-desktop-nav { display:flex;align-items:center;justify-content:center;gap:24px; }
-    #yp-shared-header .yp-header-desktop-nav a { color:#55414d;text-decoration:none;font-size:14px;font-weight:600;line-height:20px;white-space:nowrap;transition:color .18s ease; }
-    #yp-shared-header .yp-header-desktop-nav a:hover,#yp-shared-header .yp-header-desktop-nav a[aria-current="page"] { color:#94007d; }
-    #yp-shared-header .yp-header-actions { display:flex;align-items:center;gap:10px;flex:none; }
-    #yp-shared-header #yp-shared-year { display:inline-flex;align-items:center;white-space:nowrap;border:1px solid #e8e1eb;border-radius:999px;background:#fcf9fc;padding:6px 12px;color:#211c8a;font-size:12px;font-weight:500;line-height:16px; }
-    #yp-shared-header .yp-header-contact { display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border-radius:999px;background:#94007d;color:#fff;text-decoration:none;padding:8px 16px;font-size:14px;font-weight:600;line-height:20px; }
-    #yp-shared-header .yp-header-menu-toggle,#yp-shared-header .yp-header-mobile-nav { display:none; }
-    #yp-shared-mobile-menu { display:none; }
-    @media(max-width:900px) {
-      #yp-shared-header .yp-header-inner { min-height:58px;padding:8px 16px;gap:10px; }
-      #yp-shared-header .yp-header-desktop-nav { gap:10px; }
-      #yp-shared-header .yp-header-desktop-nav a { font-size:11px; }
-      #yp-shared-header #yp-shared-year { display:none; }
-    }
-    @media(max-width:700px) {
-      #yp-shared-header .yp-header-inner { min-height:58px;padding:8px 14px;gap:8px; }
-      #yp-shared-header .yp-header-brand { gap:8px; }
-      #yp-shared-header .yp-header-brand img { width:32px;height:32px; }
-      #yp-shared-header .yp-header-brand-copy strong { font-size:11px; }
-      #yp-shared-header .yp-header-brand-copy span { font-size:8px; }
-      #yp-shared-header .yp-header-desktop-nav { display:none; }
-      #yp-shared-header .yp-header-actions { gap:7px; }
-      #yp-shared-header .yp-header-contact { padding:6px 12px;font-size:12px; }
-      #yp-shared-header .yp-header-menu-toggle { display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:36px;height:36px;border:1px solid #e8e1eb;border-radius:50%;background:#fcf9fc;color:#211c8a;padding:0;cursor:pointer; }
-      #yp-shared-header .yp-header-menu-toggle span { display:block;width:17px;height:2px;border-radius:99px;background:currentColor; }
-      #yp-shared-mobile-menu { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;padding:12px 14px 16px;border-top:1px solid #eee7f0;background:#fcf9fc; }
-      #yp-shared-mobile-menu[hidden] { display:none !important; }
-      #yp-shared-mobile-menu a { display:flex;align-items:center;min-height:40px;padding:8px 11px;border-radius:9px;background:#fff;color:#55414d;text-decoration:none;font-size:12px;font-weight:600; }
-      #yp-shared-mobile-menu a[aria-current="page"] { background:#f7e8f4;color:#94007d; }
-    }
-    @media(prefers-reduced-motion:reduce) { #yp-shared-header * { transition:none !important; } }
-  `;
-  doc.head?.appendChild(style);
-  doc.body.insertBefore(header, doc.body.firstChild);
-
-  const toggle = header.querySelector<HTMLButtonElement>(".yp-header-menu-toggle");
-  const menu = header.querySelector<HTMLElement>("#yp-shared-mobile-menu");
-  toggle?.addEventListener("click", () => {
-    if (!menu || !toggle) return;
-    const opening = menu.hidden;
-    menu.hidden = !opening;
-    toggle.setAttribute("aria-expanded", String(opening));
-    toggle.setAttribute("aria-label", opening ? "ปิดเมนู" : "เปิดเมนู");
-  });
-  menu?.querySelectorAll<HTMLAnchorElement>("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      if (menu) menu.hidden = true;
-      toggle?.setAttribute("aria-expanded", "false");
-    });
+    if (!nav.closest("main")) nav.remove();
   });
 }
 
 function ensureSharedFooter(doc: Document) {
-  if (!doc.body || doc.getElementById("yp-shared-footer")) return;
-
-  // Replace the page-level footer in every StitchFrame page, while preserving
-  // footers that belong to individual cards or embedded content.
-  Array.from(doc.querySelectorAll<HTMLElement>("footer")).forEach((footer) => {
+  if (!doc.body) return;
+  // The canonical footer is rendered once by the Next.js root layout.
+  doc.querySelectorAll<HTMLElement>("footer").forEach((footer) => {
     const hasCouncilLogo = !!footer.querySelector('img[alt*="ตราสภานักเรียน"]');
     const links = Array.from(footer.querySelectorAll<HTMLAnchorElement>("a[href]")).map((link) => link.getAttribute("href"));
-    const isCouncilFooter = hasCouncilLogo || (links.includes("#contact") && links.includes("#admin"));
-    if (isCouncilFooter) footer.remove();
+    if (hasCouncilLogo || (links.includes("#contact") && links.includes("#admin"))) footer.remove();
   });
-
-  const footer = doc.createElement("footer");
-  footer.id = "yp-shared-footer";
-  footer.setAttribute("aria-label", "ส่วนท้ายเว็บไซต์ SCYP STUDENT COUNCIL");
-  footer.style.cssText = "width:100%;border-top:2px solid #94007D;background:#FAF7FC;padding:32px 24px;font-family:'Noto Sans Thai',Arial,sans-serif;color:#211C35";
-  footer.innerHTML = `
-    <div style="width:min(1200px,100%);margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px">
-      <div style="display:flex;align-items:center;gap:16px">
-        <img src="/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP" alt="ตราสภานักเรียน" style="width:48px;height:48px;object-fit:contain">
-        <span style="display:flex;flex-direction:column;gap:4px">
-          <strong style="font-size:14px;font-weight:700;line-height:1.4;color:#211C8A">Y.P. Student Council</strong>
-          <span style="font-size:12px;line-height:1.5;color:#55414D">คณะกรรมการสภานักเรียน โรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
-        </span>
-      </div>
-      <nav aria-label="ลิงก์ท้ายเว็บไซต์" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:24px;font-size:13px;font-weight:600">
-        <a href="/contact" style="color:#55414D;text-decoration:none">ติดต่อสภาฯ</a>
-        <a href="/faq" style="color:#55414D;text-decoration:none">คำถามที่พบบ่อย</a>
-        <a href="/gallery" style="color:#55414D;text-decoration:none">คลังภาพ Google Drive</a>
-        <a href="/admin/dashboard" style="color:#211C8A;text-decoration:none">สำหรับผู้ดูแลระบบ</a>
-      </nav>
-    </div>`;
-  doc.body.appendChild(footer);
 }
 
 function installPageReveal(doc: Document) {
@@ -594,6 +441,11 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
   const doc = frame.contentDocument;
   if (!doc) return;
 
+  const syncFrameHeight = () => {
+    const height = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight || 0, 480);
+    frame.style.height = `${height}px`;
+  };
+
   const bindLinks = () => {
     doc.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((anchor) => {
       if (anchor.dataset.ypNavigationBound === "true") return;
@@ -625,7 +477,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
     applyCouncilIdentity(doc);
     connectHomeNavigation(doc);
     bindLinks();
-    addHomeButton(doc);
+    syncFrameHeight();
     frame.style.opacity = "1";
   };
   connectAll();
@@ -640,6 +492,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       const reconnect = () => {
         reconnectScheduled = false;
         bindLinks();
+        syncFrameHeight();
       };
       if (doc.defaultView) doc.defaultView.requestAnimationFrame(reconnect);
       else reconnect();
@@ -2969,9 +2822,9 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
   }, [pageKey, mobileSrc]);
 
   return (
-    <main className="min-h-screen w-full overflow-x-auto overflow-y-hidden bg-white">
-      <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="scyp-frame-desktop hidden h-[100dvh] w-full border-0 opacity-100 transition-opacity duration-700 lg:block" />
-      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc || desktopSrc} className="scyp-frame-mobile block h-[100dvh] w-full border-0 opacity-100 transition-opacity duration-700 lg:hidden" />
+    <main className="w-full flex-1 overflow-x-hidden bg-white">
+      <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="scyp-frame-desktop hidden min-h-[calc(100dvh-180px)] w-full border-0 opacity-100 transition-opacity duration-700 lg:block" />
+      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc || desktopSrc} className="scyp-frame-mobile block min-h-[calc(100dvh-172px)] w-full border-0 opacity-100 transition-opacity duration-700 lg:hidden" />
     </main>
   );
 }

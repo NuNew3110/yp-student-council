@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import StitchFrame from "@/components/StitchFrame";
-import PublicSiteHeader from "@/components/PublicSiteHeader";
-import PublicSiteFooter from "@/components/PublicSiteFooter";
 import PublicFeedbackForm from "@/components/PublicFeedbackForm";
 import PublicNewsList from "@/components/PublicNewsList";
 
@@ -31,8 +29,7 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
     : isAnnouncements ? "ติดตามประกาศ กำหนดการ และข้อมูลสำคัญจากสภานักเรียน"
     : "พื้นที่รับฟังข้อเสนอแนะ ไอเดีย และปัญหาที่นักเรียนต้องการสื่อสาร";
   return (
-    <main className="min-h-screen bg-white text-[#211c35]">
-      <PublicSiteHeader activePage={type} />
+    <div className="w-full bg-white text-[#211c35]">
       <section className="bg-[linear-gradient(120deg,#fff7fb_0%,#fff_55%,#f7f4ff_100%)]">
         <div className={`mx-auto max-w-[1200px] px-5 md:px-6 ${isFeedback ? "pt-10 pb-4 md:pt-14 md:pb-4" : "py-10 md:py-14"}`}>
           <h1 className="text-3xl font-black tracking-tight text-[#13087d] md:text-4xl">{title}</h1>
@@ -56,8 +53,7 @@ function MissingScreen({ type }: { type: "activities" | "announcements" | "feedb
           <PublicFeedbackForm />
         )}
       </section>
-      <PublicSiteFooter />
-    </main>
+    </div>
   );
 }
 export function generateStaticParams() {

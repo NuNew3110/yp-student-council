@@ -1527,16 +1527,20 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
   hub.append(heading,back,cards);
   const voteSection=main.querySelector("#vote-form")?.closest("section")||main.querySelector("#vote-form") as HTMLElement|null;
   if(voteSection)voteSection.dataset.ypVotingSection="true";
-  // Keep the page title/authentication row first. Place the poll chooser directly
-  // beneath it, before the privacy notice and ballot content.
-  const pageTitle=main.querySelector("h1");
-  const titleContainer=pageTitle
-   ? Array.from(main.children).find(child=>child===pageTitle||child.contains(pageTitle))
-   : null;
-  // Insert immediately after the real page-title block, regardless of whether
-  // the template wraps it in a section, div, or another layout element.
-  if(titleContainer)main.insertBefore(hub,titleContainer.nextSibling);
-  else main.appendChild(hub);
+ }
+ // Reposition on EVERY render, not only when creating the hub. The first
+ // Firestore callback can run before the iframe's heading is ready; if the hub
+ // was initially appended at the top, a later callback must move it below the
+ // title/authentication block instead of leaving it stranded above the title.
+ const pageTitle=main.querySelector("h1");
+ const titleContainer=pageTitle
+  ? Array.from(main.children).find(child=>child===pageTitle||child.contains(pageTitle))
+  : null;
+ if(titleContainer){
+  const next=titleContainer.nextSibling;
+  if(next!==hub)main.insertBefore(hub,next);
+ }else if(hub.parentElement!==main){
+  main.appendChild(hub);
  }
  const cards=hub.querySelector<HTMLElement>("[data-yp-voting-cards]")!;
  const heading=hub.querySelector<HTMLElement>("[data-yp-voting-heading]");

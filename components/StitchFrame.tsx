@@ -1527,10 +1527,14 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
   hub.append(heading,back,cards);
   const voteSection=main.querySelector("#vote-form")?.closest("section")||main.querySelector("#vote-form") as HTMLElement|null;
   if(voteSection)voteSection.dataset.ypVotingSection="true";
-  // Keep <main> visible; hide only the ballot section while choosing a poll.
-  const detailView=voteSection;
-  const anchor=detailView && detailView.parentElement===main ? detailView : main.firstChild;
-  main.insertBefore(hub,anchor??null);
+  // Keep the page title/authentication row first. Place the poll chooser directly
+  // beneath it, before the privacy notice and ballot content.
+  const titleSection=Array.from(main.children).find((child): child is HTMLElement =>
+   child instanceof HTMLElement && child.tagName==="SECTION" && !!child.querySelector("h1")
+  );
+  const nextSection=titleSection?.nextSibling ?? null;
+  if(titleSection)main.insertBefore(hub,nextSection);
+  else main.insertBefore(hub,main.firstChild);
  }
  const cards=hub.querySelector<HTMLElement>("[data-yp-voting-cards]")!;
  const heading=hub.querySelector<HTMLElement>("[data-yp-voting-heading]");

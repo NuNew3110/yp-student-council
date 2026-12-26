@@ -1866,6 +1866,26 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   const headingSection=heading?.closest<HTMLElement>("section");
   if(headingSection){headingSection.style.setProperty("margin-bottom","0","important");headingSection.style.setProperty("padding-bottom","0","important");}
  }
+ if(pageKey==="achievements"){
+  const heading=doc.querySelector<HTMLElement>("main h1");
+  const headerSection=heading?.closest("section");
+  if(headerSection&&selector&&years.length>0&&heading){
+   let control=headerSection.querySelector<HTMLElement>("[data-yp-achievements-year-wrap]");
+   if(!control){control=doc.createElement("div");control.dataset.ypAchievementsYearWrap="true";}
+   control.style.cssText="display:block;position:relative;z-index:10;width:fit-content;max-width:100%;height:auto;min-height:40px;margin:8px 0 12px 0!important;padding:0!important;";
+   heading.insertAdjacentElement("afterend",control);
+   control.appendChild(selector);
+   selector.className="block rounded-xl border border-[#DED3E2] bg-white text-sm font-semibold text-[#211C8A] shadow-sm focus:border-[#8B168F] focus:outline-none focus:ring-2 focus:ring-[#8B168F]/15";
+   selector.style.cssText="display:block;visibility:visible;opacity:1;width:136px;min-width:0;max-width:100%;height:40px;box-sizing:border-box;padding:0 20px 0 12px;appearance:none;-webkit-appearance:none;background-color:#fff;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23211C8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 6px center;background-size:14px 14px;";
+  }else if(!years.length){
+   headerSection?.querySelector("[data-yp-achievements-year-wrap]")?.remove();
+  }
+  const pageMain=doc.querySelector<HTMLElement>("main");
+  if(pageMain){pageMain.style.setProperty("gap","0","important");pageMain.style.setProperty("row-gap","0","important");}
+  const cardsSection=template.closest<HTMLElement>("section");
+  if(cardsSection){cardsSection.style.setProperty("position","relative","important");cardsSection.style.setProperty("z-index","0","important");cardsSection.style.setProperty("margin-top","0","important");cardsSection.style.setProperty("padding-top","0","important");}
+  if(headerSection){headerSection.style.setProperty("margin-bottom","0","important");headerSection.style.setProperty("padding-bottom","0","important");}
+ }
  if(pageKey==="gallery"){
   const heading=doc.querySelector<HTMLElement>("main h1");
   const headerSection=heading?.closest("section");

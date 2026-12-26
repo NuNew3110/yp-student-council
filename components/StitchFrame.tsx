@@ -1810,27 +1810,19 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   const heading=doc.getElementById("past-title");
   const headerSection=heading?.closest("section");
   if(headerSection){
-   // Force the heading and year control into one balanced responsive row.
-   // Inline layout is intentional here because the injected template styles can override Tailwind utilities.
-   headerSection.style.cssText="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:24px;width:100%;flex-wrap:wrap;";
+   headerSection.style.cssText="display:block;width:100%;";
    const headingGroup=heading?.parentElement;
-   if(headingGroup)headingGroup.style.cssText="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 320px;";
+   if(headingGroup)headingGroup.style.cssText="display:block;width:100%;min-width:0;";
   }
-  if(headerSection&&selector&&years.length>0){
+  if(headerSection&&selector&&years.length>0&&heading){
    let control=headerSection.querySelector<HTMLElement>("[data-yp-past-year-wrap]");
-   if(!control){
-    control=doc.createElement("div");
-    control.dataset.ypPastYearWrap="true";
-    control.className="flex flex-col gap-1.5 items-start";
-    headerSection.appendChild(control);
-   }
-   control.style.cssText="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;flex:0 0 200px;margin-left:auto;";
-   }
-   let label=control.querySelector<HTMLElement>("[data-yp-year-label]");
-   if(!label){label=doc.createElement("span");label.dataset.ypYearLabel="true";label.className="text-xs font-semibold tracking-wide text-[#756A7A]";label.style.cssText="display:block;line-height:1.25;margin:0 0 2px 2px;";label.textContent="ปีการศึกษา";control.appendChild(label);}
+   if(!control){control=doc.createElement("div");control.dataset.ypPastYearWrap="true";}
+   control.style.cssText="display:block;width:fit-content;max-width:100%;margin:12px 0 0 0;padding:0;";
+   // Keep the year picker directly below the main page title, without a separate label or spacer.
+   heading.insertAdjacentElement("afterend",control);
    control.appendChild(selector);
-   selector.className="block w-full md:w-[200px] max-w-full rounded-xl border border-[#DED3E2] bg-white px-4 text-sm font-semibold text-[#211C8A] shadow-sm transition-colors focus:border-[#8B168F] focus:outline-none focus:ring-2 focus:ring-[#8B168F]/15";
-   selector.style.cssText="display:block;visibility:visible;opacity:1;width:200px;max-width:100%;height:44px;box-sizing:border-box;padding:0 2.5rem 0 1rem;appearance:auto;-webkit-appearance:menulist;background-image:none;";
+   selector.className="block rounded-xl border border-[#DED3E2] bg-white text-sm font-semibold text-[#211C8A] shadow-sm focus:border-[#8B168F] focus:outline-none focus:ring-2 focus:ring-[#8B168F]/15";
+   selector.style.cssText="display:block;visibility:visible;opacity:1;width:176px;max-width:100%;height:40px;box-sizing:border-box;padding:0 34px 0 14px;appearance:none;-webkit-appearance:none;background-color:#fff;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23211C8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;";
   }else if(!years.length){
    headerSection?.querySelector("[data-yp-past-year-wrap]")?.remove();
   }

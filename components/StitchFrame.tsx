@@ -441,6 +441,11 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
   const doc = frame.contentDocument;
   if (!doc) return;
 
+  const syncFrameHeight = () => {
+    const height = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight || 0, 480);
+    frame.style.height = `${height}px`;
+  };
+
   const bindLinks = () => {
     doc.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((anchor) => {
       if (anchor.dataset.ypNavigationBound === "true") return;
@@ -472,17 +477,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
     applyCouncilIdentity(doc);
     connectHomeNavigation(doc);
     bindLinks();
-    const syncFrameHeight = () => {
-      const height = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight || 0, 480);
-      frame.style.height = `${height}px`;
-    };
     syncFrameHeight();
-    if (typeof ResizeObserver !== "undefined" && doc.body) {
-      const sizeObserver = new ResizeObserver(syncFrameHeight);
-      sizeObserver.observe(doc.documentElement);
-      sizeObserver.observe(doc.body);
-      localCleanups.push(() => sizeObserver.disconnect());
-    }
     frame.style.opacity = "1";
   };
   connectAll();
@@ -497,6 +492,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
       const reconnect = () => {
         reconnectScheduled = false;
         bindLinks();
+        syncFrameHeight();
       };
       if (doc.defaultView) doc.defaultView.requestAnimationFrame(reconnect);
       else reconnect();

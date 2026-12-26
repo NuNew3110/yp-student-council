@@ -204,3 +204,45 @@ test("a non-school account cannot create polls", async () => {
     }),
   );
 });
+
+
+test("anonymous feedback accepts only the public form schema and cannot be read back", async () => {
+  const db = env.unauthenticatedContext().firestore();
+  const feedback = doc(db, "feedback", "valid-feedback");
+  await assertSucceeds(setDoc(feedback, {
+    category: "เสนอไอเดีย",
+    message: "อยากให้เพิ่มกิจกรรมแนะแนวการศึกษา",
+    createdAt: serverTimestamp(),
+    isAnonymous: true,
+  }));
+  await assertFails(getDoc(feedback));
+  await assertFails(getDocs(collection(db, "feedback")));
+});
+
+test("feedback rejects invalid categories, oversized messages, and unexpected personal fields", async () => {
+  const db = env.unauthenticatedContext().firestore();
+  const base = {
+    category: "เสนอไอเดีย",
+    message: "อยากให้เพิ่มกิจกรรมแนะแนวการศึกษา",
+    createdAt: serverTimestamp(),
+    isAnonymous: true,
+  };
+  await assertFails(setDoc(doc(db, "feedback", "bad-category"), { ...base, category: "อื่น ๆ" }));
+  await assertFails(setDoc(doc(db, "feedback", "long-message"), { ...base, message: "x".repeat(3001) }));
+  await assertFails(setDoc(doc(db, "feedback", "unexpected-field"), { ...base, studentId: "private-id" }));
+  await assertFails(setDoc(doc(db, "feedback", "bad-contact"), { ...base, contact: "x".repeat(201) }));
+});
+
+test("only active administrators can read feedback submissions", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "feedback", "private-feedback"), {
+      category: "แจ้งปัญหา",
+      message: "ข้อมูลทดสอบ",
+      createdAt: new Date(),
+      isAnonymous: true,
+    });
+  });
+  await assertFails(getDoc(doc(studentDb(), "feedback", "private-feedback")));
+  await seedAdmin();
+  await assertSucceeds(getDoc(doc(adminDb(), "feedback", "private-feedback")));
+});

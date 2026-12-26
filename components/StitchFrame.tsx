@@ -1810,14 +1810,15 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   const heading=doc.getElementById("past-title");
   const headerSection=heading?.closest("section");
   if(headerSection){
-   headerSection.style.cssText="display:block;width:100%;";
+   headerSection.style.cssText="display:block;width:100%;height:auto;min-height:0;margin:0!important;padding:0!important;";
    const headingGroup=heading?.parentElement;
-   if(headingGroup)headingGroup.style.cssText="display:block;width:100%;min-width:0;";
+   if(headingGroup)headingGroup.style.cssText="display:block;width:100%;min-width:0;margin:0!important;padding:0!important;";
+   if(heading)heading.style.cssText="display:block;margin:0!important;padding:0!important;line-height:1.15;";
   }
   if(headerSection&&selector&&years.length>0&&heading){
    let control=headerSection.querySelector<HTMLElement>("[data-yp-past-year-wrap]");
    if(!control){control=doc.createElement("div");control.dataset.ypPastYearWrap="true";}
-   control.style.cssText="display:block;width:fit-content;max-width:100%;margin:12px 0 0 0;padding:0;";
+   control.style.cssText="display:block;width:fit-content;max-width:100%;height:auto;min-height:0;margin:8px 0 0 0!important;padding:0!important;";
    // Keep the year picker directly below the main page title, without a separate label or spacer.
    heading.insertAdjacentElement("afterend",control);
    control.appendChild(selector);
@@ -1826,8 +1827,8 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   }else if(!years.length){
    headerSection?.querySelector("[data-yp-past-year-wrap]")?.remove();
   }
-  const pageMain=doc.querySelector<HTMLElement>("main");if(pageMain)pageMain.style.rowGap="16px";
-  const cardsParent=template.parentElement;if(cardsParent){cardsParent.style.marginTop="0";cardsParent.style.paddingTop="0";}
+  const pageMain=doc.querySelector<HTMLElement>("main");if(pageMain){pageMain.style.rowGap="0";pageMain.style.gap="0";}
+  const cardsParent=template.parentElement;if(cardsParent){cardsParent.style.marginTop="12px";cardsParent.style.paddingTop="0";}
  }
  const year=selector?.value||(years.includes(activeAcademicYear)?activeAcademicYear:(years[0]||activeAcademicYear));
  const now=new Date();

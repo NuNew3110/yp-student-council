@@ -1538,14 +1538,21 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
    if(resultsPanel)resultsPanel.dataset.ypVotingSection="true";
   }
 
-  // iframe elements belong to the iframe's Window, so parent-window
-  // instanceof HTMLElement checks always fail. Walk from the H1 to its
-  // direct child of main instead; this works across both desktop and mobile.
+  // Keep the complete page heading/authentication block and privacy notice
+  // above the poll chooser on both desktop and mobile templates.
+  // Walk from the H1 to its direct child of this iframe's main element;
+  // parent-window instanceof HTMLElement checks do not work across realms.
   const pageTitle=main.querySelector("h1");
   let titleBlock:Element|null=pageTitle;
   while(titleBlock && titleBlock.parentElement!==main) titleBlock=titleBlock.parentElement;
-  if(titleBlock)main.insertBefore(hub,titleBlock.nextSibling);
-  else main.insertBefore(hub,main.firstChild);
+  const privacyNotice=titleBlock?.nextElementSibling;
+  if(privacyNotice && privacyNotice!==hub){
+   main.insertBefore(hub,privacyNotice.nextSibling);
+  }else if(titleBlock){
+   main.insertBefore(hub,titleBlock.nextSibling);
+  }else{
+   main.insertBefore(hub,main.firstChild);
+  }
  }
  const cards=hub.querySelector<HTMLElement>("[data-yp-voting-cards]")!;
  const heading=hub.querySelector<HTMLElement>("[data-yp-voting-heading]");

@@ -21,9 +21,16 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!auth) return;
+    let mounted = true;
+    let checkVersion = 0;
     getRedirectResult(auth).catch(() => undefined);
-    return onAuthStateChanged(auth, async (nextUser) => {
+
+    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+      const currentVersion = ++checkVersion;
+      if (!mounted) return;
       setUser(nextUser);
+      setMessage("");
+
       if (!nextUser) {
         setState("signed-out");
         return;
@@ -33,9 +40,13 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
         setMessage("ยังไม่ได้ตั้งค่าการเชื่อมต่อฐานข้อมูล");
         return;
       }
+
       setState("checking");
       try {
         const adminSnapshot = await getDoc(doc(db, "adminMembers", nextUser.uid));
+        // Auth can change while Firestore is resolving. Ignore stale results so
+        // a previous account can never unlock the admin workspace afterward.
+        if (!mounted || currentVersion !== checkVersion) return;
         const admin = adminSnapshot.data();
         if (adminSnapshot.exists() && admin?.active === true) {
           setState("allowed");
@@ -45,10 +56,17 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
           setMessage("บัญชีนี้ยังไม่ได้รับสิทธิ์ผู้ดูแลระบบ");
         }
       } catch {
+        if (!mounted || currentVersion !== checkVersion) return;
         setState("error");
-        setMessage("ตรวจสอบสิทธิ์ไม่สำเร็จ โปรดตรวจสอบ Firestore Rules และการตั้งค่า Firebase");
+        setMessage("ตรวจสอบสิทธิ์ไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองใหม่");
       }
     });
+
+    return () => {
+      mounted = false;
+      checkVersion += 1;
+      unsubscribe();
+    };
   }, []);
 
   async function handleSignIn() {

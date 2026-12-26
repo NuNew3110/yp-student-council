@@ -19,13 +19,21 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
 
   useEffect(() => {
     if (!db) return;
-    return onSnapshot(doc(db, "settings", "global"), (snapshot) => {
-      const storedLogo = snapshot.data()?.branding?.logoUrl;
-      if (typeof storedLogo === "string" && storedLogo.trim()) {
-        setLogoUrl(storedLogo.trim());
-      }
-    });
+    return onSnapshot(
+      doc(db, "settings", "global"),
+      (snapshot) => {
+        const storedLogo = snapshot.data()?.branding?.logoUrl;
+        if (typeof storedLogo === "string" && (/^https:\/\//i.test(storedLogo.trim()) || storedLogo.trim().startsWith("/api/media/"))) {
+          setLogoUrl(storedLogo.trim());
+        } else {
+          setLogoUrl(FALLBACK_COUNCIL_LOGO);
+        }
+      },
+      () => setLogoUrl(FALLBACK_COUNCIL_LOGO),
+    );
   }, []);
+
+  const handleLogoError = () => setLogoUrl(FALLBACK_COUNCIL_LOGO);
 
   const desktopLinks = [
     { href: "/", id: "top", label: "หน้าหลัก" },
@@ -55,6 +63,7 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
           <Link href="/" aria-label="กลับหน้าหลัก" className="scyp-home-brand">
             <img
               src={logoUrl}
+              onError={handleLogoError}
               alt="ตราสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์"
               className="scyp-home-logo-desktop"
             />
@@ -92,6 +101,7 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
         <div className="scyp-mobile-brand">
           <img
             src={logoUrl}
+            onError={handleLogoError}
             alt="ตราสภานักเรียน"
             className="scyp-home-logo-mobile"
           />

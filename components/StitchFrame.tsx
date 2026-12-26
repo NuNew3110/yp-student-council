@@ -305,67 +305,30 @@ function ensureSharedFooter(doc: Document) {
 
 function installPageReveal(doc: Document) {
   if (!doc.body) return;
-  if (doc.documentElement.dataset.ypRevealInstalled !== "true") {
-    doc.documentElement.dataset.ypRevealInstalled = "true";
-    doc.body.style.opacity = "0";
-    doc.body.style.transition = "opacity 720ms cubic-bezier(.22, 1, .36, 1)";
-    doc.body.style.willChange = "opacity";
 
-    // Never block the page on remote image requests.
-    const revealPage = () => {
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (!doc.body) return;
-        doc.body.style.opacity = "1";
-        doc.body.addEventListener("transitionend", () => {
-          doc.body?.style.removeProperty("will-change");
-        }, { once: true });
-      }));
-    };
-    void (doc.fonts?.ready ?? Promise.resolve()).then(revealPage);
-    doc.defaultView?.setTimeout(revealPage, 1200);
-  }
+  // Page visibility must never depend on fonts, timers, animations, or observers.
+  // The previous implementation set body opacity to 0 and only revealed it after
+  // requestAnimationFrame/font readiness or a timeout, which could leave the
+  // iframe blank when those callbacks were delayed or interrupted.
+  doc.documentElement.dataset.ypRevealInstalled = "true";
+  doc.body.style.setProperty("opacity", "1", "important");
+  doc.body.style.removeProperty("transition");
+  doc.body.style.removeProperty("will-change");
 
-  if (doc.documentElement.dataset.ypScrollRevealInstalled === "true") {
-    const existingObserver = (doc.defaultView as (Window & { __ypRevealObserver?: IntersectionObserver }) | null)?.__ypRevealObserver;
-    if (existingObserver) {
-      doc.querySelectorAll<HTMLElement>("main > section, main article, main [data-component-type='card'], main details").forEach((element) => {
-        if (element.dataset.ypRevealState) return;
-        element.dataset.ypRevealState = "pending";
-        existingObserver.observe(element);
-      });
-    }
-    return;
-  }
-
-  doc.documentElement.dataset.ypScrollRevealInstalled = "true";
-  const view = doc.defaultView as (Window & { __ypRevealObserver?: IntersectionObserver; IntersectionObserver?: typeof IntersectionObserver }) | null;
-  const Observer = view?.IntersectionObserver;
-  if (!view || !Observer) return;
-  const observer = new Observer((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      const element = entry.target as HTMLElement;
-      if (element.dataset.ypRevealState === "revealing" || element.dataset.ypRevealState === "visible") return;
-      element.dataset.ypRevealState = "revealing";
-      observer.unobserve(element);
-
-      // A stalled image must not keep a card invisible.
-      void (doc.fonts?.ready ?? Promise.resolve()).then(() => {
-        if (!element.isConnected) return;
-        requestAnimationFrame(() => {
-          element.classList.add("yp-revealed");
-          element.dataset.ypRevealState = "visible";
-        });
-      });
-    });
-  }, { root: null, rootMargin: "0px 0px 72px 0px", threshold: 0.06 });
-  view.__ypRevealObserver = observer;
-
-  doc.querySelectorAll<HTMLElement>("main > section, main article, main [data-component-type='card'], main details").forEach((element) => {
-    if (element.dataset.ypRevealState) return;
-    element.dataset.ypRevealState = "pending";
-    observer.observe(element);
+  // Keep content visible by default. Motion is strictly decorative.
+  doc.querySelectorAll<HTMLElement>(
+    "main > section, main article, main [data-component-type='card'], main details"
+  ).forEach((element) => {
+    element.style.setProperty("opacity", "1", "important");
+    element.style.removeProperty("transform");
+    element.classList.add("yp-revealed");
+    element.dataset.ypRevealState = "visible";
   });
+
+  const view = doc.defaultView as (Window & { __ypRevealObserver?: IntersectionObserver }) | null;
+  view?.__ypRevealObserver?.disconnect();
+  if (view) delete view.__ypRevealObserver;
+  doc.documentElement.dataset.ypScrollRevealInstalled = "true";
 }
 
 function installSharedMotionStyles(doc: Document) {
@@ -2445,20 +2408,30 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
 
   useEffect(() => {
     const frames = [desktopRef.current, mobileRef.current].filter(Boolean) as HTMLIFrameElement[];
-    const mediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+    // Keep the selected iframe in sync with Tailwind `lg` (min-width: 1024px),
+    // otherwise touch-enabled tablets / narrow desktop windows can display one
+    // frame while Firebase and navigation listeners are attached to the hidden one.
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
     const activeFrame = () => mediaQuery.matches ? desktopRef.current : mobileRef.current;
     const frameCleanups = new Map<HTMLIFrameElement, (() => void)[]>();
     const detach = (frame: HTMLIFrameElement) => {
       frameCleanups.get(frame)?.forEach((cleanup) => cleanup());
       frameCleanups.delete(frame);
+      attachedDocuments.delete(frame);
     };
 
+    const attachedDocuments = new Map<HTMLIFrameElement, Document>();
     const attach = (frame: HTMLIFrameElement) => {
       if (frame !== activeFrame()) return;
-      detach(frame);
-      const localCleanups: (() => void)[] = [];
       const frameDoc = frame.contentDocument;
       if (!frameDoc) return;
+      // pageshow, visibilitychange and iframe load can fire close together.
+      // Reattaching the same document would tear down and recreate every live
+      // Firestore subscription, causing flicker and brief empty states.
+      if (attachedDocuments.get(frame) === frameDoc && frameCleanups.has(frame)) return;
+      detach(frame);
+      attachedDocuments.set(frame, frameDoc);
+      const localCleanups: (() => void)[] = [];
       // Normalize the visible header immediately; do not wait for Firebase listeners.
       normalizeCouncilHeader(frameDoc);
       // Dedicated Stitch mobile screens already contain their own responsive layout and menu.
@@ -2691,12 +2664,24 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       });
     };
 
+    const handlePageShow = () => syncActiveFrame();
+    const handlePopState = () => syncActiveFrame();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") syncActiveFrame();
+    };
+
     mediaQuery.addEventListener("change", syncActiveFrame);
+    window.addEventListener("pageshow", handlePageShow);
+    window.addEventListener("popstate", handlePopState);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     syncActiveFrame();
 
     return () => {
       listeners.forEach((cleanup) => cleanup());
       mediaQuery.removeEventListener("change", syncActiveFrame);
+      window.removeEventListener("pageshow", handlePageShow);
+      window.removeEventListener("popstate", handlePopState);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       frames.forEach(detach);
     };
   }, [pageKey, mobileSrc]);

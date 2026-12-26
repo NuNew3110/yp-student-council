@@ -15,9 +15,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
         "X-Content-Type-Options": "nosniff",
         "Content-Disposition": "inline",
+        "Cross-Origin-Resource-Policy": "same-site",
       },
     });
   } catch {
-    return new NextResponse("Image unavailable", { status: 404 });
+    return new NextResponse("Image unavailable", { status: 404, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
   }
 }

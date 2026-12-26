@@ -1812,7 +1812,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   if(headerSection){
    // Force the heading and year control into one balanced responsive row.
    // Inline layout is intentional here because the injected template styles can override Tailwind utilities.
-   headerSection.style.cssText="display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:24px;width:100%;flex-wrap:wrap;";
+   headerSection.style.cssText="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:24px;width:100%;flex-wrap:wrap;";
    const headingGroup=heading?.parentElement;
    if(headingGroup)headingGroup.style.cssText="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 320px;";
   }
@@ -1824,10 +1824,10 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
     control.className="flex flex-col gap-1.5 items-start";
     headerSection.appendChild(control);
    }
-   control.style.cssText="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 200px;margin-left:auto;";
+   control.style.cssText="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;flex:0 0 200px;margin-left:auto;";
    }
    let label=control.querySelector<HTMLElement>("[data-yp-year-label]");
-   if(!label){label=doc.createElement("span");label.dataset.ypYearLabel="true";label.className="text-xs font-semibold tracking-wide text-[#756A7A]";label.textContent="ปีการศึกษา";control.appendChild(label);}
+   if(!label){label=doc.createElement("span");label.dataset.ypYearLabel="true";label.className="text-xs font-semibold tracking-wide text-[#756A7A]";label.style.cssText="display:block;line-height:1.25;margin:0 0 2px 2px;";label.textContent="ปีการศึกษา";control.appendChild(label);}
    control.appendChild(selector);
    selector.className="block w-full md:w-[200px] max-w-full rounded-xl border border-[#DED3E2] bg-white px-4 text-sm font-semibold text-[#211C8A] shadow-sm transition-colors focus:border-[#8B168F] focus:outline-none focus:ring-2 focus:ring-[#8B168F]/15";
    selector.style.cssText="display:block;visibility:visible;opacity:1;width:200px;max-width:100%;height:44px;box-sizing:border-box;padding:0 2.5rem 0 1rem;appearance:auto;-webkit-appearance:menulist;background-image:none;";

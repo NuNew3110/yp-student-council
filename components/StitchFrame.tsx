@@ -1529,12 +1529,14 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
   if(voteSection)voteSection.dataset.ypVotingSection="true";
   // Keep the page title/authentication row first. Place the poll chooser directly
   // beneath it, before the privacy notice and ballot content.
-  const titleSection=Array.from(main.children).find((child): child is HTMLElement =>
-   child instanceof HTMLElement && child.tagName==="SECTION" && !!child.querySelector("h1")
-  );
-  const nextSection=titleSection?.nextSibling ?? null;
-  if(titleSection)main.insertBefore(hub,nextSection);
-  else main.insertBefore(hub,main.firstChild);
+  const pageTitle=main.querySelector("h1");
+  const titleContainer=pageTitle
+   ? Array.from(main.children).find(child=>child===pageTitle||child.contains(pageTitle))
+   : null;
+  // Insert immediately after the real page-title block, regardless of whether
+  // the template wraps it in a section, div, or another layout element.
+  if(titleContainer)main.insertBefore(hub,titleContainer.nextSibling);
+  else main.appendChild(hub);
  }
  const cards=hub.querySelector<HTMLElement>("[data-yp-voting-cards]")!;
  const heading=hub.querySelector<HTMLElement>("[data-yp-voting-heading]");

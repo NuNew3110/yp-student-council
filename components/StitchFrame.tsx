@@ -1823,7 +1823,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
    heading.insertAdjacentElement("afterend",control);
    control.appendChild(selector);
    selector.className="block rounded-xl border border-[#DED3E2] bg-white text-sm font-semibold text-[#211C8A] shadow-sm focus:border-[#8B168F] focus:outline-none focus:ring-2 focus:ring-[#8B168F]/15";
-   selector.style.cssText="display:block;visibility:visible;opacity:1;width:176px;max-width:100%;height:40px;box-sizing:border-box;padding:0 34px 0 14px;appearance:none;-webkit-appearance:none;background-color:#fff;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23211C8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;";
+   selector.style.cssText="display:block;visibility:visible;opacity:1;width:152px;max-width:100%;height:40px;box-sizing:border-box;padding:0 26px 0 12px;appearance:none;-webkit-appearance:none;background-color:#fff;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23211C8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 8px center;background-size:14px 14px;";
   }else if(!years.length){
    headerSection?.querySelector("[data-yp-past-year-wrap]")?.remove();
   }

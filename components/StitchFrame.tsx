@@ -2445,7 +2445,10 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
 
   useEffect(() => {
     const frames = [desktopRef.current, mobileRef.current].filter(Boolean) as HTMLIFrameElement[];
-    // Keep the selected iframe in sync with Tailwind `lg` (min-width: 1024px),\n    // otherwise touch-enabled tablets / narrow desktop windows can display one\n    // frame while Firebase and navigation listeners are attached to the hidden one.\n    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+    // Keep the selected iframe in sync with Tailwind `lg` (min-width: 1024px),
+    // otherwise touch-enabled tablets / narrow desktop windows can display one
+    // frame while Firebase and navigation listeners are attached to the hidden one.
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
     const activeFrame = () => mediaQuery.matches ? desktopRef.current : mobileRef.current;
     const frameCleanups = new Map<HTMLIFrameElement, (() => void)[]>();
     const detach = (frame: HTMLIFrameElement) => {

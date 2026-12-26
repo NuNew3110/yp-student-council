@@ -9,7 +9,8 @@
     "lint": "eslint",
     "import:stitch": "node scripts/import-stitch.mjs",
     "test:rules": "firebase emulators:exec --only firestore --project demo-scyp-rules \"node --test test/firestore.rules.test.mjs\"",
-    "test:voting-utils": "node --test test/voting-utils.test.mjs"
+    "test:voting-utils": "node --test test/voting-utils.test.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "next": "^15.5.0",

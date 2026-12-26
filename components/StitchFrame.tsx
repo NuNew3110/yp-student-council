@@ -1406,15 +1406,21 @@ function renderFaq(doc: Document, rows: PublicRow[], categories: FaqCategoryRow[
      const otherSummary = other.querySelector("summary");
      const otherAnswer = other.querySelector<HTMLElement>("p");
      const otherIcon = otherSummary?.querySelector<HTMLElement>(".material-symbols-outlined");
-     other.open = false;
      otherSummary?.setAttribute("aria-expanded", "false");
      if (otherAnswer) {
+      // Keep the <details> open until its answer has slid closed; otherwise
+      // the browser's native closed state hides the panel before it can animate.
       otherAnswer.style.maxHeight = otherAnswer.scrollHeight + "px";
       otherAnswer.style.opacity = "1";
       requestAnimationFrame(() => {
        otherAnswer.style.maxHeight = "0px";
        otherAnswer.style.opacity = "0";
       });
+      otherAnswer.addEventListener("transitionend", event => {
+       if (event.propertyName === "max-height" && otherAnswer.style.maxHeight === "0px") other.open = false;
+      }, { once: true });
+     } else {
+      other.open = false;
      }
      if (otherIcon) otherIcon.style.transform = "rotate(0deg)";
      other.style.borderColor = "#eaddea";
@@ -1422,7 +1428,6 @@ function renderFaq(doc: Document, rows: PublicRow[], categories: FaqCategoryRow[
     });
     if (!opening) {
      state.__ypFaqOpenId = undefined;
-     item.open = false;
      summary.setAttribute("aria-expanded", "false");
      answer!.style.maxHeight = answer!.scrollHeight + "px";
      answer!.style.opacity = "1";
@@ -1430,6 +1435,9 @@ function renderFaq(doc: Document, rows: PublicRow[], categories: FaqCategoryRow[
       answer!.style.maxHeight = "0px";
       answer!.style.opacity = "0";
      });
+     answer!.addEventListener("transitionend", event => {
+      if (event.propertyName === "max-height" && answer!.style.maxHeight === "0px") item.open = false;
+     }, { once: true });
      if (icon) icon.style.transform = "rotate(0deg)";
      item.style.borderColor = "#eaddea";
      item.style.boxShadow = "none";

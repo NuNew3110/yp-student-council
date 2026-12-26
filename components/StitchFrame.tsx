@@ -1364,103 +1364,111 @@ function renderFaq(doc: Document, rows: PublicRow[], categories: FaqCategoryRow[
   return;
  }
  visibleRows.forEach(row => {
-  const item = template.cloneNode(true) as HTMLDetailsElement;
-  item.removeAttribute("aria-hidden");
+  // Ordinary elements avoid native <details> closing content before animation.
+  const sourceSummary = template.querySelector("summary");
+  const sourceAnswer = template.querySelector("p");
+  const item = doc.createElement("div");
+  item.className = template.className;
   item.style.display = "";
-  item.removeAttribute("open");
-  item.dataset.ypFaqRow = "true";
-  item.dataset.ypFaqId = row.id;
   item.style.overflow = "hidden";
   item.style.transition = "border-color 220ms ease, box-shadow 220ms ease";
-  const summary = item.querySelector("summary");
-  const textSpan = summary?.querySelector<HTMLElement>("span:not(.material-symbols-outlined)");
+  item.dataset.ypFaqRow = "true";
+  item.dataset.ypFaqId = row.id;
+
+  const trigger = doc.createElement("button");
+  trigger.type = "button";
+  trigger.className = sourceSummary?.className || "flex w-full items-center justify-between text-left";
+  trigger.style.width = "100%";
+  trigger.style.background = "transparent";
+  trigger.style.border = "0";
+  trigger.style.padding = "0";
+  trigger.style.textAlign = "left";
+  trigger.style.cursor = "pointer";
+  trigger.setAttribute("aria-expanded", "false");
+  trigger.setAttribute("aria-controls", "yp-faq-answer-" + row.id);
+  if (sourceSummary) trigger.innerHTML = sourceSummary.innerHTML;
+  const textSpan = trigger.querySelector<HTMLElement>("span:not(.material-symbols-outlined)");
   if (textSpan) textSpan.textContent = String(row.question || row.title || "คำถาม");
-  else if (summary) summary.textContent = String(row.question || row.title || "คำถาม");
-  let answer = item.querySelector<HTMLElement>("p");
-  if (!answer) {
-   answer = doc.createElement("p");
-   item.appendChild(answer);
-  }
+  else trigger.textContent = String(row.question || row.title || "คำถาม");
+
+  const answer = doc.createElement("div");
+  answer.id = "yp-faq-answer-" + row.id;
+  answer.className = sourceAnswer?.className || "pt-4 text-sm";
   answer.textContent = String(row.answer || row.description || "");
   answer.style.whiteSpace = "pre-line";
   answer.style.overflow = "hidden";
   answer.style.maxHeight = "0px";
   answer.style.opacity = "0";
-  answer.style.transition = "max-height 360ms cubic-bezier(.2,.75,.25,1), opacity 240ms ease";
+  answer.style.paddingTop = "0";
+  answer.style.marginTop = "0";
+  answer.style.transition = "max-height 380ms cubic-bezier(.2,.75,.25,1), opacity 260ms ease, padding-top 260ms ease";
   answer.style.willChange = "max-height, opacity";
-  const icon = summary?.querySelector<HTMLElement>(".material-symbols-outlined");
+
+  const icon = trigger.querySelector<HTMLElement>(".material-symbols-outlined");
   if (icon) {
    icon.style.display = "inline-block";
    icon.style.transition = "transform 300ms ease";
    icon.style.transform = "rotate(0deg)";
   }
-  if (summary) {
-   summary.setAttribute("role", "button");
-   summary.setAttribute("aria-expanded", "false");
-   summary.style.cursor = "pointer";
-   summary.addEventListener("click", event => {
-    event.preventDefault();
-    const opening = state.__ypFaqOpenId !== row.id;
-    list!.querySelectorAll<HTMLDetailsElement>("[data-yp-faq-row]").forEach(other => {
-     if (other.dataset.ypFaqId === row.id) return;
-     const otherSummary = other.querySelector("summary");
-     const otherAnswer = other.querySelector<HTMLElement>("p");
-     const otherIcon = otherSummary?.querySelector<HTMLElement>(".material-symbols-outlined");
-     otherSummary?.setAttribute("aria-expanded", "false");
-     if (otherAnswer) {
-      // Keep the <details> open until its answer has slid closed; otherwise
-      // the browser's native closed state hides the panel before it can animate.
-      otherAnswer.style.maxHeight = otherAnswer.scrollHeight + "px";
-      otherAnswer.style.opacity = "1";
-      requestAnimationFrame(() => {
-       otherAnswer.style.maxHeight = "0px";
-       otherAnswer.style.opacity = "0";
-      });
-      otherAnswer.addEventListener("transitionend", event => {
-       if (event.propertyName === "max-height" && otherAnswer.style.maxHeight === "0px") other.open = false;
-      }, { once: true });
-     } else {
-      other.open = false;
-     }
-     if (otherIcon) otherIcon.style.transform = "rotate(0deg)";
-     other.style.borderColor = "#eaddea";
-     other.style.boxShadow = "none";
-    });
-    if (!opening) {
-     state.__ypFaqOpenId = undefined;
-     summary.setAttribute("aria-expanded", "false");
-     answer!.style.maxHeight = answer!.scrollHeight + "px";
-     answer!.style.opacity = "1";
+
+  trigger.addEventListener("click", () => {
+   const opening = state.__ypFaqOpenId !== row.id;
+   list!.querySelectorAll<HTMLElement>("[data-yp-faq-row]").forEach(other => {
+    if (other.dataset.ypFaqId === row.id) return;
+    const otherTrigger = other.querySelector<HTMLButtonElement>("button");
+    const otherAnswer = other.querySelector<HTMLElement>("[id^='yp-faq-answer-']");
+    const otherIcon = otherTrigger?.querySelector<HTMLElement>(".material-symbols-outlined");
+    otherTrigger?.setAttribute("aria-expanded", "false");
+    if (otherAnswer) {
+     otherAnswer.style.maxHeight = otherAnswer.scrollHeight + "px";
+     otherAnswer.style.paddingTop = "1rem";
+     otherAnswer.style.opacity = "1";
      requestAnimationFrame(() => {
-      answer!.style.maxHeight = "0px";
-      answer!.style.opacity = "0";
+      otherAnswer.style.maxHeight = "0px";
+      otherAnswer.style.paddingTop = "0";
+      otherAnswer.style.opacity = "0";
      });
-     answer!.addEventListener("transitionend", event => {
-      if (event.propertyName === "max-height" && answer!.style.maxHeight === "0px") item.open = false;
-     }, { once: true });
-     if (icon) icon.style.transform = "rotate(0deg)";
-     item.style.borderColor = "#eaddea";
-     item.style.boxShadow = "none";
-     return;
     }
-    state.__ypFaqOpenId = row.id;
-    item.open = true;
-    summary.setAttribute("aria-expanded", "true");
-    answer!.style.maxHeight = "0px";
-    answer!.style.opacity = "0";
-    requestAnimationFrame(() => {
-     answer!.style.maxHeight = answer!.scrollHeight + "px";
-     answer!.style.opacity = "1";
-    });
-    if (icon) icon.style.transform = "rotate(180deg)";
-    item.style.borderColor = "#d9a4d0";
-    item.style.boxShadow = "0 8px 24px rgba(148,0,125,.08)";
+    if (otherIcon) otherIcon.style.transform = "rotate(0deg)";
+    other.style.borderColor = "#eaddea";
+    other.style.boxShadow = "none";
    });
-  }
-  item.open = false;
+
+   if (!opening) {
+    state.__ypFaqOpenId = undefined;
+    trigger.setAttribute("aria-expanded", "false");
+    answer.style.maxHeight = answer.scrollHeight + "px";
+    answer.style.paddingTop = "1rem";
+    answer.style.opacity = "1";
+    requestAnimationFrame(() => {
+     answer.style.maxHeight = "0px";
+     answer.style.paddingTop = "0";
+     answer.style.opacity = "0";
+    });
+    if (icon) icon.style.transform = "rotate(0deg)";
+    item.style.borderColor = "#eaddea";
+    item.style.boxShadow = "none";
+    return;
+   }
+
+   state.__ypFaqOpenId = row.id;
+   trigger.setAttribute("aria-expanded", "true");
+   answer.style.maxHeight = "0px";
+   answer.style.paddingTop = "0";
+   answer.style.opacity = "0";
+   requestAnimationFrame(() => {
+    answer.style.maxHeight = answer.scrollHeight + "px";
+    answer.style.paddingTop = "1rem";
+    answer.style.opacity = "1";
+   });
+   if (icon) icon.style.transform = "rotate(180deg)";
+   item.style.borderColor = "#d9a4d0";
+   item.style.boxShadow = "0 8px 24px rgba(148,0,125,.08)";
+  });
+
+  item.append(trigger, answer);
   list!.appendChild(item);
  });
-}
 function updateVotingAuthUI(doc: Document, user: User | null) {
  const status = doc.getElementById("voter-auth-status");
  const button = doc.getElementById("voter-signin-btn") as HTMLButtonElement | null;

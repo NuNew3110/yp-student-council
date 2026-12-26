@@ -1790,7 +1790,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
  const years=supportsAcademicYear?Array.from(new Set(yearEligibleRows.map(rowAcademicYear).filter(year=>/^25\d{2}$/.test(year)))).sort((a,b)=>Number(b)-Number(a)):[];
  let selector=yearSelect;
  if(selector&&!years.length){selector.closest("[data-yp-past-year-wrap]")?.remove();selector.closest("label")?.remove();selector.remove();selector=null;}
- if(!selector&&years.length>1){const host=template.parentElement?.parentElement||template.parentElement;if(host){const wrap=doc.createElement("div");wrap.className="flex flex-wrap items-center justify-start gap-2";selector=doc.createElement("select");selector.dataset.ypYearSelect="true";selector.className="max-w-full rounded-xl border border-[#e7dce8] bg-white px-4 py-2 text-sm font-semibold text-[#211C8A]";wrap.appendChild(selector);host.insertBefore(wrap,template.parentElement);}}
+ if(!selector&&years.length>0){const host=template.parentElement?.parentElement||template.parentElement;if(host){const wrap=doc.createElement("div");wrap.className="flex flex-wrap items-center justify-start gap-2";selector=doc.createElement("select");selector.dataset.ypYearSelect="true";selector.className="max-w-full rounded-xl border border-[#e7dce8] bg-white px-4 py-2 text-sm font-semibold text-[#211C8A]";wrap.appendChild(selector);host.insertBefore(wrap,template.parentElement);}}
  if(selector&&years.length){
   selector.style.appearance="auto";selector.style.webkitAppearance="menulist";selector.style.backgroundImage="none";selector.style.boxSizing="border-box";
   const current=selector.value,previousActiveYear=selector.dataset.ypActiveYear||"";
@@ -1808,7 +1808,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   doc.getElementById("past-archive-drawer")?.remove();
   doc.querySelector("[data-yp-year-archive]")?.closest("section")?.remove();
   const heading=doc.getElementById("past-title"),headingGroup=heading?.parentElement;
-  if(headingGroup&&selector&&years.length>1){
+  if(headingGroup&&selector&&years.length>0){
    let wrap=headingGroup.querySelector<HTMLElement>("[data-yp-past-year-wrap]");
    if(!wrap){wrap=doc.createElement("div");wrap.dataset.ypPastYearWrap="true";wrap.className="mt-2 flex justify-start";heading?.insertAdjacentElement("afterend",wrap);}
    wrap.appendChild(selector);

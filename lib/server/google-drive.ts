@@ -110,6 +110,21 @@ async function findOrCreateRootFolder() {
   return folder.id;
 }
 
+async function findExistingFolderId(name: string, parentId: string) {
+  const query = `name = '${name.replace(/\\\\/g, "\\\\\\\\").replace(/'/g, "\\\\'")}' and '${parentId}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+  const response = await driveRequest(`files?q=${encodeURIComponent(query)}&pageSize=10&fields=files(id)`);
+  const result = await response.json() as { files?: Array<{ id: string }> };
+  return result.files?.[0]?.id || "";
+}
+
+async function getPublicMediaFolderIds() {
+  const rootId = await findOrCreateRootFolder();
+  const folderIds = await Promise.all(
+    Array.from(new Set(Object.values(allowedFolders))).map((name) => findExistingFolderId(name, rootId)),
+  );
+  return new Set(folderIds.filter(Boolean));
+}
+
 const maxImageSize = 10 * 1024 * 1024;
 const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
@@ -167,8 +182,11 @@ export async function uploadImage(file: File, folderKey: string) {
 }
 
 export async function getDriveImage(fileId: string) {
-  const metadataResponse = await driveRequest(`files/${encodeURIComponent(fileId)}?fields=id,mimeType,name,size`);
-  const metadata = await metadataResponse.json() as { mimeType?: string; name?: string; size?: string };
+  // The public media proxy must expose only images inside the council's
+  // explicitly mapped public-media folders, never arbitrary Drive files that
+  // happen to be readable by the server's OAuth account.
+  const metadataResponse = await driveRequest(`files/${encodeURIComponent(fileId)}?fields=id,mimeType,name,size,parents`);
+  const metadata = await metadataResponse.json() as { mimeType?: string; name?: string; size?: string; parents?: string[] };
   if (!allowedMimeTypes.includes(metadata.mimeType || "")) {
     throw new Error("Unsupported media type");
   }
@@ -176,6 +194,16 @@ export async function getDriveImage(fileId: string) {
   if (!Number.isFinite(size) || size <= 0 || size > maxImageSize) {
     throw new Error("Invalid media size");
   }
+
+  const allowedParentIds = await getPublicMediaFolderIds();
+  if (!Array.isArray(metadata.parents) || !metadata.parents.some((parentId) => allowedParentIds.has(parentId))) {
+    throw new Error("Media file is not in a public council folder");
+  }
+
   const mediaResponse = await driveRequest(`files/${encodeURIComponent(fileId)}?alt=media`);
-  return { body: mediaResponse.body, mimeType: metadata.mimeType!, name: metadata.name || "image" };
+  const bytes = Buffer.from(await mediaResponse.arrayBuffer());
+  if (bytes.length !== size || !hasValidImageSignature(bytes, metadata.mimeType!)) {
+    throw new Error("Media content does not match its declared image type");
+  }
+  return { body: new Uint8Array(bytes), mimeType: metadata.mimeType!, name: metadata.name || "image" };
 }

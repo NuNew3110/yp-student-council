@@ -1809,13 +1809,22 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   doc.querySelector("[data-yp-year-archive]")?.closest("section")?.remove();
   const heading=doc.getElementById("past-title");
   const headerSection=heading?.closest("section");
+  if(headerSection){
+   // Force the heading and year control into one balanced responsive row.
+   // Inline layout is intentional here because the injected template styles can override Tailwind utilities.
+   headerSection.style.cssText="display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:24px;width:100%;flex-wrap:wrap;";
+   const headingGroup=heading?.parentElement;
+   if(headingGroup)headingGroup.style.cssText="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 320px;";
+  }
   if(headerSection&&selector&&years.length>0){
    let control=headerSection.querySelector<HTMLElement>("[data-yp-past-year-wrap]");
    if(!control){
     control=doc.createElement("div");
     control.dataset.ypPastYearWrap="true";
-    control.className="flex flex-col gap-1.5 md:items-end md:justify-end";
+    control.className="flex flex-col gap-1.5 items-start";
     headerSection.appendChild(control);
+   }
+   control.style.cssText="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 200px;margin-left:auto;";
    }
    let label=control.querySelector<HTMLElement>("[data-yp-year-label]");
    if(!label){label=doc.createElement("span");label.dataset.ypYearLabel="true";label.className="text-xs font-semibold tracking-wide text-[#756A7A]";label.textContent="ปีการศึกษา";control.appendChild(label);}

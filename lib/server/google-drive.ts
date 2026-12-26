@@ -118,7 +118,13 @@ async function findExistingFolderId(name: string, parentId: string) {
 }
 
 async function getPublicMediaFolderIds() {
-  const rootId = await findOrCreateRootFolder();
+  const rootName = "Y.P. Student Council";
+  const query = `name = '${rootName}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+  const response = await driveRequest(`files?q=${encodeURIComponent(query)}&pageSize=10&fields=files(id)`);
+  const result = await response.json() as { files?: Array<{ id: string }> };
+  const rootId = result.files?.[0]?.id;
+  if (!rootId) return new Set<string>();
+
   const folderIds = await Promise.all(
     Array.from(new Set(Object.values(allowedFolders))).map((name) => findExistingFolderId(name, rootId)),
   );

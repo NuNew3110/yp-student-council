@@ -612,13 +612,17 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
     doc.body.dataset.ypObserverBound = "true";
     let reconnectScheduled = false;
     const observer = new MutationObserver((records) => {
-      if (!records.some((record) => record.addedNodes.length || record.removedNodes.length)) return;
+      // Dynamic Firestore cards can add many nodes. Re-running the full page
+      // normalizer for every card used to rescan every text node and rewrite
+      // headers repeatedly, causing jank and visible flicker. Only bind newly
+      // inserted internal links here; header replacement is handled explicitly.
+      if (!records.some((record) => record.addedNodes.length)) return;
       if (reconnectScheduled) return;
 
       reconnectScheduled = true;
       const reconnect = () => {
         reconnectScheduled = false;
-        connectAll();
+        bindLinks();
       };
 
       if (doc.defaultView) doc.defaultView.requestAnimationFrame(reconnect);
@@ -2408,11 +2412,11 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
 
   useEffect(() => {
     const frames = [desktopRef.current, mobileRef.current].filter(Boolean) as HTMLIFrameElement[];
-    // Keep the selected iframe in sync with Tailwind `lg` (min-width: 1024px),
-    // otherwise touch-enabled tablets / narrow desktop windows can display one
-    // frame while Firebase and navigation listeners are attached to the hidden one.
-    const mediaQuery = window.matchMedia("(min-width: 1024px)");
-    const activeFrame = () => mediaQuery.matches ? desktopRef.current : mobileRef.current;
+    // Match the same device-capability media queries used by globals.css.
+    // A width-only check can attach Firebase listeners to the hidden iframe on
+    // touch tablets or narrow desktop windows, leaving the visible page empty.
+    const desktopMediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const activeFrame = () => desktopMediaQuery.matches ? desktopRef.current : mobileRef.current;
     const frameCleanups = new Map<HTMLIFrameElement, (() => void)[]>();
     const detach = (frame: HTMLIFrameElement) => {
       frameCleanups.get(frame)?.forEach((cleanup) => cleanup());
@@ -2670,7 +2674,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       if (document.visibilityState === "visible") syncActiveFrame();
     };
 
-    mediaQuery.addEventListener("change", syncActiveFrame);
+    desktopMediaQuery.addEventListener("change", syncActiveFrame);
     window.addEventListener("pageshow", handlePageShow);
     window.addEventListener("popstate", handlePopState);
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -2678,7 +2682,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
 
     return () => {
       listeners.forEach((cleanup) => cleanup());
-      mediaQuery.removeEventListener("change", syncActiveFrame);
+      desktopMediaQuery.removeEventListener("change", syncActiveFrame);
       window.removeEventListener("pageshow", handlePageShow);
       window.removeEventListener("popstate", handlePopState);
       document.removeEventListener("visibilitychange", handleVisibilityChange);

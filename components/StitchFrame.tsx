@@ -104,6 +104,8 @@ function applyCouncilIdentity(doc: Document, academicYear = doc.documentElement.
     }
     if (value !== node.nodeValue) node.nodeValue = value;
   }
+  const sharedYear = doc.getElementById("yp-shared-year");
+  if (sharedYear && academicYear) sharedYear.textContent = "สภานักเรียน ปีการศึกษา " + academicYear;
   normalizeCouncilHeader(doc);
   normalizeMobileMenuIcons(doc);
 
@@ -345,18 +347,18 @@ function ensureSharedHeader(doc: Document, pageKey: string) {
   style.textContent = `
     #yp-shared-header { position:sticky;top:0;z-index:2147482000;width:100%;background:#fff;border-bottom:1px solid #e9e3ec;box-shadow:0 3px 14px rgba(42,20,54,.035);font-family:'Noto Sans Thai',Arial,sans-serif;color:#211c35;isolation:isolate; }
     #yp-shared-header * { box-sizing:border-box; }
-    #yp-shared-header .yp-header-inner { width:min(1200px,100%);min-height:58px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:20px; }
+    #yp-shared-header .yp-header-inner { width:min(1200px,100%);height:64px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:20px; }
     #yp-shared-header .yp-header-brand { display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit;flex:0 1 auto; }
-    #yp-shared-header .yp-header-brand img { width:38px;height:38px;object-fit:contain;flex:none; }
+    #yp-shared-header .yp-header-brand img { width:40px;height:40px;object-fit:contain;flex:none; }
     #yp-shared-header .yp-header-brand-copy { display:flex;flex-direction:column;gap:2px;min-width:0; }
-    #yp-shared-header .yp-header-brand-copy strong { color:#211c8a;font-size:14px;line-height:1.25;font-weight:800;letter-spacing:.01em;white-space:nowrap; }
-    #yp-shared-header .yp-header-brand-copy span { color:#55414d;font-size:10px;line-height:1.35;white-space:nowrap; }
-    #yp-shared-header .yp-header-desktop-nav { display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px); }
-    #yp-shared-header .yp-header-desktop-nav a { color:#55414d;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;transition:color .18s ease; }
+    #yp-shared-header .yp-header-brand-copy strong { color:#211c8a;font-size:16px;line-height:1.25;font-weight:600;letter-spacing:.01em;white-space:nowrap; }
+    #yp-shared-header .yp-header-brand-copy span { color:#55414d;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap; }
+    #yp-shared-header .yp-header-desktop-nav { display:flex;align-items:center;justify-content:center;gap:24px; }
+    #yp-shared-header .yp-header-desktop-nav a { color:#55414d;text-decoration:none;font-size:14px;font-weight:600;line-height:20px;white-space:nowrap;transition:color .18s ease; }
     #yp-shared-header .yp-header-desktop-nav a:hover,#yp-shared-header .yp-header-desktop-nav a[aria-current="page"] { color:#94007d; }
     #yp-shared-header .yp-header-actions { display:flex;align-items:center;gap:10px;flex:none; }
-    #yp-shared-header #yp-shared-year { display:inline-flex;align-items:center;white-space:nowrap;border:1px solid #e8e1eb;border-radius:999px;background:#fcf9fc;padding:7px 12px;color:#211c8a;font-size:11px;font-weight:600; }
-    #yp-shared-header .yp-header-contact { display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border-radius:999px;background:#94007d;color:#fff;text-decoration:none;padding:9px 15px;font-size:12px;font-weight:700; }
+    #yp-shared-header #yp-shared-year { display:inline-flex;align-items:center;white-space:nowrap;border:1px solid #e8e1eb;border-radius:999px;background:#fcf9fc;padding:6px 12px;color:#211c8a;font-size:12px;font-weight:500;line-height:16px; }
+    #yp-shared-header .yp-header-contact { display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border-radius:999px;background:#94007d;color:#fff;text-decoration:none;padding:8px 16px;font-size:14px;font-weight:600;line-height:20px; }
     #yp-shared-header .yp-header-menu-toggle,#yp-shared-header .yp-header-mobile-nav { display:none; }
     #yp-shared-mobile-menu { display:none; }
     @media(max-width:900px) {
@@ -368,12 +370,12 @@ function ensureSharedHeader(doc: Document, pageKey: string) {
     @media(max-width:700px) {
       #yp-shared-header .yp-header-inner { min-height:58px;padding:8px 14px;gap:8px; }
       #yp-shared-header .yp-header-brand { gap:8px; }
-      #yp-shared-header .yp-header-brand img { width:34px;height:34px; }
+      #yp-shared-header .yp-header-brand img { width:32px;height:32px; }
       #yp-shared-header .yp-header-brand-copy strong { font-size:11px; }
       #yp-shared-header .yp-header-brand-copy span { font-size:8px; }
       #yp-shared-header .yp-header-desktop-nav { display:none; }
       #yp-shared-header .yp-header-actions { gap:7px; }
-      #yp-shared-header .yp-header-contact { padding:8px 10px;font-size:10px; }
+      #yp-shared-header .yp-header-contact { padding:6px 12px;font-size:12px; }
       #yp-shared-header .yp-header-menu-toggle { display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:36px;height:36px;border:1px solid #e8e1eb;border-radius:50%;background:#fcf9fc;color:#211c8a;padding:0;cursor:pointer; }
       #yp-shared-header .yp-header-menu-toggle span { display:block;width:17px;height:2px;border-radius:99px;background:currentColor; }
       #yp-shared-mobile-menu { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;padding:12px 14px 16px;border-top:1px solid #eee7f0;background:#fcf9fc; }

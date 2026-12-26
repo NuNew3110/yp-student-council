@@ -6,7 +6,7 @@ import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 
-const FALLBACK_COUNCIL_LOGO = "https://lh3.googleusercontent.com/aida/ALJJyrClMwKw-IAI87xDGGnaRnhYPTngnNOt-_cLyBZW0kCEvP2ZiLN_w1KuggYnZAaX4wGfBeGuS1Xcc1XJApBGH9iOUNtsY7SbtRzfqZVWFEj7ec9cAsKVDuR9XbAl7raZYgMwcTHj0XTLOudBMAGruAN3arD52JEHi0x6zr0GcwjNuDpXJxFr51gOjzEG3oHqLYVX3-BMFeKR73dJK_CXXu46F1JChL2jXUxx0_LV8-R9ONzHLuXUKN2B0ouj";
+const FALLBACK_COUNCIL_LOGO = "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
 
 type PublicPage = "activities" | "announcements" | "feedback";
 
@@ -14,8 +14,8 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoUrl, setLogoUrl] = useState(FALLBACK_COUNCIL_LOGO);
   const academicYear = useActiveAcademicYear();
-  const desktopActive = activePage === "feedback" ? "" : "activities";
-  const mobileActive = activePage === "feedback" ? "feedback" : "activities";
+  const desktopActive = activePage === "activities" ? "activities" : "";
+  const mobileActive = activePage === "feedback" ? "feedback" : activePage === "activities" ? "activities" : "";
 
   useEffect(() => {
     if (!db) return;

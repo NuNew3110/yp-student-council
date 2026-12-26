@@ -1525,22 +1525,38 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
   cards.dataset.ypVotingCards="true";
   cards.className="grid gap-3 md:grid-cols-2";
   hub.append(heading,back,cards);
-  const voteSection=main.querySelector("#vote-form")?.closest("section")||main.querySelector("#vote-form") as HTMLElement|null;
-  if(voteSection)voteSection.dataset.ypVotingSection="true";
-  // Keep the page title/authentication row first. Place the poll chooser directly
-  // beneath it, before the privacy notice and ballot content.
-  const titleSection=Array.from(main.children).find((child): child is HTMLElement =>
-   child instanceof HTMLElement && child.tagName==="SECTION" && !!child.querySelector("h1")
-  );
-  const nextSection=titleSection?.nextSibling ?? null;
-  if(titleSection)main.insertBefore(hub,nextSection);
+  const ballotSection=main.querySelector("#vote-form")?.closest("section") as HTMLElement|null;
+  const resultsPanel=main.querySelector("#vote-results-list")?.closest("aside") as HTMLElement|null;
+  const detailGrid=ballotSection?.parentElement;
+  // Desktop keeps ballot + results in one grid; mobile renders them as siblings.
+  // Mark the complete detail area so the old ballot/results cannot remain visible
+  // underneath the poll chooser.
+  if(detailGrid && resultsPanel && resultsPanel.parentElement===detailGrid){
+   detailGrid.dataset.ypVotingDetail="true";
+  }else{
+   if(ballotSection)ballotSection.dataset.ypVotingSection="true";
+   if(resultsPanel)resultsPanel.dataset.ypVotingSection="true";
+  }
+
+  // iframe elements belong to the iframe's Window, so parent-window
+  // instanceof HTMLElement checks always fail. Walk from the H1 to its
+  // direct child of main instead; this works across both desktop and mobile.
+  const pageTitle=main.querySelector("h1");
+  let titleBlock:Element|null=pageTitle;
+  while(titleBlock && titleBlock.parentElement!==main) titleBlock=titleBlock.parentElement;
+  if(titleBlock)main.insertBefore(hub,titleBlock.nextSibling);
   else main.insertBefore(hub,main.firstChild);
  }
  const cards=hub.querySelector<HTMLElement>("[data-yp-voting-cards]")!;
  const heading=hub.querySelector<HTMLElement>("[data-yp-voting-heading]");
  const back=hub.querySelector<HTMLButtonElement>("[data-yp-voting-back]");
- const voteSection=main.querySelector<HTMLElement>("[data-yp-voting-section]")||main.querySelector("#vote-form")?.closest("section") as HTMLElement|null;
- const detailView=voteSection;
+ const ballotSection=main.querySelector("#vote-form")?.closest("section") as HTMLElement|null;
+ const resultsPanel=main.querySelector("#vote-results-list")?.closest("aside") as HTMLElement|null;
+ const detailGrid=main.querySelector<HTMLElement>("[data-yp-voting-detail]");
+ const detailViews=detailGrid ? [detailGrid] : [
+  main.querySelector<HTMLElement>("[data-yp-voting-section]") || ballotSection,
+  resultsPanel,
+ ].filter((element): element is HTMLElement=>!!element);
  if(!polls.some(p=>p.id===state.__ypSelectedPollId)){
   state.__ypSelectedPollId=undefined;
   state.__ypVotingView="list";
@@ -1552,7 +1568,7 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
  cards.style.display=isDetail?"none":"grid";
  if(heading)heading.style.display=isDetail?"none":"block";
  if(back)back.style.display=isDetail?"inline-flex":"none";
- if(detailView)detailView.style.display=isDetail?"":"none";
+ detailViews.forEach(view=>{view.style.display=isDetail?"":"none";});
  polls.forEach(poll=>{
   const card=doc.createElement("button");
   card.type="button";

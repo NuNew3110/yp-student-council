@@ -14,8 +14,8 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoUrl, setLogoUrl] = useState(FALLBACK_COUNCIL_LOGO);
   const academicYear = useActiveAcademicYear();
-  const desktopActive = activePage === "feedback" ? "" : "activities";
-  const mobileActive = activePage === "feedback" ? "feedback" : "activities";
+  const desktopActive = activePage === "activities" ? "activities" : "";
+  const mobileActive = activePage === "feedback" ? "feedback" : activePage === "activities" ? "activities" : "";
 
   useEffect(() => {
     if (!db) return;

@@ -1527,9 +1527,21 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
   hub.append(heading,back,cards);
   const voteSection=main.querySelector("#vote-form")?.closest("section")||main.querySelector("#vote-form") as HTMLElement|null;
   if(voteSection)voteSection.dataset.ypVotingSection="true";
-  // Keep <main> visible; hide only the ballot section while choosing a poll.
-  const detailView=voteSection;
-  const anchor=detailView && detailView.parentElement===main ? detailView : main.firstChild;
+  // Keep the page title, signed-in status, and privacy notice above the poll chooser.
+  // They belong to the page introduction, not to the ballot detail panel.
+  const intro=doc.createElement("div");
+  intro.dataset.ypVotingIntro="true";
+  intro.className="mb-6 grid gap-4";
+  const title=Array.from(main.querySelectorAll<HTMLElement>("h1")).find(node=>/ระบบโหวตออนไลน์/.test(node.textContent||""));
+  const titleBlock=title?.parentElement?.parentElement||title?.parentElement;
+  if(titleBlock&&titleBlock!==voteSection)intro.appendChild(titleBlock);
+  const authNode=Array.from(main.querySelectorAll<HTMLElement>("div,section,aside")).find(node=>node!==intro&&/เข้าสู่ระบบแล้ว:/.test(node.textContent||"")&&/ออกจากระบบ/.test(node.textContent||"")&&node.children.length<8);
+  if(authNode&&authNode!==titleBlock&&authNode.parentElement!==intro)intro.appendChild(authNode);
+  const privacyNode=Array.from(main.querySelectorAll<HTMLElement>("div,section,aside")).find(node=>/ระบบตรวจสอบสิทธิ์เฉพาะอีเมลของโรงเรียน/.test(node.textContent||"")&&/ไม่เปิดเผยตัวตน/.test(node.textContent||"")&&node.children.length<8);
+  if(privacyNode&&privacyNode!==titleBlock&&privacyNode!==authNode)intro.appendChild(privacyNode);
+  if(intro.childElementCount)main.insertBefore(intro,main.firstChild);
+  // The chooser follows the page introduction; the ballot remains below it.
+  const anchor=voteSection&&voteSection.parentElement===main?voteSection:intro.nextSibling;
   main.insertBefore(hub,anchor??null);
  }
  const cards=hub.querySelector<HTMLElement>("[data-yp-voting-cards]")!;

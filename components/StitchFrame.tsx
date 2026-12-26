@@ -1840,6 +1840,8 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   if(yearWrap){yearWrap.style.setProperty("margin-top","4px","important");yearWrap.style.setProperty("margin-bottom","16px","important");}
  }
  if(pageKey==="policies"){
+  const pageMain=doc.querySelector<HTMLElement>("main");
+  if(pageMain){pageMain.style.setProperty("gap","0","important");pageMain.style.setProperty("row-gap","0","important");}
   const heading=doc.querySelector<HTMLElement>("main h1");
   if(heading&&selector&&years.length>0){
    let control=doc.querySelector<HTMLElement>("[data-yp-policies-year-wrap]");
@@ -1860,7 +1862,9 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
    Object.entries(selectStyles).forEach(([key,value])=>selector!.style.setProperty(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),value,"important"));
   }
   const cardsSection=template.closest<HTMLElement>("section");
-  if(cardsSection){cardsSection.style.setProperty("position","relative","important");cardsSection.style.setProperty("z-index","0","important");cardsSection.style.setProperty("margin-top","clamp(16px, 2vw, 24px)","important");cardsSection.style.setProperty("padding-top","0","important");}
+  if(cardsSection){cardsSection.style.setProperty("position","relative","important");cardsSection.style.setProperty("z-index","0","important");cardsSection.style.setProperty("margin-top","clamp(16px, 2vw, 20px)","important");cardsSection.style.setProperty("padding-top","0","important");}
+  const headingSection=heading?.closest<HTMLElement>("section");
+  if(headingSection){headingSection.style.setProperty("margin-bottom","0","important");headingSection.style.setProperty("padding-bottom","0","important");}
  }
  if(pageKey==="gallery"){
   const heading=doc.querySelector<HTMLElement>("main h1");

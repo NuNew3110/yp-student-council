@@ -274,7 +274,8 @@ function normalizeMobileMenuIcons(doc: Document) {
 function ensureSharedFooter(doc: Document) {
   if (!doc.body || doc.getElementById("yp-shared-footer")) return;
 
-  // Remove only the existing page-level council footer; keep card-level footers intact.
+  // Replace the page-level footer in every StitchFrame page, while preserving
+  // footers that belong to individual cards or embedded content.
   Array.from(doc.querySelectorAll<HTMLElement>("footer")).forEach((footer) => {
     const hasCouncilLogo = !!footer.querySelector('img[alt*="ตราสภานักเรียน"]');
     const links = Array.from(footer.querySelectorAll<HTMLAnchorElement>("a[href]")).map((link) => link.getAttribute("href"));
@@ -284,20 +285,21 @@ function ensureSharedFooter(doc: Document) {
 
   const footer = doc.createElement("footer");
   footer.id = "yp-shared-footer";
-  footer.className = "bg-light-surface-container-low border-t border-light-outline-variant py-section-sm";
+  footer.setAttribute("aria-label", "ส่วนท้ายเว็บไซต์ SCYP STUDENT COUNCIL");
+  footer.style.cssText = "width:100%;border-top:2px solid #94007D;background:#FAF7FC;padding:32px 24px;font-family:'Noto Sans Thai',Arial,sans-serif;color:#211C35";
   footer.innerHTML = `
-    <div class="max-w-[1200px] mx-auto px-gutter-lg flex flex-col md:flex-row items-center md:items-center justify-between gap-gutter-lg">
-      <a href="/" aria-label="กลับหน้าหลัก SCYP STUDENT COUNCIL" class="flex items-center gap-gutter-md no-underline">
-        <img src="/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP" alt="ตราสภานักเรียน" class="w-12 h-12 object-contain">
-        <span class="flex flex-col gap-gutter-xs">
-          <strong class="font-title text-title-md text-light-secondary">SCYP STUDENT COUNCIL</strong>
-          <span class="font-body text-body-md text-light-on-surface-variant">สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
+    <div style="width:min(1200px,100%);margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px">
+      <a href="/" aria-label="กลับหน้าหลัก SCYP STUDENT COUNCIL" style="display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit">
+        <img src="/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP" alt="ตราสภานักเรียน" style="width:44px;height:44px;object-fit:contain">
+        <span style="display:flex;flex-direction:column;gap:4px">
+          <strong style="font-size:14px;font-weight:700;line-height:1.4;color:#211C8A">SCYP STUDENT COUNCIL</strong>
+          <span style="font-size:12px;line-height:1.5;color:#55414D">สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
         </span>
       </a>
-      <nav aria-label="ลิงก์ท้ายเว็บไซต์" class="flex flex-wrap items-center justify-center gap-gutter-lg">
-        <a href="#contact" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">ติดต่อสภาฯ</a>
-        <a href="#faq" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">คำถามที่พบบ่อย</a>
-        <a href="#admin" class="font-label text-label-lg text-light-secondary hover:underline">สำหรับผู้ดูแลระบบ</a>
+      <nav aria-label="ลิงก์ท้ายเว็บไซต์" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:24px;font-size:13px;font-weight:600">
+        <a href="/contact" style="color:#55414D;text-decoration:none">ติดต่อสภาฯ</a>
+        <a href="/faq" style="color:#55414D;text-decoration:none">คำถามที่พบบ่อย</a>
+        <a href="/admin/dashboard" style="color:#211C8A;text-decoration:none">สำหรับผู้ดูแลระบบ</a>
       </nav>
     </div>`;
   doc.body.appendChild(footer);

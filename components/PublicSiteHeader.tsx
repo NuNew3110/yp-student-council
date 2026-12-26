@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -8,14 +9,13 @@ import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 
 const FALLBACK_COUNCIL_LOGO = "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
 
-type PublicPage = "activities" | "announcements" | "feedback";
-
-export default function PublicSiteHeader({ activePage }: { activePage: PublicPage }) {
+export default function PublicSiteHeader() {
+  const pathname = usePathname() || "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoUrl, setLogoUrl] = useState(FALLBACK_COUNCIL_LOGO);
   const academicYear = useActiveAcademicYear();
-  const desktopActive = activePage === "activities" ? "activities" : "";
-  const mobileActive = activePage === "feedback" ? "feedback" : activePage === "activities" ? "activities" : "";
+  const desktopActive = pathname === "/" ? "top" : pathname.startsWith("/activities") ? "activities" : pathname.startsWith("/policies") ? "policies" : pathname.startsWith("/online-voting") || pathname.startsWith("/voting") ? "voting" : "";
+  const mobileActive = pathname === "/" ? "top" : pathname.startsWith("/activities") ? "activities" : pathname.startsWith("/feedback") ? "feedback" : "";
 
   useEffect(() => {
     if (!db) return;
@@ -127,7 +127,7 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
         </div>
         <div className="scyp-mobile-menu-grid">
           {mobileLinks.map((item) => {
-            const selected = item.id === mobileActive;
+            const selected = item.id === mobileActive || (item.href !== "/" && pathname.startsWith(item.href));
             return (
               <Link key={item.id} href={item.href} aria-current={selected ? "page" : undefined}
                 onClick={() => setMenuOpen(false)}

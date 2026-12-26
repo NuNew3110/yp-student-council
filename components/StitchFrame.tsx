@@ -1777,109 +1777,73 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   selector.style.minWidth="190px";selector.style.height="42px";selector.style.paddingRight="2.5rem";
   if(!selector.dataset.ypYearBound){selector.dataset.ypYearBound="true";selector.addEventListener("change",()=>renderPublicCards(doc,pageKey,rows,availableYears,activeAcademicYear));}
  }
- if(pageKey==="past-activities"){
+ // Use one shared academic-year control and one shared page container on every archive page.
+ if(["gallery","policies","achievements","past-activities"].includes(pageKey)){
   doc.getElementById("past-archive-drawer")?.remove();
   doc.querySelector("[data-yp-year-archive]")?.closest("section")?.remove();
-  const heading=doc.getElementById("past-title");
-  const headerSection=heading?.closest("section");
+
+  const pageMain=doc.querySelector<HTMLElement>("main");
+  if(pageMain){
+   pageMain.classList.remove("max-w-[1200px]","px-gutter-lg","px-page-margin","gap-gutter-xl","gap-gutter-lg");
+   pageMain.classList.add("mx-auto","w-full","max-w-6xl","px-4","md:px-6");
+   pageMain.style.setProperty("box-sizing","border-box","important");
+   pageMain.style.setProperty("width","100%","important");
+   pageMain.style.setProperty("max-width","72rem","important");
+   pageMain.style.setProperty("margin-left","auto","important");
+   pageMain.style.setProperty("margin-right","auto","important");
+   pageMain.style.setProperty("padding-left",doc.defaultView?.matchMedia("(min-width: 768px)").matches?"24px":"16px","important");
+   pageMain.style.setProperty("padding-right",doc.defaultView?.matchMedia("(min-width: 768px)").matches?"24px":"16px","important");
+   pageMain.style.setProperty("row-gap","0","important");
+   pageMain.style.setProperty("gap","0","important");
+  }
+
+  const heading=pageKey==="past-activities"
+   ? doc.getElementById("past-title")
+   : doc.querySelector<HTMLElement>("main h1");
+  const headerSection=heading?.closest<HTMLElement>("section");
   if(headerSection){
-   headerSection.style.cssText="display:block;width:100%;height:auto;min-height:0;margin:0!important;padding:0!important;";
-   const headingGroup=heading?.parentElement;
-   if(headingGroup)headingGroup.style.cssText="display:block;width:100%;min-width:0;margin:0!important;padding:0!important;";
-   if(heading)heading.style.cssText="display:block;margin:0!important;padding:0!important;line-height:1.15;";
+   headerSection.style.setProperty("width","100%","important");
+   headerSection.style.setProperty("max-width","100%","important");
+   headerSection.style.setProperty("margin-bottom","0","important");
+   headerSection.style.setProperty("padding-bottom","0","important");
   }
-  if(headerSection&&selector&&years.length>0&&heading){
-   let control=headerSection.querySelector<HTMLElement>("[data-yp-past-year-wrap]");
-   if(!control){control=doc.createElement("div");control.dataset.ypPastYearWrap="true";}
-   control.style.cssText="display:block;position:relative;z-index:10;width:fit-content;max-width:100%;height:auto;min-height:40px;margin:8px 0 0 0!important;padding:0!important;";
-   // Keep the year picker directly below the main page title, without a separate label or spacer.
-   heading.insertAdjacentElement("afterend",control);
+
+  if(headerSection&&heading&&selector&&years.length){
+   let control=headerSection.querySelector<HTMLElement>("[data-yp-academic-year-wrap]");
+   if(!control){
+    control=doc.createElement("div");
+    control.dataset.ypAcademicYearWrap="true";
+   }
+   const description=headerSection.querySelector<HTMLElement>("p");
+   const anchor=description||heading;
+   anchor.insertAdjacentElement("afterend",control);
    control.appendChild(selector);
-   selector.className="block rounded-xl border border-[#DED3E2] bg-white text-sm font-semibold text-[#211C8A] shadow-sm focus:border-[#8B168F] focus:outline-none focus:ring-2 focus:ring-[#8B168F]/15";
-   selector.style.cssText="display:block;visibility:visible;opacity:1;width:152px;max-width:100%;height:40px;box-sizing:border-box;padding:0 26px 0 12px;appearance:none;-webkit-appearance:none;background-color:#fff;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23211C8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 8px center;background-size:14px 14px;";
-  }else if(!years.length){
-   headerSection?.querySelector("[data-yp-past-year-wrap]")?.remove();
+   control.style.cssText="display:block;position:relative;z-index:10;width:fit-content;max-width:100%;margin:16px 0 32px 0;padding:0;";
+   selector.className="yp-academic-year-select";
+   selector.style.cssText=[
+    "display:block","visibility:visible","opacity:1","box-sizing:border-box",
+    "width:auto","min-width:200px","max-width:100%","height:48px",
+    "padding:0 44px 0 16px","border:1px solid #DED3E2","border-radius:9999px",
+    "background-color:#fff",
+    "background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23211C8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
+    "background-repeat:no-repeat","background-position:right 16px center","background-size:18px 18px",
+    "appearance:none","-webkit-appearance:none","font-family:inherit","font-size:16px",
+    "font-weight:600","line-height:1.5","color:#211C8A","white-space:nowrap",
+    "box-shadow:0 1px 2px rgba(33,28,138,.06)","cursor:pointer"
+   ].join(";");
+   selector.setAttribute("aria-label","เลือกปีการศึกษา");
+  }else{
+   headerSection?.querySelector("[data-yp-academic-year-wrap]")?.remove();
+   headerSection?.style.setProperty("margin-bottom","32px","important");
   }
-  const pageMain=doc.querySelector<HTMLElement>("main");if(pageMain){pageMain.style.rowGap="0";pageMain.style.gap="0";}
-  const cardsParent=template.parentElement;
-  const cardsSection=cardsParent?.closest<HTMLElement>("section");
-  if(cardsParent){cardsParent.style.setProperty("margin-top","0","important");cardsParent.style.setProperty("padding-top","0","important");}
-  if(cardsSection){cardsSection.style.setProperty("position","relative","important");cardsSection.style.setProperty("z-index","0","important");cardsSection.style.setProperty("margin-top","clamp(16px, 2vw, 32px)","important");cardsSection.style.setProperty("padding-top","0","important");}
-  if(headerSection){headerSection.style.setProperty("margin-bottom","0","important");headerSection.style.setProperty("padding-bottom","0","important");}
-  const headingGroup=heading?.parentElement;
-  if(headingGroup){headingGroup.style.setProperty("gap","0","important");}
-  if(heading){heading.style.setProperty("margin-bottom","0","important");}
-  const yearWrap=headerSection?.querySelector<HTMLElement>("[data-yp-past-year-wrap]");
-  if(yearWrap){yearWrap.style.setProperty("margin-top","4px","important");yearWrap.style.setProperty("margin-bottom","16px","important");}
- }
- if(pageKey==="policies"){
-  const pageMain=doc.querySelector<HTMLElement>("main");
-  if(pageMain){pageMain.style.setProperty("gap","0","important");pageMain.style.setProperty("row-gap","0","important");}
-  const heading=doc.querySelector<HTMLElement>("main h1");
-  if(heading&&selector&&years.length>0){
-   let control=doc.querySelector<HTMLElement>("[data-yp-policies-year-wrap]");
-   if(!control){control=doc.createElement("div");control.dataset.ypPoliciesYearWrap="true";}
-   control.style.setProperty("display","block","important");
-   control.style.setProperty("position","relative","important");
-   control.style.setProperty("z-index","10","important");
-   control.style.setProperty("width","fit-content","important");
-   control.style.setProperty("max-width","100%","important");
-   control.style.setProperty("height","auto","important");
-   control.style.setProperty("min-height","40px","important");
-   control.style.setProperty("margin","8px 0 12px 0","important");
-   control.style.setProperty("padding","0","important");
-   heading.insertAdjacentElement("afterend",control);
-   control.appendChild(selector);
-   selector.className="block rounded-xl border border-[#DED3E2] bg-white text-sm font-semibold text-[#211C8A] shadow-sm focus:border-[#8B168F] focus:outline-none focus:ring-2 focus:ring-[#8B168F]/15";
-   const selectStyles={display:"block",visibility:"visible",opacity:"1",width:"136px",minWidth:"0",maxWidth:"100%",height:"40px",boxSizing:"border-box",padding:"0 20px 0 12px",appearance:"none","-webkit-appearance":"none",backgroundColor:"#fff",backgroundImage:"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23211C8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",backgroundRepeat:"no-repeat",backgroundPosition:"right 6px center",backgroundSize:"14px 14px"};
-   Object.entries(selectStyles).forEach(([key,value])=>selector!.style.setProperty(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),value,"important"));
-  }
+
   const cardsSection=template.closest<HTMLElement>("section");
-  if(cardsSection){cardsSection.style.setProperty("position","relative","important");cardsSection.style.setProperty("z-index","0","important");cardsSection.style.setProperty("margin-top","0","important");cardsSection.style.setProperty("padding-top","0","important");}
-  const headingSection=heading?.closest<HTMLElement>("section");
-  if(headingSection){headingSection.style.setProperty("margin-bottom","0","important");headingSection.style.setProperty("padding-bottom","0","important");}
- }
- if(pageKey==="achievements"){
-  const heading=doc.querySelector<HTMLElement>("main h1");
-  const headerSection=heading?.closest("section");
-  if(headerSection&&selector&&years.length>0&&heading){
-   let control=headerSection.querySelector<HTMLElement>("[data-yp-achievements-year-wrap]");
-   if(!control){control=doc.createElement("div");control.dataset.ypAchievementsYearWrap="true";}
-   control.style.cssText="display:block;position:relative;z-index:10;width:fit-content;max-width:100%;height:auto;min-height:40px;margin:8px 0 12px 0!important;padding:0!important;";
-   heading.insertAdjacentElement("afterend",control);
-   control.appendChild(selector);
-   selector.className="block rounded-xl border border-[#DED3E2] bg-white text-sm font-semibold text-[#211C8A] shadow-sm focus:border-[#8B168F] focus:outline-none focus:ring-2 focus:ring-[#8B168F]/15";
-   selector.style.setProperty("display","block","important");selector.style.setProperty("visibility","visible","important");selector.style.setProperty("opacity","1","important");selector.style.setProperty("width","128px","important");selector.style.setProperty("min-width","128px","important");selector.style.setProperty("max-width","128px","important");selector.style.setProperty("height","40px","important");selector.style.setProperty("box-sizing","border-box","important");selector.style.setProperty("padding","0 22px 0 12px","important");selector.style.setProperty("appearance","none","important");selector.style.setProperty("-webkit-appearance","none","important");selector.style.setProperty("background-color","#fff","important");selector.style.setProperty("background-image","url(\"data:image/svg+xml,%3Csvg xmlns=\u0027http://www.w3.org/2000/svg\u0027 width=\u002714\u0027 height=\u002714\u0027 viewBox=\u00270 0 24 24\u0027 fill=\u0027none\u0027 stroke=\u0027%23211C8A\u0027 stroke-width=\u00272\u0027 stroke-linecap=\u0027round\u0027 stroke-linejoin=\u0027round\u0027%3E%3Cpath d=\u0027m6 9 6 6 6-6\u0027/%3E%3C/svg%3E\")","important");selector.style.setProperty("background-repeat","no-repeat","important");selector.style.setProperty("background-position","right 6px center","important");selector.style.setProperty("background-size","14px 14px","important");;
-  }else if(!years.length){
-   headerSection?.querySelector("[data-yp-achievements-year-wrap]")?.remove();
+  if(cardsSection){
+   cardsSection.style.setProperty("position","relative","important");
+   cardsSection.style.setProperty("z-index","0","important");
+   cardsSection.style.setProperty("margin-top","0","important");
+   cardsSection.style.setProperty("padding-top","0","important");
   }
-  const pageMain=doc.querySelector<HTMLElement>("main");
-  if(pageMain){pageMain.style.setProperty("gap","0","important");pageMain.style.setProperty("row-gap","0","important");}
-  const cardsSection=template.closest<HTMLElement>("section");
-  if(cardsSection){cardsSection.style.setProperty("position","relative","important");cardsSection.style.setProperty("z-index","0","important");cardsSection.style.setProperty("margin-top","0","important");cardsSection.style.setProperty("padding-top","0","important");}
-  if(headerSection){headerSection.style.setProperty("margin-bottom","0","important");headerSection.style.setProperty("padding-bottom","0","important");}
- }
- if(pageKey==="gallery"){
-  const heading=doc.querySelector<HTMLElement>("main h1");
-  const headerSection=heading?.closest("section");
-  const description=headerSection?.querySelector("p");
-  if(headerSection&&selector&&years.length>0&&heading){
-   let control=headerSection.querySelector<HTMLElement>("[data-yp-gallery-year-wrap]");
-   if(!control){control=doc.createElement("div");control.dataset.ypGalleryYearWrap="true";}
-   control.style.cssText="display:block;position:relative;z-index:10;width:fit-content;max-width:100%;height:auto;min-height:40px;margin:8px 0 12px 0!important;padding:0!important;";
-   heading.insertAdjacentElement("afterend",control);
-   if(description){description.style.setProperty("margin-top","0","important");description.style.setProperty("margin-bottom","24px","important");}
-   control.appendChild(selector);
-   selector.className="block rounded-xl border border-[#DED3E2] bg-white text-sm font-semibold text-[#211C8A] shadow-sm focus:border-[#8B168F] focus:outline-none focus:ring-2 focus:ring-[#8B168F]/15";
-   selector.style.cssText="display:block;visibility:visible;opacity:1;width:152px;max-width:100%;height:40px;box-sizing:border-box;padding:0 26px 0 12px;appearance:none;-webkit-appearance:none;background-color:#fff;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23211C8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 8px center;background-size:14px 14px;";
-  }else if(!years.length){
-   headerSection?.querySelector("[data-yp-gallery-year-wrap]")?.remove();
-  }
-  const pageMain=doc.querySelector<HTMLElement>("main");
-  if(pageMain){pageMain.style.rowGap="0";pageMain.style.gap="0";}
-  if(headerSection){headerSection.style.setProperty("margin-bottom","0","important");headerSection.style.setProperty("padding-bottom","0","important");}
-  const cardsSection=template.closest<HTMLElement>("section");
-  if(cardsSection){cardsSection.style.setProperty("position","relative","important");cardsSection.style.setProperty("z-index","0","important");cardsSection.style.setProperty("margin-top","0","important");}
  }
  const year=selector?.value||(years.includes(activeAcademicYear)?activeAcademicYear:(years[0]||activeAcademicYear));
  const now=new Date();

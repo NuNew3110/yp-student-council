@@ -278,8 +278,10 @@ function ensureSharedHeader(doc: Document, pageKey: string) {
 
   // All StitchFrame routes use this exact header. Remove template-specific
   // headers and standalone menus so old navigation cannot remain underneath it.
-  doc.querySelectorAll<HTMLElement>("header").forEach((header) => header.remove());
-  doc.querySelectorAll<HTMLElement>("nav#mobile-menu, nav[data-yp-legacy-menu]").forEach((nav) => nav.remove());
+  Array.from(doc.body.children).forEach((child) => {
+    if (child instanceof HTMLElement && child.tagName === "HEADER") child.remove();
+  });
+  doc.querySelectorAll<HTMLElement>("body > nav#mobile-menu, body > nav[data-yp-legacy-menu]").forEach((nav) => nav.remove());
 
   const activeByPage: Record<string, string> = {
     home: "home",

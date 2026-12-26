@@ -1531,7 +1531,7 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
   // Desktop keeps ballot + results in one grid; mobile renders them as siblings.
   // Mark the complete detail area so the old ballot/results cannot remain visible
   // underneath the poll chooser.
-  if(detailGrid && resultsPanel && resultsPanel.parentElement===detailGrid){
+  if(detailGrid && detailGrid!==main && detailGrid.classList.contains("grid") && resultsPanel && resultsPanel.parentElement===detailGrid){
    detailGrid.dataset.ypVotingDetail="true";
   }else{
    if(ballotSection)ballotSection.dataset.ypVotingSection="true";

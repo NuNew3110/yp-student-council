@@ -2691,12 +2691,24 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       });
     };
 
+    const handlePageShow = () => syncActiveFrame();
+    const handlePopState = () => syncActiveFrame();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") syncActiveFrame();
+    };
+
     mediaQuery.addEventListener("change", syncActiveFrame);
+    window.addEventListener("pageshow", handlePageShow);
+    window.addEventListener("popstate", handlePopState);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     syncActiveFrame();
 
     return () => {
       listeners.forEach((cleanup) => cleanup());
       mediaQuery.removeEventListener("change", syncActiveFrame);
+      window.removeEventListener("pageshow", handlePageShow);
+      window.removeEventListener("popstate", handlePopState);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       frames.forEach(detach);
     };
   }, [pageKey, mobileSrc]);

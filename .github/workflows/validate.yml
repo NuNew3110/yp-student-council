@@ -33,6 +33,8 @@ jobs:
         run: npm ci
       - name: Lint application
         run: npm run lint
+      - name: TypeScript type check
+        run: npm run typecheck
       - name: Test Firestore security rules
         run: npm run test:rules
       - name: Build web application

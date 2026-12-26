@@ -2445,20 +2445,27 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
 
   useEffect(() => {
     const frames = [desktopRef.current, mobileRef.current].filter(Boolean) as HTMLIFrameElement[];
-    const mediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+    // Keep the selected iframe in sync with Tailwind `lg` (min-width: 1024px),\n    // otherwise touch-enabled tablets / narrow desktop windows can display one\n    // frame while Firebase and navigation listeners are attached to the hidden one.\n    const mediaQuery = window.matchMedia("(min-width: 1024px)");
     const activeFrame = () => mediaQuery.matches ? desktopRef.current : mobileRef.current;
     const frameCleanups = new Map<HTMLIFrameElement, (() => void)[]>();
     const detach = (frame: HTMLIFrameElement) => {
       frameCleanups.get(frame)?.forEach((cleanup) => cleanup());
       frameCleanups.delete(frame);
+      attachedDocuments.delete(frame);
     };
 
+    const attachedDocuments = new Map<HTMLIFrameElement, Document>();
     const attach = (frame: HTMLIFrameElement) => {
       if (frame !== activeFrame()) return;
-      detach(frame);
-      const localCleanups: (() => void)[] = [];
       const frameDoc = frame.contentDocument;
       if (!frameDoc) return;
+      // pageshow, visibilitychange and iframe load can fire close together.
+      // Reattaching the same document would tear down and recreate every live
+      // Firestore subscription, causing flicker and brief empty states.
+      if (attachedDocuments.get(frame) === frameDoc && frameCleanups.has(frame)) return;
+      detach(frame);
+      attachedDocuments.set(frame, frameDoc);
+      const localCleanups: (() => void)[] = [];
       // Normalize the visible header immediately; do not wait for Firebase listeners.
       normalizeCouncilHeader(frameDoc);
       // Dedicated Stitch mobile screens already contain their own responsive layout and menu.

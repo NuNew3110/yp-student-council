@@ -276,12 +276,15 @@ function normalizeMobileMenuIcons(doc: Document) {
 function ensureSharedHeader(doc: Document, pageKey: string) {
   if (!doc.body || doc.getElementById("yp-shared-header")) return;
 
-  // All StitchFrame routes use this exact header. Remove template-specific
-  // headers and standalone menus so old navigation cannot remain underneath it.
-  Array.from(doc.body.children).forEach((child) => {
-    if (child instanceof HTMLElement && child.tagName === "HEADER") child.remove();
+  // All StitchFrame routes use this exact header. Remove every template-level
+  // header/menu outside main, including those nested inside legacy wrapper divs.
+  // Do not rely on body > header: several templates wrap their header in a div.
+  doc.querySelectorAll<HTMLElement>("header").forEach((header) => {
+    if (!header.closest("main")) header.remove();
   });
-  doc.querySelectorAll<HTMLElement>("body > nav#mobile-menu, body > nav[data-yp-legacy-menu]").forEach((nav) => nav.remove());
+  doc.querySelectorAll<HTMLElement>("body nav").forEach((nav) => {
+    if (!nav.closest("main") && !nav.closest("header")) nav.remove();
+  });
 
   const activeByPage: Record<string, string> = {
     home: "home",
@@ -425,16 +428,17 @@ function ensureSharedFooter(doc: Document) {
   footer.style.cssText = "width:100%;border-top:2px solid #94007D;background:#FAF7FC;padding:32px 24px;font-family:'Noto Sans Thai',Arial,sans-serif;color:#211C35";
   footer.innerHTML = `
     <div style="width:min(1200px,100%);margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px">
-      <a href="/" aria-label="กลับหน้าหลัก SCYP STUDENT COUNCIL" style="display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit">
-        <img src="/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP" alt="ตราสภานักเรียน" style="width:44px;height:44px;object-fit:contain">
+      <div style="display:flex;align-items:center;gap:16px">
+        <img src="/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP" alt="ตราสภานักเรียน" style="width:48px;height:48px;object-fit:contain">
         <span style="display:flex;flex-direction:column;gap:4px">
-          <strong style="font-size:14px;font-weight:700;line-height:1.4;color:#211C8A">SCYP STUDENT COUNCIL</strong>
-          <span style="font-size:12px;line-height:1.5;color:#55414D">สภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
+          <strong style="font-size:14px;font-weight:700;line-height:1.4;color:#211C8A">Y.P. Student Council</strong>
+          <span style="font-size:12px;line-height:1.5;color:#55414D">คณะกรรมการสภานักเรียน โรงเรียนย่านตาขาวรัฐชนูปถัมภ์</span>
         </span>
-      </a>
-      <nav aria-label="ลิงก์ท้ายเว็บไซต์" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:24px;font-size:13px;font-weight:600">
+      </div>
+      <nav aria-label="ลิงก์ท้ายเว็บไซต์" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:24px;font-size:13px;font-weight:600">
         <a href="/contact" style="color:#55414D;text-decoration:none">ติดต่อสภาฯ</a>
         <a href="/faq" style="color:#55414D;text-decoration:none">คำถามที่พบบ่อย</a>
+        <a href="/gallery" style="color:#55414D;text-decoration:none">คลังภาพ Google Drive</a>
         <a href="/admin/dashboard" style="color:#211C8A;text-decoration:none">สำหรับผู้ดูแลระบบ</a>
       </nav>
     </div>`;

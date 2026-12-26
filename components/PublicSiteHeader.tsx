@@ -23,7 +23,7 @@ export default function PublicSiteHeader({ activePage }: { activePage: PublicPag
       doc(db, "settings", "global"),
       (snapshot) => {
         const storedLogo = snapshot.data()?.branding?.logoUrl;
-        if (typeof storedLogo === "string" && /^https:\/\//i.test(storedLogo.trim())) {
+        if (typeof storedLogo === "string" && (/^https:\/\//i.test(storedLogo.trim()) || storedLogo.trim().startsWith("/api/media/"))) {
           setLogoUrl(storedLogo.trim());
         } else {
           setLogoUrl(FALLBACK_COUNCIL_LOGO);

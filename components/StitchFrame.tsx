@@ -305,67 +305,30 @@ function ensureSharedFooter(doc: Document) {
 
 function installPageReveal(doc: Document) {
   if (!doc.body) return;
-  if (doc.documentElement.dataset.ypRevealInstalled !== "true") {
-    doc.documentElement.dataset.ypRevealInstalled = "true";
-    doc.body.style.opacity = "0";
-    doc.body.style.transition = "opacity 720ms cubic-bezier(.22, 1, .36, 1)";
-    doc.body.style.willChange = "opacity";
 
-    // Never block the page on remote image requests.
-    const revealPage = () => {
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (!doc.body) return;
-        doc.body.style.opacity = "1";
-        doc.body.addEventListener("transitionend", () => {
-          doc.body?.style.removeProperty("will-change");
-        }, { once: true });
-      }));
-    };
-    void (doc.fonts?.ready ?? Promise.resolve()).then(revealPage);
-    doc.defaultView?.setTimeout(revealPage, 1200);
-  }
+  // Page visibility must never depend on fonts, timers, animations, or observers.
+  // The previous implementation set body opacity to 0 and only revealed it after
+  // requestAnimationFrame/font readiness or a timeout, which could leave the
+  // iframe blank when those callbacks were delayed or interrupted.
+  doc.documentElement.dataset.ypRevealInstalled = "true";
+  doc.body.style.setProperty("opacity", "1", "important");
+  doc.body.style.removeProperty("transition");
+  doc.body.style.removeProperty("will-change");
 
-  if (doc.documentElement.dataset.ypScrollRevealInstalled === "true") {
-    const existingObserver = (doc.defaultView as (Window & { __ypRevealObserver?: IntersectionObserver }) | null)?.__ypRevealObserver;
-    if (existingObserver) {
-      doc.querySelectorAll<HTMLElement>("main > section, main article, main [data-component-type='card'], main details").forEach((element) => {
-        if (element.dataset.ypRevealState) return;
-        element.dataset.ypRevealState = "pending";
-        existingObserver.observe(element);
-      });
-    }
-    return;
-  }
-
-  doc.documentElement.dataset.ypScrollRevealInstalled = "true";
-  const view = doc.defaultView as (Window & { __ypRevealObserver?: IntersectionObserver; IntersectionObserver?: typeof IntersectionObserver }) | null;
-  const Observer = view?.IntersectionObserver;
-  if (!view || !Observer) return;
-  const observer = new Observer((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      const element = entry.target as HTMLElement;
-      if (element.dataset.ypRevealState === "revealing" || element.dataset.ypRevealState === "visible") return;
-      element.dataset.ypRevealState = "revealing";
-      observer.unobserve(element);
-
-      // A stalled image must not keep a card invisible.
-      void (doc.fonts?.ready ?? Promise.resolve()).then(() => {
-        if (!element.isConnected) return;
-        requestAnimationFrame(() => {
-          element.classList.add("yp-revealed");
-          element.dataset.ypRevealState = "visible";
-        });
-      });
-    });
-  }, { root: null, rootMargin: "0px 0px 72px 0px", threshold: 0.06 });
-  view.__ypRevealObserver = observer;
-
-  doc.querySelectorAll<HTMLElement>("main > section, main article, main [data-component-type='card'], main details").forEach((element) => {
-    if (element.dataset.ypRevealState) return;
-    element.dataset.ypRevealState = "pending";
-    observer.observe(element);
+  // Keep content visible by default. Motion is strictly decorative.
+  doc.querySelectorAll<HTMLElement>(
+    "main > section, main article, main [data-component-type='card'], main details"
+  ).forEach((element) => {
+    element.style.setProperty("opacity", "1", "important");
+    element.style.removeProperty("transform");
+    element.classList.add("yp-revealed");
+    element.dataset.ypRevealState = "visible";
   });
+
+  const view = doc.defaultView as (Window & { __ypRevealObserver?: IntersectionObserver }) | null;
+  view?.__ypRevealObserver?.disconnect();
+  if (view) delete view.__ypRevealObserver;
+  doc.documentElement.dataset.ypScrollRevealInstalled = "true";
 }
 
 function installSharedMotionStyles(doc: Document) {

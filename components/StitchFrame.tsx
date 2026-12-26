@@ -1828,7 +1828,15 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
    headerSection?.querySelector("[data-yp-past-year-wrap]")?.remove();
   }
   const pageMain=doc.querySelector<HTMLElement>("main");if(pageMain){pageMain.style.rowGap="0";pageMain.style.gap="0";}
-  const cardsParent=template.parentElement;if(cardsParent){cardsParent.style.marginTop="12px";cardsParent.style.paddingTop="0";}
+  const cardsParent=template.parentElement;
+  const cardsSection=cardsParent?.closest<HTMLElement>("section");
+  if(cardsParent){cardsParent.style.setProperty("margin-top","0","important");cardsParent.style.setProperty("padding-top","0","important");}
+  if(cardsSection){cardsSection.style.setProperty("margin-top","12px","important");cardsSection.style.setProperty("padding-top","0","important");}
+  if(headerSection){headerSection.style.setProperty("margin-bottom","0","important");headerSection.style.setProperty("padding-bottom","0","important");}
+  const headingGroup=heading?.parentElement;
+  if(headingGroup){headingGroup.style.setProperty("gap","0","important");}
+  if(heading){heading.style.setProperty("margin-bottom","0","important");}
+  if(control){control.style.setProperty("margin-top","6px","important");}
  }
  const year=selector?.value||(years.includes(activeAcademicYear)?activeAcademicYear:(years[0]||activeAcademicYear));
  const now=new Date();

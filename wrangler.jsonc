@@ -4,19 +4,9 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-26",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
-  "upload_source_maps": true,
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "services": [
-    {
-      "binding": "WORKER_SELF_REFERENCE",
-      "service": "yp-student-council"
-    }
-  ],
-  "observability": {
-    "enabled": true
-  }
+  "workers_dev": true
 }

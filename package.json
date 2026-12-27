@@ -1,3 +1,4 @@
+
 {
   "name": "yp-student-council",
   "version": "0.1.0",
@@ -10,14 +11,18 @@
     "import:stitch": "node scripts/import-stitch.mjs",
     "test:rules": "firebase emulators:exec --only firestore --project demo-scyp-rules \"node --test test/firestore.rules.test.mjs\"",
     "test:voting-utils": "node --test test/voting-utils.test.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "next": "^15.5.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "lucide-react": "^0.468.0",
-    "firebase": "^11.10.0"
+    "firebase": "^11.10.0",
+    "@opennextjs/cloudflare": "latest"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
@@ -29,6 +34,7 @@
     "eslint-config-next": "^15.5.0",
     "firebase-tools": "^15.39.0",
     "tailwindcss": "^4.1.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "wrangler": "latest"
   }
 }

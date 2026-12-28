@@ -10,3 +10,10 @@ build/
 
 functions/node_modules/
 functions/lib/
+
+.open-next
+
+.dev.vars
+
+.wrangler/
+tsconfig.tsbuildinfo

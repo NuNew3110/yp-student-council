@@ -10,17 +10,20 @@
     "import:stitch": "node scripts/import-stitch.mjs",
     "test:rules": "firebase emulators:exec --only firestore --project demo-scyp-rules \"node --test test/firestore.rules.test.mjs\"",
     "test:voting-utils": "node --test test/voting-utils.test.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "postinstall": "node scripts/patch-firestore-exports.mjs"
   },
   "dependencies": {
+    "firebase": "^11.10.0",
+    "lucide-react": "^0.468.0",
     "next": "^15.5.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "lucide-react": "^0.468.0",
-    "firebase": "^11.10.0"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
@@ -29,6 +32,11 @@
     "eslint-config-next": "^15.5.0",
     "firebase-tools": "^15.39.0",
     "tailwindcss": "^4.1.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "wrangler": "^4.177.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261217.1": true,
+    "esbuild@0.28.2": true
   }
 }

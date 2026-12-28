@@ -29,7 +29,7 @@ export const firebaseFunctions = app ? getFunctions(app, "asia-southeast1") : nu
 // are not applicable.
 function createFirestoreInstance() {
   if (!app) return null;
-  if (typeof window === "undefined") return getFirestore(app);
+  if (typeof window === "undefined") return null;
 
   try {
     return initializeFirestore(app, { experimentalForceLongPolling: true });

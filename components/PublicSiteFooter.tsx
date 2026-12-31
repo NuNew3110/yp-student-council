@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const logo = "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
+const logo = "/images/council-logo.png";
 
 export default function PublicSiteFooter() {
   return (

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { uploadImage, verifyActiveAdmin } from "@/lib/server/google-drive";
+import { DriveError, uploadImage, verifyActiveAdmin } from "@/lib/server/google-drive";
 
 export const runtime = "nodejs";
 
@@ -33,8 +33,9 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "อัปโหลดภาพไม่สำเร็จ";
-    const status =
-      message.includes("สิทธิ์ผู้ดูแล") || message.includes("เซสชัน") || message.includes("เข้าสู่ระบบ")
+    const status = error instanceof DriveError
+      ? error.status
+      : message.includes("สิทธิ์ผู้ดูแล") || message.includes("เซสชัน") || message.includes("เข้าสู่ระบบ")
         ? 403
         : message.includes("รองรับเฉพาะ") || message.includes("ชนิดไฟล์")
           ? 415
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
             ? 413
             : 500;
     // Do not return upstream provider responses or internal details to clients.
-    const safeMessage = status === 500 ? "อัปโหลดภาพไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" : message;
+    const safeMessage = status >= 500 ? "อัปโหลดภาพไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" : message;
     return NextResponse.json({ error: safeMessage }, { status });
   }
 }

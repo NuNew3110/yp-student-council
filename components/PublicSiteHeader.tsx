@@ -7,7 +7,7 @@ import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 
-const FALLBACK_COUNCIL_LOGO = "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
+const FALLBACK_COUNCIL_LOGO = "/images/council-logo.png";
 
 export default function PublicSiteHeader() {
   const pathname = usePathname() || "/";
@@ -23,8 +23,11 @@ export default function PublicSiteHeader() {
       doc(db, "settings", "global"),
       (snapshot) => {
         const storedLogo = snapshot.data()?.branding?.logoUrl;
-        if (typeof storedLogo === "string" && (/^https:\/\//i.test(storedLogo.trim()) || storedLogo.trim().startsWith("/api/media/"))) {
-          setLogoUrl(storedLogo.trim());
+        const trimmed = typeof storedLogo === "string" ? storedLogo.trim() : "";
+        if (trimmed === "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP") {
+          setLogoUrl(FALLBACK_COUNCIL_LOGO);
+        } else if (trimmed && (/^https:\/\//i.test(trimmed) || trimmed.startsWith("/api/media/") || trimmed.startsWith("/images/"))) {
+          setLogoUrl(trimmed);
         } else {
           setLogoUrl(FALLBACK_COUNCIL_LOGO);
         }

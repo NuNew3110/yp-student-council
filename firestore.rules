@@ -154,7 +154,7 @@ service cloud.firestore {
     }
 
     match /organizationMembers/{memberId} {
-      allow read: if isAdmin() || resource.data.visible == true;
+      allow read: if isAdmin() || resource.data.get("visible", false) == true;
       allow create, update, delete: if isAdmin();
     }
 

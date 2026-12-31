@@ -58,7 +58,7 @@ const emptyForm = {
   eventEndDate: "",
   startTime: "",
   endTime: "",
-  status: "draft" as "draft" | "published",
+  status: "draft" as "draft" | "published" | "scheduled",
 };
 
 const statusLabels = {
@@ -155,7 +155,7 @@ export default function AdminNewsManager() {
       eventEndDate: item.eventEndDate || "",
       startTime: item.startTime || "",
       endTime: item.endTime || "",
-      status: item.status === "published" ? "published" : "draft",
+      status: item.status === "published" ? "published" : item.status === "scheduled" ? "scheduled" : "draft",
     });
     setEditorOpen(true);
     setError("");
@@ -183,13 +183,19 @@ export default function AdminNewsManager() {
     setError("");
     setNotice("");
     try {
+      const isScheduled = form.status === "scheduled";
       const payload = {
         ...form,
         title: form.title.trim(),
         content: form.content.trim(),
         eventEndDate: form.eventEndDate || form.eventDate,
         visible: form.status === "published",
-        publishedAt: form.status === "published" ? serverTimestamp() : null,
+        ...(isScheduled
+          ? {}
+          : {
+              publishedAt: form.status === "published" ? serverTimestamp() : null,
+              publishAtTimestamp: null,
+            }),
         updatedAt: serverTimestamp(),
       };
       if (editingId) {
@@ -386,8 +392,13 @@ export default function AdminNewsManager() {
               </label>
               <label className={`${labelClass} sm:col-span-2`}>สถานะ
                 <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as typeof form.status })} className={inputClass}>
-                  <option value="draft">ฉบับร่าง</option><option value="published">เผยแพร่แล้ว</option>
+                  <option value="draft">ฉบับร่าง</option>
+                  {form.status === "scheduled" && <option value="scheduled">ตั้งเวลาเผยแพร่ (คงกำหนดเดิม)</option>}
+                  <option value="published">เผยแพร่แล้ว</option>
                 </select>
+                {form.status === "scheduled" && (
+                  <span className="text-xs font-normal text-blue-700">รายการนี้ตั้งเวลาเผยแพร่ไว้ การบันทึกจะคงกำหนดเวลาเดิมจนกว่าคุณจะเปลี่ยนสถานะเอง</span>
+                )}
               </label>
             </div>
             <div className="mt-5"><AdminLivePreview title={form.title} subtitle={form.type + " · สภานักเรียน"} description={form.content} imageUrl={form.coverImage} metadata={form.academicYear ? "ปีการศึกษา " + form.academicYear + (form.eventDate ? " · " + form.eventDate : "") : ""} eyebrow="ตัวอย่างการแสดงผลประกาศและกิจกรรม" /></div>

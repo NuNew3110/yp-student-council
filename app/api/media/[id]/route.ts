@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDriveImage } from "@/lib/server/google-drive";
+import { DriveError, getDriveImage } from "@/lib/server/google-drive";
 
 export const runtime = "nodejs";
 
@@ -33,15 +33,17 @@ export async function GET(
     const detail = error instanceof Error ? error.message : "Unknown error";
     const safeDetail = detail
       .replace(
-        /(client_secret|refresh_token|access_token)\s*[:=]\s*[^\s,;&]+/gi,
+        /(client_secret|refresh_token|access_token|private_key|assertion|GOOGLE_SERVICE_ACCOUNT_JSON)\s*[:=]\s*[^\s,;&]+/gi,
         "$1=[redacted]",
       )
+      .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [redacted]")
       .slice(0, 400);
 
     console.error("[media] Drive image request failed:", safeDetail);
 
+    const status = error instanceof DriveError ? error.status : 502;
     return new NextResponse("Image unavailable", {
-      status: 404,
+      status,
       headers: {
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",

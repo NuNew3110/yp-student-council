@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
 import { collection, doc, getDoc, doc as firestoreDoc, onSnapshot, or, query, where } from "firebase/firestore";
 import { auth, db, firebaseApp, firebaseFunctions, googleProvider } from "@/lib/firebase";
@@ -599,7 +599,7 @@ function applyBranding(doc: Document, raw: Branding | undefined) {
     } catch { /* Skip elements whose computed style is unavailable. */ }
   });
 
-  const councilLogoUrl = branding.logoUrl?.trim() || "/api/media/1er-mIOVjavGJe5LRSGp74pKYb2--HyVP";
+  const councilLogoUrl = branding.logoUrl?.trim() || "/images/council-logo.png";
   doc.querySelectorAll<HTMLImageElement>('img[alt*="ตราสภานักเรียน"]').forEach((image) => {
     if (image.getAttribute("src") !== councilLogoUrl) image.src = councilLogoUrl;
   });
@@ -1701,9 +1701,11 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     if(message)message.textContent="ไม่สามารถส่งคะแนนได้ กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียนที่ยืนยันแล้ว";
     return;
    }
+   let activeVoteKey=voteKey;
    button.disabled=true;button.textContent="กำลังบันทึกคะแนน...";
    try{
     if(!user)user=(await signInWithPopup(auth,googleProvider)).user;
+    activeVoteKey=user.uid+":"+poll.id;
     const email=(user.email||"").toLowerCase();
     if(!user.emailVerified||!/^[^@/\s]+@yantakao\.ac\.th$/i.test(email)){
      showSchoolEmailRequiredModal(doc,user);
@@ -1715,10 +1717,9 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     await castVote({pollId:poll.id,optionIndex});
 
     // Build the voter key after sign-in so first-time voters are tracked correctly.
-    const successfulVoteKey=user.uid+":"+poll.id;
-    votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),successfulVoteKey]));
-    voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),successfulVoteKey]));
-    voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==successfulVoteKey);
+    votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),activeVoteKey]));
+    voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),activeVoteKey]));
+    voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==activeVoteKey);
 
     // Refresh the aggregate poll counts immediately after the Firestore transaction succeeds.
     try {
@@ -1744,7 +1745,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     });
    }catch(error){
     const code=(error as {code?:string})?.code||"";
-    if(code.includes("already-exists")){votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));}if(code.includes("permission-denied")){voteStatusState.__ypVoteAccessDenied=Array.from(new Set([...(voteStatusState.__ypVoteAccessDenied||[]),voteKey]));}
+    if(activeVoteKey&&code.includes("already-exists")){votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),activeVoteKey]));voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),activeVoteKey]));}if(activeVoteKey&&code.includes("permission-denied")){voteStatusState.__ypVoteAccessDenied=Array.from(new Set([...(voteStatusState.__ypVoteAccessDenied||[]),activeVoteKey]));}
     if(message)message.textContent=code.includes("already-exists")?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว":error instanceof Error?error.message:"บันทึกคะแนนไม่สำเร็จ";
     button.disabled=code.includes("already-exists");button.textContent=code.includes("already-exists")?"ใช้สิทธิ์แล้ว":"ยืนยันการลงคะแนน";
    }
@@ -2532,8 +2533,18 @@ type Props = { desktopSrc: string; mobileSrc: string; title: string; pageKey: st
 export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: Props) {
   const desktopRef = useRef<HTMLIFrameElement>(null);
   const mobileRef = useRef<HTMLIFrameElement>(null);
+  const [frameMode, setFrameMode] = useState<"desktop" | "mobile" | null>(null);
 
   useEffect(() => {
+    const desktopMediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const updateMode = () => setFrameMode(desktopMediaQuery.matches ? "desktop" : "mobile");
+    updateMode();
+    desktopMediaQuery.addEventListener("change", updateMode);
+    return () => desktopMediaQuery.removeEventListener("change", updateMode);
+  }, []);
+
+  useEffect(() => {
+    if (!frameMode) return;
     const frames = [desktopRef.current, mobileRef.current].filter(Boolean) as HTMLIFrameElement[];
     // Match the same device-capability media queries used by globals.css.
     // A width-only check can attach Firebase listeners to the hidden iframe on
@@ -2821,12 +2832,19 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       frames.forEach(detach);
     };
-  }, [pageKey, mobileSrc]);
+  }, [pageKey, mobileSrc, frameMode]);
 
   return (
     <main className="w-full flex-1 overflow-x-hidden bg-white">
-      <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="scyp-frame-desktop hidden min-h-[calc(100dvh-180px)] w-full border-0 opacity-100 transition-opacity duration-700 lg:block" />
-      <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc || desktopSrc} className="scyp-frame-mobile block min-h-[calc(100dvh-172px)] w-full border-0 opacity-100 transition-opacity duration-700 lg:hidden" />
+      {frameMode === "desktop" && (
+        <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="scyp-frame-desktop block min-h-[calc(100dvh-180px)] w-full border-0 opacity-100 transition-opacity duration-700" />
+      )}
+      {frameMode === "mobile" && (
+        <iframe ref={mobileRef} title={title + " — Mobile"} src={mobileSrc || desktopSrc} className="scyp-frame-mobile block min-h-[calc(100dvh-172px)] w-full border-0 opacity-100 transition-opacity duration-700" />
+      )}
+      {!frameMode && (
+        <div className="min-h-[calc(100dvh-180px)] w-full bg-white" aria-busy="true" />
+      )}
     </main>
   );
 }

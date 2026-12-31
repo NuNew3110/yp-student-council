@@ -24,5 +24,6 @@
     "traces": {
       "enabled": true
     }
-  }
+  },
+  "previews": {}
 }

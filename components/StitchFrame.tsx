@@ -2615,6 +2615,17 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       connectNavigation(frame, pageKey);
       const firestore = db;
       if (!firestore) {
+        if (pageKey === "online-voting") {
+          renderActivePoll(frameDoc, undefined);
+          const unavailable = "ระบบโหวตยังไม่พร้อมใช้งาน";
+          for (const id of ["active-poll-title", "poll-status", "vote-status-msg", "submit-vote-btn"]) {
+            const node = frameDoc.getElementById(id);
+            if (node) node.textContent = unavailable;
+          }
+          const description = frameDoc.getElementById("active-poll-description");
+          if (description) description.textContent = "ยังเชื่อมต่อฐานข้อมูลไม่ได้ กรุณาติดต่อผู้ดูแลระบบ";
+          frameDoc.getElementById("voter-signin-btn")?.setAttribute("disabled", "");
+        }
         console.error(
           "[SCYP] Firebase is not configured. Check .env.local and the NEXT_PUBLIC_FIREBASE_* values, then restart the Next.js dev server."
         );

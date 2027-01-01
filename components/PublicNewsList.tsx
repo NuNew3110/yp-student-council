@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { collection, doc, onSnapshot, or, query, where } from "firebase/firestore";
+import { collection, onSnapshot, or, query, where } from "firebase/firestore";
+import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 import { db } from "@/lib/firebase";
 
 type News = {
@@ -111,22 +112,11 @@ export default function PublicNewsList({ type = "กิจกรรม" }: { typ
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [now, setNow] = useState(() => Date.now());
-  const [activeAcademicYear, setActiveAcademicYear] = useState("");
+  const activeAcademicYear = useActiveAcademicYear();
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!db) return;
-    return onSnapshot(doc(db, "settings", "global"), (snapshot) => {
-      const configuredYear = String(snapshot.data()?.activeAcademicYear || "");
-      setActiveAcademicYear(/^25\d{2}$/.test(configuredYear) ? configuredYear : "");
-    }, (snapshotError) => {
-      console.error("Could not load the active academic year:", snapshotError);
-      setActiveAcademicYear("");
-    });
   }, []);
 
   useEffect(() => {

@@ -43,7 +43,11 @@ export async function POST(request: Request) {
             ? 413
             : 500;
     // Do not return upstream provider responses or internal details to clients.
-    const safeMessage = status >= 500 ? "อัปโหลดภาพไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" : message;
+    const safeMessage = status >= 500
+      ? error instanceof DriveError && error.code === "shared_drive_required"
+        ? "ระบบอัปโหลดยังไม่พร้อมใช้งาน กรุณาตั้งค่า Shared Drive และสิทธิ์ Content Manager สำหรับ Service Account"
+        : "อัปโหลดภาพไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"
+      : message;
     return NextResponse.json({ error: safeMessage }, { status });
   }
 }

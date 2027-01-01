@@ -1,7 +1,8 @@
 "use client";
+import { editMedia } from "@/lib/media-edits";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { doc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, onSnapshot, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import ImageUploadField from "@/components/ImageUploadField";
 
@@ -63,10 +64,10 @@ export default function AdminBrandingManager() {
     }
     setSaving(true); setError(""); setNotice("");
     try {
-      await setDoc(doc(db, "settings", "global"), {
+      await editMedia(doc(db, "settings", "global"), {
         branding: { ...branding },
         brandingUpdatedAt: serverTimestamp(),
-      }, { merge: true });
+      }, true);
       setNotice("บันทึกอัตลักษณ์เว็บไซต์แล้ว หน้าเว็บที่รองรับจะอัปเดตตามข้อมูลนี้");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "บันทึกไม่สำเร็จ");

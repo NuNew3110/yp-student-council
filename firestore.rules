@@ -41,6 +41,61 @@ service cloud.firestore {
         || (ts is timestamp && request.time < ts);
     }
 
+    // A rules Set cannot be indexed. Narrow the list of aggregate keys by
+    // membership instead of persisting an option index with the voter.
+    function half(keys, changed) {
+      let middle = int(keys.size() / 2);
+      return keys.size() <= 1 ? keys :
+        (changed.hasAny(keys[0:middle]) ? keys[0:middle] : keys[middle:keys.size()]);
+    }
+
+    function narrow(keys, changed) {
+      let a = half(keys, changed);
+      let b = half(a, changed);
+      let c = half(b, changed);
+      return half(c, changed);
+    }
+
+    function validIncrement(old, next, size) {
+      let changed = next.diff(old).affectedKeys();
+      let a = narrow(next.keys(), changed);
+      let b = narrow(a, changed);
+      let c = narrow(b, changed);
+      let k = narrow(c, changed)[0];
+      return changed.size() == 1 && changed.hasOnly([k])
+        && k.matches("^(0|[1-9][0-9]*)$") && int(k) < size
+        && old.get(k, 0) is int && old.get(k, 0) >= 0
+        && next[k] is int && next[k] == old.get(k, 0) + 1;
+    }
+
+    function schoolKey(pollId) {
+      return hashing.sha256((pollId + ":" + request.auth.token.email.lower()).toUtf8()).toHexString().lower();
+    }
+
+    function freshMarker(path) {
+      return !exists(path) && existsAfter(path) && getAfter(path).data == {"used": true};
+    }
+
+    function studentVote(pollId) {
+      let old = resource.data;
+      let next = request.resource.data;
+      return isSchoolStudent() && old.status == "open" && old.get("visible", true) == true
+        && startOk(old) && endOk(old)
+        && old.options is list && old.options.size() >= 3
+        && next.diff(old).affectedKeys().hasOnly(["counts", "voteCount"])
+        && old.get("voteCount", 0) is int && next.voteCount is int
+        && next.voteCount == old.get("voteCount", 0) + 1
+        && validIncrement(old.get("counts", {}), next.counts, old.options.size())
+        && freshMarker(/databases/$(database)/documents/polls/$(pollId)/voters/$(request.auth.uid))
+        && freshMarker(/databases/$(database)/documents/polls/$(pollId)/schoolKeys/$(schoolKey(pollId)));
+    }
+
+    function pairedVote(pollId) {
+      let path = /databases/$(database)/documents/polls/$(pollId);
+      return request.resource.data == {"used": true}
+        && getAfter(path).data.voteCount == get(path).data.get("voteCount", 0) + 1;
+    }
+
     function isAdminPollCreate() {
       return request.resource != null
         && isAdmin()
@@ -86,77 +141,97 @@ service cloud.firestore {
       allow update, delete: if isSuperAdmin() && request.auth.uid != uid;
     }
 
+    function mediaUnlocked() {
+      let lock = /databases/$(database)/documents/mediaMaintenance/lease;
+      return !exists(lock) || request.time >= get(lock).data.startedAt + duration.value(90, "s");
+    }
+
+    match /mediaMaintenance/lease {
+      allow get: if isAdmin();
+      allow create, update: if isAdmin() && mediaUnlocked()
+        && request.resource.data.keys().hasOnly(["owner","startedAt"])
+        && request.resource.data.owner == request.auth.uid && request.resource.data.startedAt == request.time;
+      allow delete: if isAdmin() && resource.data.owner == request.auth.uid;
+    }
+
+    match /mediaCleanupJobs/{job} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.keys().hasOnly(["fileId","queuedAt"])
+        && request.resource.data.fileId.matches("^[a-zA-Z0-9_-]{10,150}$")
+        && request.resource.data.queuedAt == request.time;
+    }
+
     match /settings/{settingId} {
       allow read: if settingId == "global" || isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
     match /academicYears/{yearId} {
       // Academic-year labels and archive metadata are public so the website can
       // build historical year selectors from the central settings collection.
       allow read: if true;
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
     match /uiTextOverrides/{overrideId} {
       // Text override records contain only public-facing website copy.
       allow read: if true;
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
     match /pageContents/{contentId} {
       allow read: if isAdmin() || isPublished();
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
     match /news/{itemId} {
       allow read: if isAdmin() || isPublished();
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
     match /projects/{itemId} {
       allow read: if isAdmin() || isPublished();
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
     match /events/{itemId} {
       allow read: if isAdmin() || isPublished();
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
     match /albums/{itemId} {
       allow read: if isAdmin() || isPublished();
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
     match /policies/{itemId} {
       allow read: if isAdmin() || isPublished();
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
     match /achievements/{itemId} {
       allow read: if isAdmin() || isPublished();
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
     match /faqs/{itemId} {
       allow read: if isAdmin() || isPublished();
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
     match /faqCategories/{categoryId} {
       allow read: if isAdmin() || resource.data.get("visible", false) == true;
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
     match /organizationGroups/{groupId} {
       allow read: if isAdmin() || resource.data.get("visible", false) == true;
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
     match /organizationMembers/{memberId} {
       allow read: if isAdmin() || resource.data.get("visible", false) == true;
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() && mediaUnlocked();
     }
 
 
@@ -184,18 +259,28 @@ service cloud.firestore {
 
     match /polls/{pollId} {
       allow read: if isAdmin() || resource.data.get("status", "") == "open" || resource.data.get("status", "") == "published";
-      allow create: if exists(/databases/$(database)/documents/polls/$(pollId))
-        ? false : isAdminPollCreate();
-      allow delete: if exists(/databases/$(database)/documents/polls/$(pollId))
-        ? isAdmin() : false;
-      allow update: if exists(/databases/$(database)/documents/polls/$(pollId))
-        ? isAdminPollMetadataUpdate() : false;
+      allow create: if !exists(/databases/$(database)/documents/retiredPolls/$(pollId)) && isAdminPollCreate();
+      allow delete: if isAdmin() && resource.data.status in ["closed", "draft", "deleting"]
+        && existsAfter(/databases/$(database)/documents/retiredPolls/$(pollId));
+      allow update: if (resource.data.status != "deleting" && isAdminPollMetadataUpdate()
+          && request.resource.data.options.size() >= 3)
+        || studentVote(pollId);
+    }
+
+    match /retiredPolls/{pollId} {
+      allow create: if isAdmin() && request.resource.data == {"retired": true}
+        && exists(/databases/$(database)/documents/polls/$(pollId))
+        && !existsAfter(/databases/$(database)/documents/polls/$(pollId));
     }
 
     match /polls/{pollId}/voters/{uid} {
       allow get: if isSchoolStudent() && request.auth.uid == uid;
-      allow list: if false;
-      allow create, update, delete: if false;
+      allow create: if isSchoolStudent() && request.auth.uid == uid && pairedVote(pollId);
+    }
+
+    match /polls/{pollId}/schoolKeys/{key} {
+      allow get: if isSchoolStudent() && key == schoolKey(pollId);
+      allow create: if isSchoolStudent() && key == schoolKey(pollId) && pairedVote(pollId);
     }
 
     match /polls/{pollId}/eligibleVoters/{email} {

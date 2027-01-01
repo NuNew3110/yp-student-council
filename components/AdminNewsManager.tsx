@@ -1,10 +1,10 @@
 "use client";
+import { editMedia } from "@/lib/media-edits";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   addDoc,
   collection,
-  deleteDoc,
   doc,
   onSnapshot,
   serverTimestamp,
@@ -199,7 +199,7 @@ export default function AdminNewsManager() {
         updatedAt: serverTimestamp(),
       };
       if (editingId) {
-        await updateDoc(doc(db, "news", editingId), payload);
+        await editMedia(doc(db, "news", editingId), payload);
         setNotice("แก้ไขรายการเรียบร้อยแล้ว");
       } else {
         await addDoc(collection(db, "news"), {
@@ -228,7 +228,7 @@ export default function AdminNewsManager() {
     setError("");
     setNotice("");
     try {
-      await deleteDoc(doc(db, "news", item.id));
+      await editMedia(doc(db, "news", item.id), null);
       setNotice("ลบรายการเรียบร้อยแล้ว");
     } catch (err) {
       setError(err instanceof Error ? err.message : "ลบข้อมูลไม่สำเร็จ");

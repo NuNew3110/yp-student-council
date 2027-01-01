@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import StitchFrame from "@/components/StitchFrame";
 import PublicFeedbackForm from "@/components/PublicFeedbackForm";
 import PublicNewsList from "@/components/PublicNewsList";
@@ -17,17 +17,6 @@ const stitchPages: Record<string, { title: string; description: string; folder: 
     description: "ร่วมลงคะแนนโหวตกิจกรรมและหัวข้อสำคัญของสภานักเรียนอย่างโปร่งใสและปลอดภัยด้วยบัญชีโรงเรียน",
     folder: "online-voting",
     canonicalSlug: "online-voting",
-  },
-  "project-tracking": {
-    title: "ติดตามโครงการ",
-    description: "ติดตามความคืบหน้า สถานะ และรายละเอียดโครงการต่าง ๆ ของสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์",
-    folder: "project-tracking",
-  },
-  projects: {
-    title: "ติดตามโครงการ",
-    description: "ติดตามความคืบหน้า สถานะ และรายละเอียดโครงการต่าง ๆ ของสภานักเรียนโรงเรียนย่านตาขาวรัฐชนูปถัมภ์",
-    folder: "project-tracking",
-    canonicalSlug: "project-tracking",
   },
   organization: {
     title: "โครงสร้างสภานักเรียน",
@@ -161,13 +150,14 @@ export function generateStaticParams() {
 
 export default async function SectionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (slug === "projects" || slug === "project-tracking") redirect("/policies");
   if (slug === "activities" || slug === "announcements" || slug === "feedback") return <MissingScreen type={slug} />;
   const page = stitchPages[slug];
   if (!page) notFound();
   return (
     <StitchFrame
       title={page.title}
-      pageKey={slug === "voting" ? "online-voting" : slug === "projects" ? "project-tracking" : slug}
+      pageKey={slug === "voting" ? "online-voting" : slug}
       desktopSrc={`/stitch/${page.folder}/desktop.html`}
       mobileSrc={`/stitch/${page.folder}/mobile.html`}
     />

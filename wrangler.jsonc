@@ -25,5 +25,13 @@
       "enabled": true
     }
   },
+  "env": {
+    "preview": {
+      "name": "yp-student-council",
+      "services": [
+        { "binding": "WORKER_SELF_REFERENCE", "service": "yp-student-council" }
+      ]
+    }
+  },
   "previews": {}
 }

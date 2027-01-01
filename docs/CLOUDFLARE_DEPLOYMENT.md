@@ -26,6 +26,7 @@ This project deploys Next.js 15 to Cloudflare Workers using `@opennextjs/cloudfl
    ```
    *(Dashboard build command must be `npx opennextjs-cloudflare build` or `npm run cf:build` — NOT `npm run build` alone, otherwise `.open-next/worker.js` will not exist. Keep `"build": "next build"` in `package.json` because OpenNext invokes it internally.)*
 3. Confirm secrets are configured in Cloudflare (names only — never print values):
+   - `GOOGLE_DRIVE_SHARED_DRIVE_ID` (only when opting into Workspace uploads)
    - `GOOGLE_SERVICE_ACCOUNT_JSON`
    - `GOOGLE_DRIVE_ROOT_FOLDER_ID`
    - `GOOGLE_DRIVE_CLIENT_ID`
@@ -61,3 +62,14 @@ npx wrangler rollback
 2. Set `NEXT_PUBLIC_SITE_URL` to `https://<your-domain>` and rebuild.
 3. Add `<your-domain>` to Firebase Authentication Authorized Domains and Google Cloud OAuth/Picker origin restrictions.
 4. Verify `/robots.txt`, `/sitemap.xml`, canonical tags, Google Sign-In, and `/api/media/[id]`.
+
+## Preview diagnosis for PR 38
+
+[GitHub check 164402448564](https://github.com/NuNew3110/yp-student-council/runs/164402448564)
+reports failure for script `yp-student-council` at b0f1662. The default Worker and
+WORKER_SELF_REFERENCE both target `yp-student-council-site`. The public check does
+not include the failure log. Verify the intended script and the build log before
+changing any dashboard configuration. The optional Wrangler environment `preview`
+matches the reported script and its self-binding. It is not selected by default.
+After building, validate locally with `npx wrangler deploy --dry-run --env preview`.
+No remote deployment is needed for this check.

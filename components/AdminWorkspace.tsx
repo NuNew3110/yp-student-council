@@ -1,5 +1,6 @@
 "use client";
 
+import { retryMediaCleanup } from "@/lib/media-edits";
 import { useEffect, useState } from "react";
 import { Archive, Contact, LayoutDashboard, MessageSquare, Newspaper, PanelsTopLeft, Palette, Type, Users, Vote, type LucideIcon } from "lucide-react";
 import Link from "next/link";
@@ -43,6 +44,12 @@ const pageToolDetails: Record<Exclude<Section, "dashboard" | "news" | "voting" |
 
 export default function AdminWorkspace({ section }: { section: Section }) {
   const [active, setActive] = useState<Section>(section);
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_SCYP_MEDIA_CLEANUP !== "true") return;
+    void retryMediaCleanup();
+    const timer = window.setInterval(retryMediaCleanup, 120000);
+    return () => window.clearInterval(timer);
+  }, []);
   useEffect(() => setActive(section), [section]);
   const academicYear = useActiveAcademicYear();
   const current = pageToolDetails[active as keyof typeof pageToolDetails] ?? sections.find((item) => item.id === active) ?? sections[0];

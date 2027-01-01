@@ -41,7 +41,8 @@ jobs:
         run: npm run lint
       - name: TypeScript type check
         run: npm run typecheck
-      - name: Test Firestore security rules
+      - run: npm run test:drive
+      - name: Test Firestore rules, voting and Google Drive APIs
         run: npm run test:rules
       - name: Build web application
         run: npm run build

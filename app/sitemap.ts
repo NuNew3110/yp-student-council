@@ -11,7 +11,6 @@ const publicRoutes = [
   "/gallery",
   "/policies",
   "/achievements",
-  "/project-tracking",
   "/online-voting",
   "/feedback",
   "/faq",

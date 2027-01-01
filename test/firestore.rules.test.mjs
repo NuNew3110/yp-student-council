@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+import { castVote, deleteClosedPoll, schoolKey } from "../lib/voting.ts";
 import fs from "node:fs";
 import { after, before, beforeEach, test } from "node:test";
 import {
@@ -83,7 +85,7 @@ async function seedInactiveAdmin(uid) {
   });
 }
 
-test("a verified school client cannot directly write a vote marker or tally", async () => {
+test("a partial batch with a timestamp and no email guard is denied", async () => {
   const db = studentDb();
   const batch = writeBatch(db);
   batch.set(doc(db, "polls", "poll", "voters", "student-1"), {
@@ -303,4 +305,147 @@ test("organizationMembers handles missing visible field safely", async () => {
   const admin = adminDb();
   await assertSucceeds(getDoc(doc(admin, "organizationMembers", "hidden-member")));
   await assertSucceeds(getDoc(doc(admin, "organizationMembers", "missing-visible")));
+});
+
+test("direct deletion and reopening a cleanup lock are denied even for administrators", async () => {
+  await seedAdmin();
+  const poll = doc(adminDb(), "polls", "poll");
+  await assertFails(deleteDoc(poll));
+  await env.withSecurityRulesDisabled(async context => {
+    await updateDoc(doc(context.firestore(), "polls", "poll"), { status: "deleting" });
+  });
+  await assertFails(updateDoc(poll, { status: "open" }));
+});
+
+test("client batch increments one aggregate without storing a choice", async () => {
+  const db = studentDb();
+  const user = { uid: "student-1", email: "student@yantakao.ac.th" };
+  await assertSucceeds(castVote(db,user,"poll",manyOptions,11));
+  await assertFails(castVote(db,user,"poll",manyOptions,1));
+});
+
+const student = { uid: "student-1", email: "student@yantakao.ac.th" };
+
+async function patchPoll(fields) {
+  await env.withSecurityRulesDisabled(async context => {
+    await updateDoc(doc(context.firestore(), "polls", "poll"), fields);
+  });
+}
+
+test("simultaneous votes count once and a new UID cannot reuse the same email", async () => {
+  const db = studentDb();
+  const results = await Promise.allSettled([0, 1].map(i => castVote(db, student, "poll", manyOptions, i)));
+  assert.equal(results.filter(r => r.status === "fulfilled").length, 1);
+  const data = (await getDoc(doc(db, "polls", "poll"))).data();
+  assert.equal(data.voteCount, 1);
+  assert.equal(data.counts["0"] + data.counts["1"], 1);
+  const other = { uid: "another", email: student.email.toUpperCase() };
+  await assertFails(castVote(studentDb(other.uid, other.email), other, "poll", manyOptions, 3));
+  assert.deepEqual((await getDoc(doc(db, "polls", "poll", "voters", student.uid))).data(), { used: true });
+  const key = await schoolKey("poll", student.email);
+  assert.deepEqual((await getDoc(doc(db, "polls", "poll", "schoolKeys", key))).data(), { used: true });
+  await assertFails(getDocs(collection(db, "polls", "poll", "schoolKeys")));
+  await assertFails(getDoc(doc(studentDb("other", "other@yantakao.ac.th"), "polls", "poll", "schoolKeys", key)));
+});
+
+test("denies anonymous, unverified, wrong domain and non-Google votes", async () => {
+  for (const client of [env.unauthenticatedContext().firestore(), studentDb(student.uid, student.email, false),
+    studentDb(student.uid, "student@yantakao.ac.th.bad"), studentDb(student.uid, student.email, true, "password")]) {
+    await assertFails(castVote(client, student, "poll", manyOptions, 2));
+  }
+});
+
+test("time, visibility, stale options and closed status are checked at commit", async () => {
+  const db = studentDb();
+  const submit = () => castVote(db, student, "poll", manyOptions, 2);
+  for (const fields of [{visible:false}, {visible:true,status:"closed"}, {status:"open",startAt:"missing timestamp"},
+    {startAtTs:new Date(Date.now()+600000)}, {startAtTs:new Date(0),endAtTs:new Date(0)}]) {
+    await patchPoll(fields);
+    await assertFails(submit());
+  }
+  await patchPoll({endAtTs:new Date(Date.now()+600000)});
+  await assertFails(castVote(db, student, "poll", [...manyOptions].reverse(), 2));
+  await assertSucceeds(submit());
+});
+
+test("forged aggregate, split writes, extra fields and option-bearing markers fail", async () => {
+  const db = studentDb();
+  const poll = doc(db, "polls", "poll");
+  const key = await schoolKey("poll", student.email);
+  const good = { "counts.0":1, voteCount:1 };
+  for (const [patch, marker, guard] of [
+    [good, null, true], [good, {used:true}, false], [good, {used:true, choice:0}, true],
+    [{...good,"counts.1":1}], [{...good,title:"edited"}], [{...good,voteCount:2}],
+    [{"counts.0":-1,voteCount:1}], [{"counts.00":1,voteCount:1}], [{"counts.12":1,voteCount:1}],
+    [{"counts.0":2,voteCount:1}], [{voteCount:1}], [null],
+  ]) {
+    const batch = writeBatch(db);
+    if (marker !== null) batch.set(doc(poll,"voters",student.uid),marker || {used:true});
+    if (guard !== false) batch.set(doc(poll,"schoolKeys",key),{used:true});
+    if (patch) batch.update(poll,patch);
+    await assertFails(batch.commit());
+  }
+  assert.equal((await getDoc(poll)).data().voteCount, 0);
+});
+
+test("sparse and large polls support concurrent students and more than 64 options", async () => {
+  const options = Array.from({length:101},(_,i)=>"option " + i);
+  await patchPoll({ options, counts:{} });
+  await assertSucceeds(castVote(studentDb(),student,"poll",options,100));
+  const other = {uid:"other",email:"other@yantakao.ac.th"};
+  await assertSucceeds(castVote(studentDb(other.uid,other.email),other,"poll",options,65));
+  const result = (await getDoc(doc(studentDb(),"polls","poll"))).data();
+  assert.deepEqual(result.counts, {"65":1,"100":1});
+});
+
+test("only an admin may retire a closed poll, its ID cannot be recreated", async () => {
+  await seedAdmin();
+  const admin = adminDb();
+  await assertFails(deleteClosedPoll(admin,"poll"));
+  await patchPoll({status:"closed"});
+  await assertFails(deleteClosedPoll(studentDb(),"poll"));
+  await assertSucceeds(deleteClosedPoll(admin,"poll"));
+  await assertFails(setDoc(doc(admin,"polls","poll"),{options:manyOptions,status:"open",counts:{},voteCount:0}));
+});
+
+test("different students voting concurrently preserve both increments", async () => {
+  const second = {uid:"student-2", email:"next@yantakao.ac.th"};
+  const db = studentDb();
+  await Promise.all([castVote(db,student,"poll",manyOptions,3),
+    castVote(studentDb(second.uid,second.email),second,"poll",manyOptions,3)]);
+  const data = (await getDoc(doc(db,"polls","poll"))).data();
+  assert.equal(data.voteCount,2);
+  assert.equal(data.counts["3"],2);
+});
+
+test("a legacy voter marker prevents a new vote and other polls remain independent", async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db,"polls","poll","voters",student.uid),{createdAt:new Date()});
+    await setDoc(doc(db,"polls","another"),{options:manyOptions,status:"open",visible:true,counts:{},voteCount:0});
+  });
+  const db = studentDb();
+  await assertFails(castVote(db,student,"poll",manyOptions,0));
+  await assertSucceeds(castVote(db,student,"another",manyOptions,0));
+});
+
+test("cleanup lease blocks racing image writes and expires safely", async () => {
+  await seedAdmin();
+  const admin = adminDb();
+  const lock = doc(admin,"mediaMaintenance","lease");
+  const lease = {owner:"admin-1",startedAt:serverTimestamp()};
+  const job = {fileId:"managedFile001",queuedAt:serverTimestamp()};
+  await assertFails(setDoc(doc(studentDb(),"mediaCleanupJobs","fake"),job));
+  await assertFails(setDoc(doc(studentDb(),"mediaMaintenance","lease"),lease));
+  await assertSucceeds(setDoc(doc(admin,"mediaCleanupJobs","job"),job));
+  await assertSucceeds(setDoc(lock,lease));
+  await assertFails(setDoc(lock,lease));
+  const image = doc(admin,"news","demo");
+  await assertFails(setDoc(image,{coverImage:"/api/media/managedFile001"}));
+  await assertSucceeds(deleteDoc(lock));
+  await assertSucceeds(setDoc(image,{coverImage:"/api/media/managedFile001"}));
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(doc(ctx.firestore(),"mediaMaintenance","lease"),{owner:"admin-1",startedAt:new Date(0)});
+  });
+  await assertSucceeds(deleteDoc(image));
 });

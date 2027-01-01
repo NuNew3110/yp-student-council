@@ -1,15 +1,18 @@
 "use client";
 
+import { createPortal } from "react-dom";
+import WelcomeMarquee from "./WelcomeMarquee";
+import { archiveYear } from "@/lib/archiveYear";
 import { useEffect, useRef, useState } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
 import { collection, doc, getDoc, doc as firestoreDoc, onSnapshot, or, query, where } from "firebase/firestore";
-import { auth, db, firebaseApp, firebaseFunctions, googleProvider } from "@/lib/firebase";
-import { httpsCallable } from "firebase/functions";
+import { auth, db, firebaseApp, googleProvider } from "@/lib/firebase";
+import { castVote, hasVotedInPoll } from "@/lib/voting";
 
 const ACADEMIC_YEAR_PATTERN = /^25\d{2}$/;
 
 const routeByAnchor: Record<string, string> = {
-  top: "/", categories: "/#categories", activities: "/activities", all: "/#categories", announcements: "/announcements", news: "/announcements", projects: "/projects", "project-tracking": "/projects",
+  top: "/", categories: "/#categories", activities: "/activities", all: "/#categories", announcements: "/announcements", news: "/announcements", projects: "/policies", "project-tracking": "/policies",
   voting: "/online-voting", organization: "/organization", contact: "/contact",
   calendar: "/calendar", "past-activities": "/past-activities", gallery: "/gallery",
   policies: "/policies", achievements: "/achievements", faq: "/faq",
@@ -205,6 +208,7 @@ function normalizeCouncilHeader(doc: Document) {
 
   // Normalize every visible LINE label, including labels embedded in longer text.
   doc.querySelectorAll<HTMLAnchorElement>('a[href="#line-oa"], a[href*="line.me"]').forEach((link) => {
+    if (link.closest('[data-yp-contact="line"]')) return;
     link.href = "/contact";
     link.setAttribute("aria-label", "ช่องทางติดต่อสภานักเรียน");
   });
@@ -213,6 +217,7 @@ function normalizeCouncilHeader(doc: Document) {
   while ((contactLabelNode = contactLabelWalker.nextNode())) {
     const parent = contactLabelNode.parentElement;
     if (!parent || parent.closest("script,style,noscript,textarea,input,select,option")) continue;
+    if (parent.closest('[data-yp-contact="line"]')) continue;
     const value = contactLabelNode.nodeValue || "";
     const updated = value.replace(/LINE\s*OA|LINE\s*Official\s*Account/gi, "ช่องทางติดต่อ");
     if (updated !== value) contactLabelNode.nodeValue = updated;
@@ -383,15 +388,14 @@ function installSharedMotionStyles(doc: Document) {
       content: "";
       position: absolute;
       z-index: -1;
-      inset: 8px -24px;
+      inset: 8px 0;
       border-radius: 40px;
       background: radial-gradient(ellipse at 50% 50%, rgba(217, 54, 217, .36) 0%, rgba(148, 0, 125, .20) 38%, rgba(33, 28, 138, .09) 62%, transparent 78%);
       filter: blur(28px);
       opacity: .84;
       pointer-events: none;
-      animation: ypHeaderAura 6s ease-in-out infinite;
     }
-    section[aria-label="แบนเนอร์ประชาสัมพันธ์"] > div {
+    section[aria-label="แบนเนอร์ประชาสัมพันธ์"] > div:not([data-welcome]) {
       position: relative;
       box-shadow: 0 14px 38px rgba(148, 0, 125, .13), 0 0 24px rgba(217, 54, 217, .10);
       animation: ypSoftGlow 6s ease-in-out infinite;
@@ -666,6 +670,7 @@ function applyContactSettings(doc: Document, contact: ContactSettings | undefine
     const buttonLink = Array.from(card.querySelectorAll<HTMLAnchorElement>("a[href]"))
       .find((anchor) => anchor !== cardLink && !anchor.hasAttribute("data-yp-contact-link"));
     if (url && /^https:\/\//i.test(url.trim()) && buttonLink) {
+      buttonLink.removeAttribute("aria-disabled");
       buttonLink.href = url.trim();
       buttonLink.target = "_blank";
       buttonLink.rel = "noopener noreferrer";
@@ -1129,9 +1134,19 @@ function setAnimatedProgress(doc: Document, bar: HTMLElement, progress: number) 
   bar.style.width = Math.max(0, Math.min(100, progress)) + "%";
 }
 
+function distinctPolicies(rows: PublicRow[]) {
+  const seen = new Set<string>();
+  return rows.filter(row => {
+    const title = String(row.title || "").trim().normalize("NFC").toLowerCase();
+    if (seen.has(title)) return false;
+    seen.add(title);
+    return true;
+  });
+}
+
 function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], selectedYear = "") {
   const visible = policyRows
-    .filter((row) => !!selectedYear && row.visible !== false && !!String(row.title || "").trim() && (!row.academicYear || String(row.academicYear) === selectedYear))
+    .filter((row) => !!selectedYear && row.visible !== false && !!String(row.title || "").trim() && publicRowAcademicYear(row, selectedYear) === selectedYear)
     .sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
   const section = doc.querySelector<HTMLElement>("section#projects");
   if (!section) return;
@@ -1158,7 +1173,7 @@ function renderHomeAnnualActivities(doc: Document, policyRows: PublicRow[], sele
     return;
   }
 
-  visible.forEach((item) => {
+  distinctPolicies(visible).slice(0, 3).forEach((item) => {
     const card = template.cloneNode(true) as HTMLElement;
     card.removeAttribute("aria-hidden");
     card.dataset.ypDynamicAnnualActivity = "true";
@@ -1660,21 +1675,22 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  const voteStatusState=doc as Document & {__ypVoteStatusChecked?:string[];__ypVoteStatusPending?:string[];__ypVoteAccessDenied?:string[]};
  const hasVoted=!!voteKey&&!!votingState.__ypVotedPollKeys?.includes(voteKey);
  const notEligible=!!voteKey&&!!voteStatusState.__ypVoteAccessDenied?.includes(voteKey);
- if(voteKey&&auth?.currentUser&&firebaseFunctions&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
+ if(voteKey&&auth?.currentUser&&db&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
   voteStatusState.__ypVoteStatusPending=[...(voteStatusState.__ypVoteStatusPending||[]),voteKey];
-  const getVoteStatus=httpsCallable<{pollId:string},{hasVoted:boolean}>(firebaseFunctions,"getVoteStatus");
-  void getVoteStatus({pollId:poll.id}).then(({data})=>{
-   if(data.hasVoted)votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
+  void hasVotedInPoll(db,auth.currentUser,poll.id).then(used=>{
+   if(used)votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
    voteStatusState.__ypVoteAccessDenied=(voteStatusState.__ypVoteAccessDenied||[]).filter(key=>key!==voteKey);
    voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));
    voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==voteKey);
-   if((doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId===poll.id)renderActivePoll(doc,poll);
+   const current = doc as Document & {__ypSelectedPollId?:string;__ypVotingPolls?:PublicRow[]};
+   if(current.__ypSelectedPollId===poll.id)renderActivePoll(doc,current.__ypVotingPolls?.find(item=>item.id===poll.id));
   }).catch((cause)=>{
    const code=(cause as {code?:string})?.code||"";
    if(code.includes("permission-denied"))voteStatusState.__ypVoteAccessDenied=Array.from(new Set([...(voteStatusState.__ypVoteAccessDenied||[]),voteKey]));
    voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),voteKey]));
    voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==voteKey);
-   if((doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId===poll.id)renderActivePoll(doc,poll);
+   const current = doc as Document & {__ypSelectedPollId?:string;__ypVotingPolls?:PublicRow[]};
+   if(current.__ypSelectedPollId===poll.id)renderActivePoll(doc,current.__ypVotingPolls?.find(item=>item.id===poll.id));
   });
  }
  if(status)status.textContent=beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"กำลังเปิดรับโหวต";
@@ -1684,7 +1700,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
   button.disabled=beforeStart||afterEnd||options.length<3||hasVoted||notEligible;
   button.textContent=hasVoted?"ใช้สิทธิ์แล้ว":notEligible?"ไม่มีสิทธิ์ในหัวข้อนี้":beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"ยืนยันการลงคะแนน";
   button.onclick=async()=>{
-   if(!auth||!firebaseApp||!firebaseFunctions){if(message)message.textContent="ระบบยืนยันตัวตนหรือระบบลงคะแนนยังไม่พร้อมใช้งาน";return;}
+   if(!auth||!firebaseApp||!db){if(message)message.textContent="ระบบยืนยันตัวตนหรือระบบลงคะแนนยังไม่พร้อมใช้งาน";return;}
    const selected=form?.querySelector<HTMLInputElement>('input[name="poll_theme"]:checked');
    if(!selected){if(message)message.textContent="กรุณาเลือกตัวเลือกก่อนยืนยัน";return;}
    const selectedOption=options[Number(selected.value)]||"ตัวเลือกที่เลือก";
@@ -1707,15 +1723,16 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
     }
     if(!db)throw new Error("ระบบฐานข้อมูลยังไม่พร้อมใช้งาน");
     const optionIndex=Number(selected.value);
-    const castVote=httpsCallable<{pollId:string;optionIndex:number},{ok:boolean}>(firebaseFunctions,"castVote");
-    await castVote({pollId:poll.id,optionIndex});
+    await castVote(db,user,poll.id,options,optionIndex);
+    delete voteUiState.__ypSelectedVoteOptions?.[poll.id];
+    form?.querySelectorAll<HTMLInputElement>('input[name="poll_theme"]').forEach(input=>{input.checked=false;});
 
     // Build the voter key after sign-in so first-time voters are tracked correctly.
     votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),activeVoteKey]));
     voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),activeVoteKey]));
     voteStatusState.__ypVoteStatusPending=(voteStatusState.__ypVoteStatusPending||[]).filter(key=>key!==activeVoteKey);
 
-    // Refresh the aggregate poll counts immediately after the Firestore transaction succeeds.
+    // Refresh the aggregate poll counts immediately after the Firestore batch succeeds.
     try {
      if(db){
       const refreshedPoll=await getDoc(firestoreDoc(db,"polls",poll.id));
@@ -1738,7 +1755,8 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
      confirmText:"ดูผลคะแนน",
     });
    }catch(error){
-    const code=(error as {code?:string})?.code||"";
+    let code=(error as {code?:string})?.code||"";
+    if(code.includes("permission-denied")&&user&&await hasVotedInPoll(db,user,poll.id).catch(()=>false))code="already-exists";
     if(activeVoteKey&&code.includes("already-exists")){votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),activeVoteKey]));voteStatusState.__ypVoteStatusChecked=Array.from(new Set([...(voteStatusState.__ypVoteStatusChecked||[]),activeVoteKey]));}if(activeVoteKey&&code.includes("permission-denied")){voteStatusState.__ypVoteAccessDenied=Array.from(new Set([...(voteStatusState.__ypVoteAccessDenied||[]),activeVoteKey]));}
     if(message)message.textContent=code.includes("already-exists")?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว":error instanceof Error?error.message:"บันทึกคะแนนไม่สำเร็จ";
     button.disabled=code.includes("already-exists");button.textContent=code.includes("already-exists")?"ใช้สิทธิ์แล้ว":"ยืนยันการลงคะแนน";
@@ -1770,6 +1788,8 @@ function isPublicActivityRow(row: PublicRow) {
  return Boolean(row.eventDate || row.eventEndDate || row.startTime || row.endTime);
 }
 
+const archiveChoices = new WeakMap<Document, string>();
+
 function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availableYears:string[] = [],activeAcademicYear = "") {
  const config=publicPageConfig[pageKey]; if(!config)return;
  const template=doc.querySelector<HTMLElement>(config.selector) || (pageKey==="past-activities" ? doc.querySelector<HTMLElement>("main > section:nth-of-type(2) article") : null); if(!template)return;
@@ -1793,22 +1813,22 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   }
   return "";
  };
- const years=supportsAcademicYear?Array.from(new Set(yearEligibleRows.map(rowAcademicYear).filter(year=>/^25\d{2}$/.test(year)))).sort((a,b)=>Number(b)-Number(a)):[];
+ const years=supportsAcademicYear?Array.from(new Set([...availableYears,activeAcademicYear,...yearEligibleRows.map(rowAcademicYear)].filter(year=>ACADEMIC_YEAR_PATTERN.test(year)))).sort((a,b)=>Number(b)-Number(a)):[];
  let selector=yearSelect;
  if(selector&&!years.length){selector.closest("[data-yp-past-year-wrap]")?.remove();selector.closest("label")?.remove();selector.remove();selector=null;}
  if(!selector&&years.length>0){const host=template.parentElement?.parentElement||template.parentElement;if(host){const wrap=doc.createElement("div");wrap.className="flex flex-wrap items-center justify-start gap-2";selector=doc.createElement("select");selector.dataset.ypYearSelect="true";selector.className="max-w-full rounded-xl border border-[#e7dce8] bg-white px-4 py-2 text-sm font-semibold text-[#211C8A]";wrap.appendChild(selector);host.insertBefore(wrap,template.parentElement);}}
  if(selector&&years.length){
   selector.style.appearance="auto";selector.style.webkitAppearance="menulist";selector.style.backgroundImage="none";selector.style.boxSizing="border-box";
-  const current=selector.value,previousActiveYear=selector.dataset.ypActiveYear||"";
+
   selector.replaceChildren(...years.map(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;return option;}));
-  const followActiveYear=!!activeAcademicYear&&previousActiveYear!==activeAcademicYear;
-  const preferredYear=followActiveYear?activeAcademicYear:(current||activeAcademicYear);
-  selector.value=years.includes(preferredYear)?preferredYear:years[0];
-  if(activeAcademicYear)selector.dataset.ypActiveYear=activeAcademicYear;
+  selector.value=archiveYear(activeAcademicYear, years, archiveChoices.get(doc));
   selector.setAttribute("aria-label","เลือกปีการศึกษา");
   selector.className="max-w-full appearance-auto rounded-xl border border-[#e7dce8] bg-white px-4 py-2 text-sm font-semibold leading-6 text-[#211C8A]";
   selector.style.minWidth="190px";selector.style.height="42px";selector.style.paddingRight="2.5rem";
-  if(!selector.dataset.ypYearBound){selector.dataset.ypYearBound="true";selector.addEventListener("change",()=>renderPublicCards(doc,pageKey,rows,availableYears,activeAcademicYear));}
+  selector.onchange=()=>{
+    archiveChoices.set(doc, selector.value);
+    renderPublicCards(doc,pageKey,rows,availableYears,activeAcademicYear);
+  };
  }
  // Use one shared academic-year control and one shared page container on every archive page.
  if(["gallery","policies","achievements","past-activities"].includes(pageKey)){
@@ -1878,7 +1898,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
    cardsSection.style.setProperty("padding-top","0","important");
   }
  }
- const year=selector?.value||(years.includes(activeAcademicYear)?activeAcademicYear:(years[0]||activeAcademicYear));
+ const year=selector?.value||activeAcademicYear;
  const now=new Date();
  const yearRows=rows.filter(x=>{
   if(x.visible===false||!String(x.title||x.question||"").trim())return false;
@@ -1892,7 +1912,7 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
   const rowYear=rowAcademicYear(x)||publicRowAcademicYear(x,activeAcademicYear);
   return !year||(pageKey==="past-activities"?rowYear===year:!rowYear||rowYear===year);
  });
- const visible=yearRows
+ const visible=(pageKey==="policies"?distinctPolicies(yearRows):yearRows)
    .sort((a,b)=>pageKey==="faq"?(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0):(b.eventDate||"").localeCompare(a.eventDate||"")).slice(0,pageKey==="faq"?30:pageKey==="past-activities"?Number.MAX_SAFE_INTEGER:12);
  if(pageKey==="past-activities"){const heading=doc.getElementById("past-title");if(heading)heading.textContent="กิจกรรมที่ผ่านมาของสภานักเรียน";}
  if(pageKey==="policies"){const heading=doc.querySelector<HTMLElement>("main h1");if(heading)heading.textContent="นโยบายและแผนงาน ปีการศึกษา "+(year||activeAcademicYear)+" และความคืบหน้าการดำเนินงาน";}
@@ -1977,11 +1997,8 @@ function renderPublicCards(doc:Document,pageKey:string,rows:PublicRow[],availabl
  });
 }
 function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=[],activeAcademicYear=""){
- const state=doc as Document & {__ypOrgSelectedYear?:string;__ypOrgActiveYear?:string};
- const available=Array.from(new Set(centralYears.map(String))).filter(y=>ACADEMIC_YEAR_PATTERN.test(y)&&rows.some(x=>String(x.academicYear||"")===y)).sort((a,b)=>Number(b)-Number(a));
- if(activeAcademicYear&&state.__ypOrgActiveYear!==activeAcademicYear){state.__ypOrgSelectedYear=available.includes(activeAcademicYear)?activeAcademicYear:(available[0]||"");state.__ypOrgActiveYear=activeAcademicYear;}
- if(!available.includes(state.__ypOrgSelectedYear||""))state.__ypOrgSelectedYear=available.includes(activeAcademicYear)?activeAcademicYear:(available[0]||"");
- const year=state.__ypOrgSelectedYear||"";
+ const available=Array.from(new Set([...centralYears.map(String),activeAcademicYear])).filter(y=>ACADEMIC_YEAR_PATTERN.test(y)).sort((a,b)=>Number(b)-Number(a));
+ const year=archiveYear(activeAcademicYear, available, archiveChoices.get(doc));
  const current=rows.filter(x=>String(x.academicYear||"")===year&&x.visible!==false).sort((a,b)=>(Number(a.sortOrder)||999)-(Number(b.sortOrder)||999));
  const main=doc.querySelector("main");if(!main)return;
  const title=doc.getElementById("org-title")||main.querySelector("h1");if(title)title.textContent="โครงสร้างสภานักเรียน";
@@ -1998,7 +2015,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
   chart.classList.remove("hidden");chart.style.display="";chart.replaceChildren();
   chart.className="grid gap-5 rounded-2xl border border-[#eaddea] bg-white p-4 sm:p-6";
   const heading=doc.createElement("h2");heading.className="text-lg font-bold text-[#211C8A]";heading.textContent="ผังโครงสร้างการบริหารงานคณะกรรมการสภานักเรียน";chart.appendChild(heading);
-  const yearPicker=doc.createElement("div");yearPicker.className="flex flex-wrap items-center gap-3";const yearLabel=doc.createElement("label");yearLabel.className="text-sm font-medium text-[#55465b]";yearLabel.textContent="เลือกปีการศึกษา";const yearSelect=doc.createElement("select");yearSelect.className="w-[150px] max-w-full rounded-xl border border-[#eaddea] bg-white px-3 py-2 text-sm font-semibold text-[#94007D]";yearSelect.setAttribute("aria-label","เลือกปีการศึกษาของแผนผัง");available.forEach(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;yearSelect.appendChild(option);});yearSelect.value=year;yearSelect.addEventListener("change",()=>{state.__ypOrgSelectedYear=yearSelect.value;renderOrganization(doc,rows,centralYears,activeAcademicYear);});yearPicker.append(yearLabel,yearSelect);chart.appendChild(yearPicker);
+  const yearPicker=doc.createElement("div");yearPicker.className="flex flex-wrap items-center gap-3";const yearLabel=doc.createElement("label");yearLabel.className="text-sm font-medium text-[#55465b]";yearLabel.textContent="เลือกปีการศึกษา";const yearSelect=doc.createElement("select");yearSelect.className="w-[150px] max-w-full rounded-xl border border-[#eaddea] bg-white px-3 py-2 text-sm font-semibold text-[#94007D]";yearSelect.setAttribute("aria-label","เลือกปีการศึกษาของแผนผัง");available.forEach(y=>{const option=doc.createElement("option");option.value=y;option.textContent="ปีการศึกษา "+y;yearSelect.appendChild(option);});yearSelect.value=year;yearSelect.addEventListener("change",()=>{archiveChoices.set(doc,yearSelect.value);renderOrganization(doc,rows,centralYears,activeAcademicYear);});yearPicker.append(yearLabel,yearSelect);chart.appendChild(yearPicker);
   const ensureProfileStyles=()=>{
    if(doc.getElementById("yp-org-profile-motion"))return;
    const style=doc.createElement("style");style.id="yp-org-profile-motion";
@@ -2109,6 +2126,7 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    const divisions=["ฝ่ายบริหารวิชาการ","ฝ่ายบริหารกิจการนักเรียน","ฝ่ายบริหารงบประมาณ","ฝ่ายบริหารทั่วไป"];
    // Four compact columns always fit the available screen width.
    const divisionGrid=doc.createElement("div");
+   divisionGrid.dataset.divisions="true";
    divisionGrid.className="relative grid w-full min-w-0 grid-cols-4 gap-1 sm:gap-2 pt-4 sm:pt-5";
    const branchBar=makeLine("absolute left-[12.5%] right-[12.5%] top-0 h-px bg-[#60a5fa]");
    divisionGrid.appendChild(branchBar);
@@ -2442,7 +2460,7 @@ function installMobileLayout(doc: Document, pageKey: string) {
       [class*="px-gutter-lg"], [class*="px-8"], [class*="px-10"] { padding-left: 14px !important; padding-right: 14px !important; }
       [class*="py-section-sm"], [class*="py-section-lg"] { padding-top: 28px !important; padding-bottom: 28px !important; }
       [class*="gap-gutter-xl"] { gap: 22px !important; }
-      .grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .grid-cols-4:not([data-divisions]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
       .grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
       .text-display-lg { font-size: clamp(30px, 8vw, 42px) !important; line-height: 1.2 !important; }
       .text-headline-lg { font-size: clamp(24px, 6.5vw, 32px) !important; line-height: 1.28 !important; }
@@ -2519,6 +2537,8 @@ type Props = { desktopSrc: string; mobileSrc: string; title: string; pageKey: st
 export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: Props) {
   const desktopRef = useRef<HTMLIFrameElement>(null);
   const mobileRef = useRef<HTMLIFrameElement>(null);
+
+  const [banner, setBanner] = useState<HTMLElement | null>(null);
   const [frameMode, setFrameMode] = useState<"desktop" | "mobile" | null>(null);
 
   useEffect(() => {
@@ -2570,6 +2590,18 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       // Keep the main homepage banner visible on both desktop and mobile.
       // Only hide static demo project cards; live content is rendered from Firestore.
       if (pageKey === "home") {
+        const board = frameDoc.querySelector<HTMLElement>("main section[aria-label='แบนเนอร์ประชาสัมพันธ์']");
+        if (board) {
+          const css = frameDoc.createElement("link");
+          css.rel = "stylesheet";
+          css.href = "/stitch/welcome.css";
+          frameDoc.head.append(css);
+          const slot = frameDoc.createElement("div");
+          slot.dataset.welcome = "true";
+          board.prepend(slot);
+          setBanner(slot);
+          localCleanups.push(() => { slot.remove(); css.remove(); });
+        }
         frameDoc.querySelectorAll<HTMLElement>("section#projects article").forEach((card) => { card.style.display = "none"; });
       }
       if (pageKey === "project-tracking") {
@@ -2746,7 +2778,8 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       }
       const stopOrganization = pageKey==="organization" ? onSnapshot(query(collection(firestore,"organizationMembers"),where("visible","==",true)),snapshot=>{
         const rows=snapshot.docs.map(item=>({id:item.id,...item.data()} as PublicRow));
-        renderOrganization(frameDoc,rows,publicYears,activeAcademicYear);
+        publicRows=rows;
+        renderPageRows();
       }) : () => {};
       const stopFaqCategories = pageKey === "faq" ? onSnapshot(
         query(collection(firestore, "faqCategories"), where("visible", "==", true)),
@@ -2768,7 +2801,10 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         if(!notice){notice=frameDoc.createElement("p");notice.id="yp-voting-load-error";notice.setAttribute("role","alert");notice.className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700";const main=frameDoc.querySelector("main");main?.prepend(notice);}
         notice.textContent="โหลดหัวข้อโหวตไม่สำเร็จ กรุณาลองใหม่อีกครั้งหรือติดต่อผู้ดูแลระบบ";
       }) : () => {};
-      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>{updateVotingAuthUI(frameDoc,user);if(user)showSchoolEmailRequiredModal(frameDoc,user);else{const state=frameDoc as Document & {__ypSchoolEmailModal?:HTMLElement;__ypSchoolEmailLoginPending?:boolean};if(!state.__ypSchoolEmailLoginPending){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;}}const state=frameDoc as Document & {__ypVotingPolls?:PublicRow[];__ypSelectedPollId?:string};renderActivePoll(frameDoc,(state.__ypVotingPolls||[]).find(p=>p.id===state.__ypSelectedPollId));}) : () => {};
+      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>{
+        const ballot = frameDoc as Document & { __ypSelectedVoteOptions?: Record<string,number> };
+        ballot.__ypSelectedVoteOptions = {};
+        updateVotingAuthUI(frameDoc,user);if(user)showSchoolEmailRequiredModal(frameDoc,user);else{const state=frameDoc as Document & {__ypSchoolEmailModal?:HTMLElement;__ypSchoolEmailLoginPending?:boolean};if(!state.__ypSchoolEmailLoginPending){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;}}const state=frameDoc as Document & {__ypVotingPolls?:PublicRow[];__ypSelectedPollId?:string};renderActivePoll(frameDoc,(state.__ypVotingPolls||[]).find(p=>p.id===state.__ypSelectedPollId));}) : () => {};
       const stopText = onSnapshot(overridesQuery, (snapshot) => {
         const overrides = snapshot.docs.map((item) => item.data()).filter((item) =>
           typeof item.originalText === "string" && typeof item.replacementText === "string"
@@ -2822,6 +2858,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
 
   return (
     <main className="w-full flex-1 overflow-x-hidden bg-white">
+      {banner && pageKey === "home" && createPortal(<WelcomeMarquee />, banner)}
       {frameMode === "desktop" && (
         <iframe ref={desktopRef} title={title + " — Desktop"} src={desktopSrc} className="scyp-frame-desktop block min-h-[calc(100dvh-180px)] w-full border-0 opacity-100 transition-opacity duration-700" />
       )}

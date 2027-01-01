@@ -4,12 +4,7 @@
 
 - **Firebase Authentication** — Google Sign-In (admins and verified `@yantakao.ac.th` student voters)
 - **Cloud Firestore** — Primary database with client-side real-time `onSnapshot` listeners
-- **Firebase Cloud Functions v2** (`asia-southeast1`, Node.js 20):
-  - `castVote` (callable) — transactional anonymous vote recording
-  - `getVoteStatus` (callable) — returns `{ hasVoted }` for the signed-in voter only
-  - `deletePoll` (callable) — admin-only closed-poll and subcollection cleanup
-  - `publishScheduledNews` (scheduled every 1 min, `Asia/Bangkok`)
-  - `syncCalendarHolidays` (scheduled daily 03:20, `Asia/Bangkok`)
+- **Voting** uses a client batch validated by Firestore Rules. See [Spark voting](SPARK_VOTING.md).
 - **Not used:** Firebase Storage (media lives in Google Drive)
 
 ## Required Web Environment Variables
@@ -47,19 +42,7 @@ In **Firebase Console → Authentication → Settings → Authorized domains**, 
    npx firebase deploy --only firestore:rules,firestore:indexes
    ```
 
-## Functions Build & Deploy
+## Legacy backend
 
-```bash
-npm ci --prefix functions
-npm run build --prefix functions
-npm run test:voting-utils
-# Production deploy (requires explicit approval):
-# npx firebase deploy --only functions:castVote,functions:getVoteStatus,functions:deletePoll
-# npx firebase deploy --only firestore:rules
-```
-
-## Automatic School Email Voting Verification
-
-- `castVote`, `getVoteStatus`, and `firestore.rules` (`isSchoolStudent()`) automatically allow any user authenticated with **Google Sign-In** (`sign_in_provider === "google.com"`), `email_verified === true`, and an exact `@yantakao.ac.th` email address.
-- Manual `eligibleVoters` whitelist management UI has been removed from Admin Voting. Existing legacy `eligibleVoters` documents remain protected (admin-only) and continue to be cleaned up by `deletePoll`.
-- **Deploy order:** Deploy updated Cloud Functions and `firestore.rules` before or alongside the updated web UI so both use automatic verification consistently.
+The functions directory is retained for reference and utility tests only.
+Do not deploy its callables or schedulers for the Spark workflow.

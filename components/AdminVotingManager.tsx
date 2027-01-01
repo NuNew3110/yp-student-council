@@ -11,8 +11,8 @@ import {
   updateDoc,
   writeBatch,
 } from "firebase/firestore";
-import { httpsCallable } from "firebase/functions";
-import { db, firebaseFunctions } from "@/lib/firebase";
+import { deleteClosedPoll } from "@/lib/voting";
+import { db } from "@/lib/firebase";
 import { useAcademicYears } from "@/lib/useAcademicYears";
 import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 
@@ -93,7 +93,7 @@ function formatPollError(cause: unknown, fallback: string) {
       : "กรุณาปิดรับโหวตก่อนลบหัวข้อนี้";
   }
   if (code.includes("not-found")) {
-    return "ไม่พบฟังก์ชันหรือหัวข้อโหวตที่ต้องการ กรุณาตรวจสอบการติดตั้ง Cloud Functions (deletePoll)";
+    return "ไม่พบหัวข้อโหวตที่ต้องการ กรุณาโหลดรายการใหม่";
   }
   return cause instanceof Error && cause.message ? cause.message : fallback;
 }
@@ -386,7 +386,7 @@ export default function AdminVotingManager() {
   }
 
   async function confirmDelete(closeFirst = false) {
-    if (!db || !firebaseFunctions || !pendingDelete || inFlightRef.current) return;
+    if (!db || !pendingDelete || inFlightRef.current) return;
     const target = pendingDelete;
     inFlightRef.current = true;
     setBusyPollId(target.id);
@@ -400,22 +400,8 @@ export default function AdminVotingManager() {
           updatedAt: serverTimestamp(),
         });
       }
-      const deleteClosedPoll = httpsCallable<
-        { pollId: string },
-        { ok: boolean; deletedVoters: number; deletedEligibleVoters: number }
-      >(firebaseFunctions, "deletePoll");
-      const result = await deleteClosedPoll({ pollId: target.id });
-      const deletedVoters = Number(result.data?.deletedVoters || 0);
-      const deletedLegacy = Number(result.data?.deletedEligibleVoters || 0);
-      const details = [
-        deletedVoters > 0 ? `ประวัติการใช้สิทธิ์ ${deletedVoters} รายการ` : "",
-        deletedLegacy > 0 ? `รายชื่อเดิม ${deletedLegacy} รายการ` : "",
-      ].filter(Boolean);
-      setNotice(
-        details.length
-          ? `ลบหัวข้อโหวต “${target.title}” แล้ว (ลบ${details.join(" และ ")})`
-          : `ลบหัวข้อโหวต “${target.title}” เรียบร้อยแล้ว`,
-      );
+      await deleteClosedPoll(db, target.id);
+      setNotice(`ลบหัวข้อโหวต “${target.title}” และคะแนนรวมแล้ว`);
       setPendingDelete(null);
     } catch (cause) {
       setError(formatPollError(cause, "ลบหัวข้อโหวตไม่สำเร็จ"));
@@ -617,8 +603,8 @@ export default function AdminVotingManager() {
             </h2>
             <p className="mt-2 text-center text-sm leading-6 text-[#6c6070]">
               {pendingDelete.status === "open"
-                ? `หัวข้อ “${pendingDelete.title}” ยังเปิดรับคะแนนอยู่ หากต้องการลบ ระบบจะปิดรับโหวตก่อนแล้วจึงลบหัวข้อ คะแนนรวม และประวัติการใช้สิทธิ์อย่างถาวร`
-                : `ต้องการลบหัวข้อ “${pendingDelete.title}” หรือไม่? ระบบจะลบหัวข้อ คะแนนรวม และประวัติการใช้สิทธิ์ทั้งหมดอย่างถาวร ไม่สามารถกู้คืนได้`}
+                ? `หัวข้อ “${pendingDelete.title}” ยังเปิดรับคะแนนอยู่ หากต้องการลบ ระบบจะปิดรับโหวตก่อนลบหัวข้อและคะแนนรวม โดยเก็บเครื่องหมายการใช้สิทธิ์ที่ไม่มีตัวเลือกไว้`
+                : `ต้องการลบหัวข้อ “${pendingDelete.title}” หรือไม่? ระบบจะลบหัวข้อและคะแนนรวมอย่างถาวร โดยเก็บเครื่องหมายการใช้สิทธิ์ที่ไม่มีตัวเลือกไว้`}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               <button

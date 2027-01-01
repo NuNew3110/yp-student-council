@@ -15,7 +15,6 @@ type OverrideRow = {
 const pages = [
   ["home", "หน้าแรก"],
   ["online-voting", "ระบบโหวตออนไลน์"],
-  ["project-tracking", "ติดตามโครงการ"],
   ["organization", "โครงสร้างสภานักเรียน"],
   ["contact", "ติดต่อเรา"],
   ["calendar", "ปฏิทินกิจกรรม"],

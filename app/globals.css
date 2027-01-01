@@ -179,7 +179,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   font-size: 12px;
   line-height: 16px;
 }
-.scyp-mobile-year-row select {
+.scyp-mobile-active-year {
   border: 1px solid #E6DCE4;
   border-radius: 999px;
   background: #FFFFFF;
@@ -417,84 +417,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Homepage continuous scrolling welcome marquee banner */
-.scyp-welcome-marquee {
-  position: relative;
-  width: 100%;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  background: #24218A;
-  color: #FFFFFF;
-  font-family: "Noto Sans Thai", Arial, sans-serif;
-  line-height: 1.4;
-}
-.scyp-welcome-marquee-track {
-  display: flex;
-  width: max-content;
-  flex-shrink: 0;
-  will-change: transform;
-  animation: scyp-marquee-scroll 38s linear infinite;
-}
-.scyp-welcome-marquee:hover .scyp-welcome-marquee-track,
-.scyp-welcome-marquee:focus-within .scyp-welcome-marquee-track {
-  animation-play-state: paused;
-}
-.scyp-welcome-marquee-group {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-}
-.scyp-welcome-marquee-item {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  white-space: nowrap;
-  padding: 10px 0;
-  font-size: clamp(0.875rem, 1.5vw, 1rem);
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-.scyp-welcome-marquee-dot {
-  display: inline-block;
-  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
-  opacity: 0.7;
-  font-weight: 400;
-}
-.scyp-welcome-marquee-static {
-  display: none;
-  width: 100%;
-  margin: 0;
-  padding: 10px 16px;
-  text-align: center;
-  font-size: clamp(0.875rem, 1.5vw, 1rem);
-  font-weight: 700;
-}
-@keyframes scyp-marquee-scroll {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-@media (max-width: 640px) {
-  .scyp-welcome-marquee {
-    min-height: 40px;
-  }
-  .scyp-welcome-marquee-track {
-    animation-duration: 30s;
-  }
-  .scyp-welcome-marquee-item {
-    padding: 8px 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .scyp-welcome-marquee-track {
-    display: none;
-    animation: none !important;
-  }
-  .scyp-welcome-marquee-static {
-    display: block;
-  }
+/* Keep the two brand lines clear of the menu on compact screens.
+   The contact link remains available inside the mobile menu. */
+@media (max-width: 425px) {
+  .scyp-mobile-line { display: none; }
+  .scyp-mobile-brand-title { font-size: clamp(12px, 3.9vw, 16px); }
+  .scyp-mobile-brand-year { font-size: clamp(8px, 2.55vw, 10px); }
 }

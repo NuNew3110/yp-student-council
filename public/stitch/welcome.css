@@ -1,0 +1,95 @@
+/* Break out of the centered board without changing its image or card widths. */
+html { container-type: inline-size; }
+main section[aria-label="แบนเนอร์ประชาสัมพันธ์"] { padding-top: 0 !important; }
+main section > [data-welcome] {
+  margin-block-end: 16px;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
+  border-radius: 0 !important;
+  overflow: clip;
+}
+.scyp-welcome-marquee {
+  position: relative;
+  width: 100%;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: linear-gradient(105deg, #102955 0%, #373579 50%, #98396f 100%);
+  color: #FFFFFF;
+  font-family: "Noto Sans Thai", Arial, sans-serif;
+  line-height: 1.4;
+}
+.scyp-welcome-marquee-track {
+  display: flex;
+  width: max-content;
+  flex-shrink: 0;
+  will-change: transform;
+  animation: scyp-marquee-scroll 38s linear infinite;
+}
+.scyp-welcome-marquee:hover .scyp-welcome-marquee-track,
+.scyp-welcome-marquee:focus-within .scyp-welcome-marquee-track {
+  animation-play-state: paused;
+}
+.scyp-welcome-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+.scyp-welcome-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 4px 0;
+  font-size: clamp(0.875rem, 1.1vw, 0.9375rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.scyp-welcome-marquee-dot {
+  display: inline-block;
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+  opacity: 0.7;
+  font-weight: 400;
+}
+.scyp-welcome-marquee-static {
+  display: none;
+  width: 100%;
+  margin: 0;
+  padding: 4px 12px;
+  text-align: center;
+  font-size: clamp(0.875rem, 1.1vw, 0.9375rem);
+  font-weight: 600;
+}
+@keyframes scyp-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@media (max-width: 640px) {
+  main section > [data-welcome] { margin-block-end: 12px; }
+  .scyp-welcome-marquee {
+    min-height: 30px;
+  }
+  .scyp-welcome-marquee-track {
+    animation-duration: 30s;
+  }
+  .scyp-welcome-marquee-item {
+    padding: 3px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scyp-welcome-marquee-track {
+    display: none;
+    animation: none !important;
+  }
+  .scyp-welcome-marquee-static {
+    display: block;
+  }
+}
+.scyp-welcome-marquee .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

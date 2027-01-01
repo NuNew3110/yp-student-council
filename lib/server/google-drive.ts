@@ -6,22 +6,35 @@ type ServiceAccountCredentials = {
   token_uri?: string;
 };
 
-type DriveAuthMode = "read" | "oauth";
+type DriveAuthMode = "read" | "write" | "oauth";
+
+type UploadMode = "auto" | "service_account" | "oauth";
+
+type RootFolderInfo = {
+  id: string;
+  driveId: string;
+  canAddChildren: boolean;
+  isSharedDrive: boolean;
+};
+
+type CachedToken = {
+  accessToken: string;
+  expiresAt: number;
+};
 
 export class DriveError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.name = "DriveError";
     this.status = status;
+    this.code = code;
   }
 }
 
-let cachedServiceToken = "";
-let serviceTokenExpiresAt = 0;
-
-let cachedOAuthToken = "";
-let oauthTokenExpiresAt = 0;
+const serviceTokenCache = new Map<string, CachedToken>();
+let cachedOAuthToken: CachedToken | null = null;
 
 let cachedPublicFolderIds: Set<string> | null = null;
 let cachedPublicFolderRootKey = "";
@@ -29,6 +42,7 @@ let publicFolderIdsExpiresAt = 0;
 
 const PUBLIC_FOLDER_CACHE_TTL_MS = 5 * 60_000;
 const DRIVE_READONLY_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
+const DRIVE_SHARED_WRITE_SCOPE = "https://www.googleapis.com/auth/drive";
 const TOKEN_REFRESH_SKEW_MS = 60_000;
 const DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token";
 const ROOT_FOLDER_NAME = "Y.P. Student Council";
@@ -46,11 +60,51 @@ const allowedFolders: Record<string, string> = {
 };
 
 const allowedPublicFolderNames = new Set(Object.values(allowedFolders));
+const maxImageSize = 10 * 1024 * 1024;
+const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+export function __resetDriveCachesForTests() {
+  serviceTokenCache.clear();
+  cachedOAuthToken = null;
+  cachedPublicFolderIds = null;
+  cachedPublicFolderRootKey = "";
+  publicFolderIdsExpiresAt = 0;
+}
 
 function requiredEnv(name: string) {
-  const value = process.env[name];
-  if (!value) throw new DriveError(`ยังไม่ได้ตั้งค่าตัวแปร ${name}`, 503);
+  const value = process.env[name]?.trim();
+  if (!value) throw new DriveError(`ยังไม่ได้ตั้งค่าตัวแปร ${name}`, 503, "missing_env");
   return value;
+}
+
+function hasServiceAccountConfig() {
+  return Boolean(process.env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim());
+}
+
+function hasOAuthConfig() {
+  return Boolean(
+    process.env.GOOGLE_DRIVE_CLIENT_ID?.trim()
+    && process.env.GOOGLE_DRIVE_CLIENT_SECRET?.trim()
+    && process.env.GOOGLE_DRIVE_REFRESH_TOKEN?.trim(),
+  );
+}
+
+function getConfiguredSharedDriveId() {
+  return process.env.GOOGLE_DRIVE_SHARED_DRIVE_ID?.trim() || "";
+}
+
+function getConfiguredRootFolderId() {
+  return process.env.GOOGLE_DRIVE_ROOT_FOLDER_ID?.trim() || "";
+}
+
+function getUploadMode(): UploadMode {
+  const raw = process.env.GOOGLE_DRIVE_UPLOAD_MODE?.trim().toLowerCase() || "auto";
+  if (raw === "service_account" || raw === "oauth" || raw === "auto") return raw;
+  throw new DriveError(
+    "GOOGLE_DRIVE_UPLOAD_MODE must be one of: auto, service_account, oauth",
+    503,
+    "invalid_upload_mode",
+  );
 }
 
 function escapeDriveQueryValue(value: string) {
@@ -73,13 +127,13 @@ function parsePkcs8Pem(pem: string): ArrayBuffer {
     .replace(/-----END [A-Z0-9 ]+-----/g, "")
     .replace(/\s+/g, "");
   if (!base64) {
-    throw new DriveError("Service Account private key format is invalid", 503);
+    throw new DriveError("Service Account private key format is invalid", 503, "invalid_private_key");
   }
   let binary: string;
   try {
     binary = atob(base64);
   } catch {
-    throw new DriveError("Service Account private key could not be decoded", 503);
+    throw new DriveError("Service Account private key could not be decoded", 503, "invalid_private_key");
   }
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) {
@@ -93,10 +147,10 @@ function parseServiceAccountCredentials(rawJson: string): ServiceAccountCredenti
   try {
     parsed = JSON.parse(rawJson);
   } catch {
-    throw new DriveError("GOOGLE_SERVICE_ACCOUNT_JSON is not valid JSON", 503);
+    throw new DriveError("GOOGLE_SERVICE_ACCOUNT_JSON is not valid JSON", 503, "invalid_service_account_json");
   }
-  if (!parsed || typeof parsed !== "object") {
-    throw new DriveError("GOOGLE_SERVICE_ACCOUNT_JSON must be a JSON object", 503);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new DriveError("GOOGLE_SERVICE_ACCOUNT_JSON must be a JSON object", 503, "invalid_service_account_json");
   }
   const candidate = parsed as Record<string, unknown>;
   const clientEmail = typeof candidate.client_email === "string" ? candidate.client_email.trim() : "";
@@ -106,7 +160,11 @@ function parseServiceAccountCredentials(rawJson: string): ServiceAccountCredenti
     : DEFAULT_TOKEN_URI;
 
   if (!clientEmail || !privateKey) {
-    throw new DriveError("GOOGLE_SERVICE_ACCOUNT_JSON is missing client_email or private_key", 503);
+    throw new DriveError(
+      "GOOGLE_SERVICE_ACCOUNT_JSON is missing client_email or private_key",
+      503,
+      "invalid_service_account_json",
+    );
   }
   return { client_email: clientEmail, private_key: privateKey, token_uri: tokenUri };
 }
@@ -135,7 +193,7 @@ async function createServiceAccountJwt(credentials: ServiceAccountCredentials, s
       ["sign"],
     );
   } catch {
-    throw new DriveError("Service Account private key import failed", 503);
+    throw new DriveError("Service Account private key import failed", 503, "invalid_private_key");
   }
 
   const signature = await crypto.subtle.sign(
@@ -146,7 +204,7 @@ async function createServiceAccountJwt(credentials: ServiceAccountCredentials, s
   return `${signingInput}.${base64UrlEncode(new Uint8Array(signature))}`;
 }
 
-async function exchangeToken(body: URLSearchParams, providerLabel: string) {
+async function exchangeToken(body: URLSearchParams, providerLabel: string): Promise<CachedToken> {
   const response = await fetch(DEFAULT_TOKEN_URI, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -166,6 +224,7 @@ async function exchangeToken(body: URLSearchParams, providerLabel: string) {
     throw new DriveError(
       `${providerLabel} token response was invalid (HTTP ${response.status})`,
       502,
+      "invalid_token_response",
     );
   }
 
@@ -177,6 +236,7 @@ async function exchangeToken(body: URLSearchParams, providerLabel: string) {
     throw new DriveError(
       `${providerLabel} token exchange failed (HTTP ${response.status}; ${code})`,
       502,
+      code,
     );
   }
 
@@ -186,16 +246,21 @@ async function exchangeToken(body: URLSearchParams, providerLabel: string) {
   };
 }
 
-async function getServiceAccountAccessToken() {
-  if (cachedServiceToken && Date.now() < serviceTokenExpiresAt - TOKEN_REFRESH_SKEW_MS) {
-    return cachedServiceToken;
+async function getServiceAccountAccessToken(scope: string) {
+  const cached = serviceTokenCache.get(scope);
+  if (cached && Date.now() < cached.expiresAt - TOKEN_REFRESH_SKEW_MS) {
+    return cached.accessToken;
   }
   const rawJson = process.env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim();
   if (!rawJson) {
-    throw new DriveError("ยังไม่ได้ตั้งค่าตัวแปร GOOGLE_SERVICE_ACCOUNT_JSON", 503);
+    throw new DriveError(
+      "ยังไม่ได้ตั้งค่าตัวแปร GOOGLE_SERVICE_ACCOUNT_JSON",
+      503,
+      "missing_service_account",
+    );
   }
   const credentials = parseServiceAccountCredentials(rawJson);
-  const assertion = await createServiceAccountJwt(credentials, DRIVE_READONLY_SCOPE);
+  const assertion = await createServiceAccountJwt(credentials, scope);
   const exchanged = await exchangeToken(
     new URLSearchParams({
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
@@ -203,14 +268,13 @@ async function getServiceAccountAccessToken() {
     }),
     "Google Service Account",
   );
-  cachedServiceToken = exchanged.accessToken;
-  serviceTokenExpiresAt = exchanged.expiresAt;
-  return cachedServiceToken;
+  serviceTokenCache.set(scope, exchanged);
+  return exchanged.accessToken;
 }
 
 async function getOAuthAccessToken() {
-  if (cachedOAuthToken && Date.now() < oauthTokenExpiresAt - TOKEN_REFRESH_SKEW_MS) {
-    return cachedOAuthToken;
+  if (cachedOAuthToken && Date.now() < cachedOAuthToken.expiresAt - TOKEN_REFRESH_SKEW_MS) {
+    return cachedOAuthToken.accessToken;
   }
   const exchanged = await exchangeToken(
     new URLSearchParams({
@@ -221,14 +285,16 @@ async function getOAuthAccessToken() {
     }),
     "Google OAuth",
   );
-  cachedOAuthToken = exchanged.accessToken;
-  oauthTokenExpiresAt = exchanged.expiresAt;
-  return cachedOAuthToken;
+  cachedOAuthToken = exchanged;
+  return exchanged.accessToken;
 }
 
 async function getAccessToken(mode: DriveAuthMode) {
-  if (mode === "read" && process.env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim()) {
-    return getServiceAccountAccessToken();
+  if (mode === "read" && (getConfiguredSharedDriveId() || hasServiceAccountConfig())) {
+    return getServiceAccountAccessToken(DRIVE_READONLY_SCOPE);
+  }
+  if (mode === "write") {
+    return getServiceAccountAccessToken(DRIVE_SHARED_WRITE_SCOPE);
   }
   return getOAuthAccessToken();
 }
@@ -236,7 +302,7 @@ async function getAccessToken(mode: DriveAuthMode) {
 export async function verifyActiveAdmin(request: Request) {
   const authorization = request.headers.get("authorization") || "";
   const idToken = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
-  if (!idToken) throw new DriveError("กรุณาเข้าสู่ระบบผู้ดูแลก่อนดำเนินการ", 401);
+  if (!idToken) throw new DriveError("กรุณาเข้าสู่ระบบผู้ดูแลก่อนดำเนินการ", 401, "unauthenticated");
 
   const apiKey = requiredEnv("NEXT_PUBLIC_FIREBASE_API_KEY");
   const projectId = requiredEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID");
@@ -244,18 +310,20 @@ export async function verifyActiveAdmin(request: Request) {
     `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken }), cache: "no-store" },
   );
-  if (!lookupResponse.ok) throw new DriveError("เซสชันเข้าสู่ระบบไม่ถูกต้องหรือหมดอายุ", 401);
+  if (!lookupResponse.ok) throw new DriveError("เซสชันเข้าสู่ระบบไม่ถูกต้องหรือหมดอายุ", 401, "invalid_session");
   const lookup = (await lookupResponse.json()) as FirebaseLookup;
   const uid = lookup.users?.[0]?.localId;
-  if (!uid) throw new DriveError("ไม่พบบัญชีผู้ใช้", 401);
+  if (!uid) throw new DriveError("ไม่พบบัญชีผู้ใช้", 401, "invalid_session");
 
   const adminResponse = await fetch(
     `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/adminMembers/${encodeURIComponent(uid)}`,
     { headers: { Authorization: `Bearer ${idToken}` }, cache: "no-store" },
   );
-  if (!adminResponse.ok) throw new DriveError("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล หรือไม่สามารถตรวจสอบสิทธิ์ได้", 403);
+  if (!adminResponse.ok) throw new DriveError("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล หรือไม่สามารถตรวจสอบสิทธิ์ได้", 403, "forbidden");
   const admin = await adminResponse.json() as { fields?: { active?: { booleanValue?: boolean } } };
-  if (admin.fields?.active?.booleanValue !== true) throw new DriveError("บัญชีผู้ดูแลนี้ถูกระงับการใช้งาน", 403);
+  if (admin.fields?.active?.booleanValue !== true) {
+    throw new DriveError("บัญชีผู้ดูแลนี้ถูกระงับการใช้งาน", 403, "forbidden");
+  }
   return { uid, email: lookup.users?.[0]?.email || "" };
 }
 
@@ -268,20 +336,205 @@ async function driveRequest(path: string, init: RequestInit = {}, authMode: Driv
   });
   if (!response.ok) {
     // Keep provider diagnostics server-side; never echo raw upstream responses to clients.
-    const mappedStatus = response.status === 404 ? 404 : response.status === 429 ? 503 : 502;
-    throw new DriveError(`Google Drive request failed (${response.status})`, mappedStatus);
+    const mappedStatus =
+      response.status === 404
+        ? 404
+        : response.status === 403
+          ? 403
+          : response.status === 429
+            ? 503
+            : 502;
+    throw new DriveError(`Google Drive request failed (${response.status})`, mappedStatus, `drive_http_${response.status}`);
   }
   return response;
 }
 
-async function findOrCreateFolder(name: string, parentId: string) {
+function buildDriveListParams(driveId: string) {
+  const base = "supportsAllDrives=true&includeItemsFromAllDrives=true";
+  return driveId ? `${base}&corpora=drive&driveId=${encodeURIComponent(driveId)}` : base;
+}
+
+async function getFolderInfoById(folderId: string, authMode: DriveAuthMode): Promise<RootFolderInfo> {
+  const response = await driveRequest(
+    `files/${encodeURIComponent(folderId)}?supportsAllDrives=true&fields=id,driveId,mimeType,trashed,capabilities(canAddChildren)`,
+    {},
+    authMode,
+  );
+  const info = await response.json() as {
+    id?: string;
+    driveId?: string;
+    mimeType?: string;
+    capabilities?: { canAddChildren?: boolean };
+  };
+  const resolvedDriveId = typeof info.driveId === "string" ? info.driveId.trim() : "";
+  if (info.id !== folderId || info.mimeType !== "application/vnd.google-apps.folder" || ("trashed" in info && info.trashed)) throw new DriveError("Invalid root", 503);
+  const isSharedDrive = Boolean(resolvedDriveId);
+  return {
+    id: info.id || folderId,
+    driveId: resolvedDriveId,
+    canAddChildren: info.capabilities?.canAddChildren === true,
+    isSharedDrive,
+  };
+}
+
+async function getSharedDriveInfo(driveId: string, authMode: DriveAuthMode): Promise<RootFolderInfo> {
+  const response = await driveRequest(
+    `drives/${encodeURIComponent(driveId)}?fields=id,capabilities(canAddChildren)`,
+    {},
+    authMode,
+  );
+  const info = await response.json() as {
+    id?: string;
+    capabilities?: { canAddChildren?: boolean };
+  };
+  return {
+    id: info.id || driveId,
+    driveId: info.id === driveId ? driveId : "",
+    canAddChildren: info.capabilities?.canAddChildren === true,
+    isSharedDrive: true,
+  };
+}
+
+async function resolveRootFolderId(authMode: DriveAuthMode): Promise<{ id: string; driveId: string }> {
+  const configuredRootId = getConfiguredRootFolderId();
+  const configuredSharedDriveId = getConfiguredSharedDriveId();
+  if (configuredRootId) return { id: configuredRootId, driveId: configuredSharedDriveId };
+  if (configuredSharedDriveId) return { id: configuredSharedDriveId, driveId: configuredSharedDriveId };
+
+  const query = `name = '${escapeDriveQueryValue(ROOT_FOLDER_NAME)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+  const search = await driveRequest(
+    `files?q=${encodeURIComponent(query)}&pageSize=10&${buildDriveListParams("")}&fields=files(id,name,driveId)`,
+    {},
+    authMode,
+  );
+  const found = (await search.json()) as { files?: Array<{ id: string; driveId?: string }> };
+  return { id: found.files?.[0]?.id || "", driveId: found.files?.[0]?.driveId || "" };
+}
+
+async function resolveUploadTarget(): Promise<{ root: RootFolderInfo; authMode: "write" | "oauth" }> {
+  const uploadMode = getUploadMode();
+  const configuredRootId = getConfiguredRootFolderId();
+  const configuredSharedDriveId = getConfiguredSharedDriveId();
+
+  if (configuredSharedDriveId && (!hasServiceAccountConfig() || uploadMode === "oauth")) throw new DriveError("Shared Drive requires service account", 503);
+  if (uploadMode === "oauth") {
+    if (!hasOAuthConfig()) {
+      throw new DriveError(
+        "ยังไม่ได้ตั้งค่า Google OAuth สำหรับการอัปโหลด",
+        503,
+        "missing_oauth",
+      );
+    }
+    const existing = await resolveRootFolderId("oauth");
+    if (existing.id) {
+      return {
+        root: { id: existing.id, driveId: existing.driveId, canAddChildren: true, isSharedDrive: Boolean(existing.driveId) },
+        authMode: "oauth",
+      };
+    }
+    const created = await driveRequest(
+      "files?supportsAllDrives=true&fields=id",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: ROOT_FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" }),
+      },
+      "oauth",
+    );
+    const folder = await created.json() as { id: string };
+    return {
+      root: { id: folder.id, driveId: "", canAddChildren: true, isSharedDrive: false },
+      authMode: "oauth",
+    };
+  }
+
+  // Primary durable path: Service Account uploading into a Google Workspace Shared Drive.
+  if (hasServiceAccountConfig()) {
+    let targetInfo: RootFolderInfo | null = null;
+    if (configuredRootId) {
+      if (configuredSharedDriveId) {
+        targetInfo = await getFolderInfoById(configuredRootId, "write");
+        if (targetInfo.driveId !== configuredSharedDriveId) throw new DriveError("Shared Drive mismatch", 503);
+      } else {
+        targetInfo = await getFolderInfoById(configuredRootId, "write");
+      }
+    } else if (configuredSharedDriveId) {
+      targetInfo = await getSharedDriveInfo(configuredSharedDriveId, "write");
+    }
+
+    if (configuredSharedDriveId && targetInfo?.driveId !== configuredSharedDriveId) throw new DriveError("Shared Drive mismatch", 503);
+    if (targetInfo?.isSharedDrive && targetInfo.driveId) {
+      if (!targetInfo.canAddChildren) {
+        throw new DriveError(
+          "Service Account ไม่มีสิทธิ์อัปโหลดใน Shared Drive กรุณากำหนดบทบาทเป็น Content Manager",
+          403,
+          "shared_drive_permission_denied",
+        );
+      }
+      return { root: targetInfo, authMode: "write" };
+    }
+
+    if (uploadMode === "service_account") {
+      throw new DriveError(
+        "Service Account ไม่สามารถอัปโหลดไปยัง My Drive ส่วนตัวได้ กรุณาตั้งค่า Google Workspace Shared Drive (GOOGLE_DRIVE_SHARED_DRIVE_ID) และให้สิทธิ์ Content Manager",
+        503,
+        "shared_drive_required",
+      );
+    }
+  } else if (uploadMode === "service_account") {
+    throw new DriveError(
+      "ยังไม่ได้ตั้งค่าตัวแปร GOOGLE_SERVICE_ACCOUNT_JSON สำหรับการอัปโหลดแบบ Service Account",
+      503,
+      "missing_service_account",
+    );
+  }
+
+  // Auto mode fallback ONLY for legacy personal My Drive when User OAuth vars are configured.
+  if (hasOAuthConfig()) {
+    console.warn("[drive] Using legacy User OAuth upload because no Shared Drive is configured for the Service Account.");
+    const existing = await resolveRootFolderId("oauth");
+    if (existing.id) {
+      return {
+        root: { id: existing.id, driveId: existing.driveId, canAddChildren: true, isSharedDrive: Boolean(existing.driveId) },
+        authMode: "oauth",
+      };
+    }
+    const created = await driveRequest(
+      "files?supportsAllDrives=true&fields=id",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: ROOT_FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" }),
+      },
+      "oauth",
+    );
+    const folder = await created.json() as { id: string };
+    return {
+      root: { id: folder.id, driveId: "", canAddChildren: true, isSharedDrive: false },
+      authMode: "oauth",
+    };
+  }
+
+  throw new DriveError(
+    "ระบบอัปโหลดยังไม่พร้อมใช้งาน: ต้องตั้งค่า Google Workspace Shared Drive (GOOGLE_DRIVE_SHARED_DRIVE_ID) พร้อมสิทธิ์ Content Manager สำหรับ Service Account หรือตั้งค่า User OAuth ที่ใช้งานได้",
+    503,
+    "shared_drive_required",
+  );
+}
+
+async function findOrCreateFolder(
+  name: string,
+  parentId: string,
+  driveId: string,
+  authMode: "write" | "oauth",
+) {
   const safeName = escapeDriveQueryValue(name);
   const safeParent = escapeDriveQueryValue(parentId);
   const query = `name = '${safeName}' and '${safeParent}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
   const search = await driveRequest(
-    `files?q=${encodeURIComponent(query)}&pageSize=10&supportsAllDrives=true&includeItemsFromAllDrives=true&fields=files(id,name)`,
+    `files?q=${encodeURIComponent(query)}&pageSize=10&${buildDriveListParams(driveId)}&fields=files(id,name)`,
     {},
-    "oauth",
+    authMode,
   );
   const found = (await search.json()) as { files?: Array<{ id: string }> };
   if (found.files?.[0]?.id) return found.files[0].id;
@@ -293,7 +546,7 @@ async function findOrCreateFolder(name: string, parentId: string) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, mimeType: "application/vnd.google-apps.folder", parents: [parentId] }),
     },
-    "oauth",
+    authMode,
   );
   const folder = await created.json() as { id: string };
   cachedPublicFolderIds = null;
@@ -301,44 +554,14 @@ async function findOrCreateFolder(name: string, parentId: string) {
   return folder.id;
 }
 
-async function resolveRootFolderId(authMode: DriveAuthMode): Promise<string> {
-  const configuredRootId = process.env.GOOGLE_DRIVE_ROOT_FOLDER_ID?.trim();
-  if (configuredRootId) return configuredRootId;
-
-  const query = `name = '${escapeDriveQueryValue(ROOT_FOLDER_NAME)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
-  const search = await driveRequest(
-    `files?q=${encodeURIComponent(query)}&pageSize=10&supportsAllDrives=true&includeItemsFromAllDrives=true&fields=files(id,name)`,
-    {},
-    authMode,
-  );
-  const found = (await search.json()) as { files?: Array<{ id: string }> };
-  return found.files?.[0]?.id || "";
-}
-
-async function findOrCreateRootFolder() {
-  const existingId = await resolveRootFolderId("oauth");
-  if (existingId) return existingId;
-
-  const created = await driveRequest(
-    "files?supportsAllDrives=true&fields=id",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: ROOT_FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" }),
-    },
-    "oauth",
-  );
-  const folder = await created.json() as { id: string };
-  return folder.id;
-}
-
 async function getPublicMediaFolderIds() {
-  const rootId = await resolveRootFolderId("read");
+  const { id: rootId, driveId } = await resolveRootFolderId("read");
   if (!rootId) return new Set<string>();
 
+  const cacheKey = `${driveId}:${rootId}`;
   if (
     cachedPublicFolderIds
-    && cachedPublicFolderRootKey === rootId
+    && cachedPublicFolderRootKey === cacheKey
     && Date.now() < publicFolderIdsExpiresAt
   ) {
     return cachedPublicFolderIds;
@@ -347,7 +570,7 @@ async function getPublicMediaFolderIds() {
   const safeRoot = escapeDriveQueryValue(rootId);
   const query = `'${safeRoot}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
   const response = await driveRequest(
-    `files?q=${encodeURIComponent(query)}&pageSize=50&supportsAllDrives=true&includeItemsFromAllDrives=true&fields=files(id,name)`,
+    `files?q=${encodeURIComponent(query)}&pageSize=50&${buildDriveListParams(driveId)}&fields=files(id,name)`,
     {},
     "read",
   );
@@ -359,13 +582,10 @@ async function getPublicMediaFolderIds() {
   );
 
   cachedPublicFolderIds = folderIds;
-  cachedPublicFolderRootKey = rootId;
+  cachedPublicFolderRootKey = cacheKey;
   publicFolderIdsExpiresAt = Date.now() + PUBLIC_FOLDER_CACHE_TTL_MS;
   return folderIds;
 }
-
-const maxImageSize = 10 * 1024 * 1024;
-const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 function hasValidImageSignature(bytes: Uint8Array, mimeType: string) {
   if (mimeType === "image/jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
@@ -385,24 +605,30 @@ function hasValidImageSignature(bytes: Uint8Array, mimeType: string) {
 
 export async function uploadImage(file: File, folderKey: string) {
   const folderName = allowedFolders[folderKey];
-  if (!folderName) throw new DriveError("ไม่พบหมวดจัดเก็บภาพที่กำหนด", 400);
-  if (!allowedMimeTypes.includes(file.type)) throw new DriveError("รองรับเฉพาะไฟล์ JPG, PNG, WebP และ GIF", 415);
-  if (file.size <= 0 || file.size > maxImageSize) throw new DriveError("ไฟล์ภาพต้องมีขนาดไม่เกิน 10 MB", 413);
+  if (!folderName) throw new DriveError("ไม่พบหมวดจัดเก็บภาพที่กำหนด", 400, "invalid_folder");
+  if (!allowedMimeTypes.includes(file.type)) {
+    throw new DriveError("รองรับเฉพาะไฟล์ JPG, PNG, WebP และ GIF", 415, "unsupported_media_type");
+  }
+  if (file.size <= 0 || file.size > maxImageSize) {
+    throw new DriveError("ไฟล์ภาพต้องมีขนาดไม่เกิน 10 MB", 413, "file_too_large");
+  }
 
   // Validate the actual file signature, not only the client-provided MIME type.
   const fileBuffer = Buffer.from(await file.arrayBuffer());
   if (!hasValidImageSignature(fileBuffer, file.type)) {
-    throw new DriveError("ชนิดไฟล์ไม่ตรงกับข้อมูลภาพจริง กรุณาเลือกไฟล์ภาพใหม่", 415);
+    throw new DriveError("ชนิดไฟล์ไม่ตรงกับข้อมูลภาพจริง กรุณาเลือกไฟล์ภาพใหม่", 415, "invalid_signature");
   }
 
-  // Uploads stay on user OAuth because the current Service Account has 0 personal
-  // Drive quota and read-only access to the existing My Drive folder.
-  const rootId = await findOrCreateRootFolder();
-  const folderId = await findOrCreateFolder(folderName, rootId);
-  const token = await getOAuthAccessToken();
+  const { root, authMode } = await resolveUploadTarget();
+  const folderId = await findOrCreateFolder(folderName, root.id, root.driveId, authMode);
+  const token = await getAccessToken(authMode);
 
   const boundary = `yp-boundary-${crypto.randomUUID()}`;
-  const metadata = { name: file.name || `upload-${Date.now()}`, parents: [folderId] };
+  const metadata = { name: file.name || `upload-${Date.now()}`, parents: [folderId],
+    ...(authMode === "write" && getConfiguredSharedDriveId() && process.env.SCYP_MEDIA_CLEANUP === "true" ? {
+      appProperties: { scypOwner: requiredEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID"), scypRoot: root.id, scypParent: folderId },
+    } : {}),
+  };
   const body = Buffer.concat([
     Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: ${file.type}\r\n\r\n`),
     fileBuffer,
@@ -418,7 +644,10 @@ export async function uploadImage(file: File, folderKey: string) {
       cache: "no-store",
     },
   );
-  if (!response.ok) throw new DriveError(`Google Drive upload failed (${response.status})`, 502);
+  if (!response.ok) {
+    const status = response.status === 403 ? 403 : response.status === 429 ? 503 : 502;
+    throw new DriveError(`Google Drive upload failed (${response.status})`, status, `upload_http_${response.status}`);
+  }
   return (await response.json()) as { id: string; name: string; mimeType: string; size?: string };
 }
 
@@ -437,15 +666,15 @@ export async function getDriveImage(fileId: string) {
   // arbitrary private Drive file IDs cannot be probed via 415/413 status codes.
   const allowedParentIds = await getPublicMediaFolderIds();
   if (!Array.isArray(metadata.parents) || !metadata.parents.some((parentId) => allowedParentIds.has(parentId))) {
-    throw new DriveError("Media file is not in a public council folder", 404);
+    throw new DriveError("Media file is not in a public council folder", 404, "not_in_public_folder");
   }
 
   if (!allowedMimeTypes.includes(metadata.mimeType || "")) {
-    throw new DriveError("Unsupported media type", 415);
+    throw new DriveError("Unsupported media type", 415, "unsupported_media_type");
   }
   const size = Number(metadata.size || 0);
   if (!Number.isFinite(size) || size <= 0 || size > maxImageSize) {
-    throw new DriveError("Invalid media size", 413);
+    throw new DriveError("Invalid media size", 413, "invalid_media_size");
   }
 
   const mediaResponse = await driveRequest(
@@ -455,7 +684,7 @@ export async function getDriveImage(fileId: string) {
   );
   const bytes = Buffer.from(await mediaResponse.arrayBuffer());
   if (bytes.length !== size || !hasValidImageSignature(bytes, metadata.mimeType!)) {
-    throw new DriveError("Media content does not match its declared image type", 502);
+    throw new DriveError("Media content does not match its declared image type", 502, "invalid_media_content");
   }
   return { body: new Uint8Array(bytes), mimeType: metadata.mimeType!, name: metadata.name || "image" };
 }
@@ -463,4 +692,36 @@ export async function getDriveImage(fileId: string) {
 export async function getPickerAccessToken() {
   // Never expose a Service Account access token to the browser-side Google Picker.
   return getOAuthAccessToken();
+}
+
+export async function trashManagedImage(id: string, unreferenced: () => Promise<boolean>) {
+  const driveId = getConfiguredSharedDriveId();
+  if (!driveId || process.env.SCYP_MEDIA_CLEANUP !== "true") throw new DriveError("Cleanup disabled", 503);
+  const root = (await resolveUploadTarget()).root.id;
+  const path = "files/" + encodeURIComponent(id) + "?supportsAllDrives=true";
+  const fileResponse = await driveRequest(path +
+    "&fields=id,trashed,mimeType,driveId,parents,appProperties,capabilities(canTrash)", {}, "write");
+  const file = await fileResponse.json();
+  const tag = file.appProperties;
+  if (file.id !== id || file.trashed || !allowedMimeTypes.includes(file.mimeType) ||
+      file.driveId !== driveId || file.parents?.length !== 1 || !file.capabilities?.canTrash ||
+      tag?.scypOwner !== requiredEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID") ||
+      tag.scypRoot !== root || tag.scypParent !== file.parents[0]) return "preserved";
+  const parent = await (await driveRequest("files/" + encodeURIComponent(tag.scypParent) +
+    "?supportsAllDrives=true&fields=name,driveId,parents,trashed,mimeType", {}, "write")).json();
+  if (parent.trashed || parent.driveId !== driveId || parent.parents?.length !== 1 || parent.parents[0] !== root ||
+      parent.mimeType !== "application/vnd.google-apps.folder" || !allowedPublicFolderNames.has(parent.name)) return "preserved";
+  const acl = await (await driveRequest("files/" + encodeURIComponent(id) +
+    "/permissions?supportsAllDrives=true&fields=nextPageToken,permissions(type,permissionDetails(inherited))", {}, "write")).json();
+  if (acl.nextPageToken || !acl.permissions?.length ||
+      !acl.permissions.every((entry: { type: string; permissionDetails?: { inherited: boolean }[] }) =>
+        ["user", "group"].includes(entry.type) && entry.permissionDetails?.length &&
+        entry.permissionDetails.every(d => d.inherited === true))) return "preserved";
+  const etag = fileResponse.headers.get("etag");
+  if (!etag || etag.startsWith("W/") || !(await unreferenced())) return "preserved";
+  await driveRequest(path + "&fields=trashed", {
+    method: "PATCH", headers: { "If-Match": etag, "Content-Type": "application/json" },
+    body: JSON.stringify({ trashed: true }), signal: AbortSignal.timeout(6000),
+  }, "write");
+  return "trashed";
 }

@@ -7,7 +7,8 @@ Server-side code in `lib/server/google-drive.ts` intentionally separates credent
 | Operation | Auth Method | Scope | Reason |
 |---|---|---|---|
 | Public image reads (`/api/media/[id]`) | **Service Account RS256 JWT** (Web Crypto `crypto.subtle`) | `drive.readonly` | Works reliably on Cloudflare Workers without OAuth refresh token expiry |
-| Admin uploads (`/api/drive/upload`) | **User OAuth Refresh Token** | `drive.file` | Service Account has `storageQuota.limit: "0"` and read-only access on the current My Drive folder |
+| Shared Drive uploads (`/api/drive/upload`) | Service Account | `drive` | Requires writable root on configured Shared Drive |
+| Legacy My Drive uploads | **User OAuth Refresh Token** | `drive.file` | Service Account has `storageQuota.limit: "0"` and read-only access on the current My Drive folder |
 | Google Drive Picker (`/api/drive/picker-token`) | **User OAuth Refresh Token** | `drive.file` | Browser Picker must **never** receive a Service Account token |
 
 ## Required Server Secrets (Never Prefix with `NEXT_PUBLIC_`)
@@ -17,7 +18,7 @@ Server-side code in `lib/server/google-drive.ts` intentionally separates credent
   - In Cloudflare Workers, upload via `npx wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON`.
   - Keep the downloaded JSON file **outside** the Git repository.
 - `GOOGLE_DRIVE_ROOT_FOLDER_ID` — Folder ID for `Y.P. Student Council`
-- `GOOGLE_DRIVE_CLIENT_ID` — OAuth Web client ID (for uploads & Picker)
+- `GOOGLE_DRIVE_CLIENT_ID` — OAuth Web client ID (for legacy uploads & Picker)
 - `GOOGLE_DRIVE_CLIENT_SECRET` — OAuth Web client secret
 - `GOOGLE_DRIVE_REFRESH_TOKEN` — Refresh token from authorized council Google account
 
@@ -49,7 +50,16 @@ Uploads enforce: active admin auth, allowed folder key, MIME allowlist (`image/j
 - Folder IDs are cached in memory per Worker isolate for 5 minutes (reduces Drive API calls to 2 per image on warm cache).
 - Logs redact `client_secret`, `refresh_token`, `access_token`, `private_key`, `assertion`, `GOOGLE_SERVICE_ACCOUNT_JSON`, and `Bearer` tokens.
 
-## Fixing Uploads (`invalid_client`) — Two Options
+## Shared Drive setup
 
-1. **Option A — Repair User OAuth:** Verify the OAuth Web Client in Google Cloud Console, regenerate `GOOGLE_DRIVE_CLIENT_SECRET` and `GOOGLE_DRIVE_REFRESH_TOKEN` (with scope `https://www.googleapis.com/auth/drive.file`), and update secrets in Cloudflare.
-2. **Option B — Google Workspace Shared Drive:** If available, move the council folder to a Shared Drive, grant the Service Account **Content Manager**, and update upload logic to use Service Account auth (`supportsAllDrives=true` is already implemented). Do **not** move existing Drive files without authorization and backups.
+Set server-only `GOOGLE_DRIVE_SHARED_DRIVE_ID` to the Workspace Shared Drive ID and
+`GOOGLE_DRIVE_ROOT_FOLDER_ID` to a dedicated council folder **inside** that drive.
+Use an isolated service account with Content Manager access limited to the intended folder.
+The full Drive scope is needed for existing folders. Reads use a separate read-only token.
+A missing secret, wrong drive, trashed folder or denied write fails the upload without retrying as the OAuth user.
+Set GOOGLE_DRIVE_UPLOAD_MODE=service_account to prohibit fallback. In auto mode a configured Shared Drive ID requires a service account. Without a folder ID the drive root is used, so prefer an explicit restricted folder. Legacy personal folders can use OAuth only without a Shared Drive ID. Never configure oauth mode with a Shared Drive ID. Picker always needs its own user OAuth credentials.
+
+Before cutover, verify existing media IDs and approved parent folders in a staging copy.
+Changing the root changes the public allowlist. Do not move or delete real media as part of this patch.
+In a non-production preview, sign in as an active admin, upload a disposable image, check the returned
+`/api/media/<id>` URL, and verify that an unrelated private file returns 404.

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  assertEligibleGoogleSchoolVoter,
   buildNextVoteTally,
   normalizeSchoolEmail,
 } from "../functions/lib/voting-utils.js";
@@ -45,4 +46,53 @@ test("invalid option counts and corrupt tallies are rejected", () => {
   assert.throws(() => buildNextVoteTally(["A", "B", "C"], [1, 0, 0], 0));
   assert.throws(() => buildNextVoteTally(["A", "B", "C"], "corrupt", 0));
   assert.throws(() => buildNextVoteTally(["A", "B", "C"], { unexpected: 1 }, 0));
+});
+
+test("automatic voter eligibility accepts verified Google school accounts", () => {
+  assert.equal(
+    assertEligibleGoogleSchoolVoter({
+      email: " Student01@Yantakao.ac.th ",
+      email_verified: true,
+      firebase: { sign_in_provider: "google.com" },
+    }),
+    "student01@yantakao.ac.th",
+  );
+});
+
+test("automatic voter eligibility rejects non-Google, unverified, missing, and lookalike accounts", () => {
+  assert.throws(() =>
+    assertEligibleGoogleSchoolVoter({
+      email: "student@yantakao.ac.th",
+      email_verified: true,
+      firebase: { sign_in_provider: "password" },
+    }),
+  );
+  assert.throws(() =>
+    assertEligibleGoogleSchoolVoter({
+      email: "student@yantakao.ac.th",
+      email_verified: true,
+    }),
+  );
+  assert.throws(() =>
+    assertEligibleGoogleSchoolVoter({
+      email: "student@yantakao.ac.th",
+      email_verified: false,
+      firebase: { sign_in_provider: "google.com" },
+    }),
+  );
+  assert.throws(() =>
+    assertEligibleGoogleSchoolVoter({
+      email: "student@evil-yantakao.ac.th",
+      email_verified: true,
+      firebase: { sign_in_provider: "google.com" },
+    }),
+  );
+  assert.throws(() =>
+    assertEligibleGoogleSchoolVoter({
+      email: "",
+      email_verified: true,
+      firebase: { sign_in_provider: "google.com" },
+    }),
+  );
+  assert.throws(() => assertEligibleGoogleSchoolVoter(undefined));
 });

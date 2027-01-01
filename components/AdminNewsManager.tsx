@@ -58,7 +58,7 @@ const emptyForm = {
   eventEndDate: "",
   startTime: "",
   endTime: "",
-  status: "draft" as "draft" | "published",
+  status: "draft" as "draft" | "published" | "scheduled",
 };
 
 const statusLabels = {
@@ -155,7 +155,7 @@ export default function AdminNewsManager() {
       eventEndDate: item.eventEndDate || "",
       startTime: item.startTime || "",
       endTime: item.endTime || "",
-      status: item.status === "published" ? "published" : "draft",
+      status: item.status === "published" ? "published" : item.status === "scheduled" ? "scheduled" : "draft",
     });
     setEditorOpen(true);
     setError("");
@@ -183,13 +183,19 @@ export default function AdminNewsManager() {
     setError("");
     setNotice("");
     try {
+      const isScheduled = form.status === "scheduled";
       const payload = {
         ...form,
         title: form.title.trim(),
         content: form.content.trim(),
         eventEndDate: form.eventEndDate || form.eventDate,
         visible: form.status === "published",
-        publishedAt: form.status === "published" ? serverTimestamp() : null,
+        ...(isScheduled
+          ? {}
+          : {
+              publishedAt: form.status === "published" ? serverTimestamp() : null,
+              publishAtTimestamp: null,
+            }),
         updatedAt: serverTimestamp(),
       };
       if (editingId) {
@@ -338,7 +344,7 @@ export default function AdminNewsManager() {
           <form onSubmit={saveNews} className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-7">
             <div className="mb-5 flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-[#94007D]">Y.P. ADMIN / CONTENT</p>
+                <p className="text-xs font-semibold text-[#94007D]">ประกาศและกิจกรรม</p>
                 <h2 className="mt-1 text-xl font-bold text-[#211C8A]">{editingId ? `แก้ไข${form.type}` : `เพิ่ม${form.type}`}</h2>
               </div>
               <button type="button" onClick={() => setEditorOpen(false)} aria-label="ปิด" className="grid size-9 place-items-center rounded-full bg-[#f6f0f7] text-lg">×</button>
@@ -374,7 +380,7 @@ export default function AdminNewsManager() {
               </label>
               <div className="sm:col-span-2">
                 <label className={labelClass}>รายละเอียด
-                  <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} className={inputClass} rows={5} placeholder="เขียนรายละเอียด${form.type}" />
+                  <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} className={inputClass} rows={5} placeholder={`เขียนรายละเอียด${form.type}`} />
                 </label>
               </div>
               <div className="sm:col-span-2">
@@ -386,8 +392,13 @@ export default function AdminNewsManager() {
               </label>
               <label className={`${labelClass} sm:col-span-2`}>สถานะ
                 <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as typeof form.status })} className={inputClass}>
-                  <option value="draft">ฉบับร่าง</option><option value="published">เผยแพร่แล้ว</option>
+                  <option value="draft">ฉบับร่าง</option>
+                  {form.status === "scheduled" && <option value="scheduled">ตั้งเวลาเผยแพร่ (คงกำหนดเดิม)</option>}
+                  <option value="published">เผยแพร่แล้ว</option>
                 </select>
+                {form.status === "scheduled" && (
+                  <span className="text-xs font-normal text-blue-700">รายการนี้ตั้งเวลาเผยแพร่ไว้ การบันทึกจะคงกำหนดเวลาเดิมจนกว่าคุณจะเปลี่ยนสถานะเอง</span>
+                )}
               </label>
             </div>
             <div className="mt-5"><AdminLivePreview title={form.title} subtitle={form.type + " · สภานักเรียน"} description={form.content} imageUrl={form.coverImage} metadata={form.academicYear ? "ปีการศึกษา " + form.academicYear + (form.eventDate ? " · " + form.eventDate : "") : ""} eyebrow="ตัวอย่างการแสดงผลประกาศและกิจกรรม" /></div>

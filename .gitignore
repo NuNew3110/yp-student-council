@@ -10,3 +10,14 @@ build/
 
 functions/node_modules/
 functions/lib/
+
+.open-next
+
+.dev.vars
+
+.wrangler/
+.vercel/
+tsconfig.tsbuildinfo
+
+yp-students-council-559381339e5c.json
+*-service-account*.json

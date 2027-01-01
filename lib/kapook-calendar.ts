@@ -130,32 +130,6 @@ export function parseKapookCalendar(html: string): CalendarHoliday[] {
 
   return Array.from(unique.values());
 }
-function unescapeIcs(value: string): string {
-  return value.replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\").trim();
-}
-
-function parseGoogleIcs(raw: string): CalendarHoliday[] {
-  const unfolded = raw.replace(/\r?\n[ \t]/g, "");
-  const rows: CalendarHoliday[] = [];
-
-  for (const block of unfolded.split(/BEGIN:VEVENT/i).slice(1)) {
-    const event = block.split(/END:VEVENT/i)[0] || "";
-    const dateValue = event.match(/^DTSTART(?:;[^:]*)?:(.+)$/im)?.[1]?.trim();
-    const titleValue = event.match(/^SUMMARY(?:;[^:]*)?:(.*)$/im)?.[1];
-    const dateMatch = dateValue?.match(/^(\d{4})(\d{2})(\d{2})/);
-    const title = titleValue ? unescapeIcs(titleValue) : "";
-    if (!dateMatch || !title || !isAllowedCalendarLabel(title)) continue;
-
-    rows.push({
-      date: dateMatch[1] + "-" + dateMatch[2] + "-" + dateMatch[3],
-      title,
-      sources: ["google"],
-    });
-  }
-
-  return rows;
-}
-
 function mergeSources(groups: CalendarHoliday[][]): CalendarHoliday[] {
   const unique = new Map<string, CalendarHoliday>();
   for (const item of groups.flat()) {
@@ -181,22 +155,6 @@ async function fetchKapookYear(year: number): Promise<SourceResult> {
     if (!response.ok) return { items: [], available: false, status: response.status };
     const html = await response.text();
     const items = parseKapookCalendar(html);
-    return { items, available: items.length > 0, status: response.status };
-  } catch {
-    return { items: [], available: false, status: null };
-  }
-}
-
-async function fetchGoogleCalendar(): Promise<SourceResult> {
-  const url = "https://calendar.google.com/calendar/ical/th.th%23holiday%40group.v.calendar.google.com/public/basic.ics";
-  try {
-    const response = await fetch(url, {
-      headers: { Accept: "text/calendar" },
-      next: { revalidate: 21600 },
-      signal: AbortSignal.timeout(12000),
-    });
-    if (!response.ok) return { items: [], available: false, status: response.status };
-    const items = parseGoogleIcs(await response.text());
     return { items, available: items.length > 0, status: response.status };
   } catch {
     return { items: [], available: false, status: null };

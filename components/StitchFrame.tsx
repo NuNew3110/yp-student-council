@@ -54,18 +54,6 @@ function connectHomeNavigation(doc: Document) {
   });
 }
 
-function addHomeButton(doc: Document) {
-  if (doc.getElementById("yp-return-home")) return;
-  const button = doc.createElement("button");
-  button.id = "yp-return-home";
-  button.type = "button";
-  button.textContent = "⌂  กลับหน้าแรก";
-  button.setAttribute("aria-label", "กลับสู่หน้าแรก SCYP STUDENT COUNCIL");
-  button.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:2147483000;border:1px solid #e8c9e3;border-radius:999px;background:#ffffff;color:#4b155b;padding:10px 16px;font:600 13px/1.2 'Noto Sans Thai',sans-serif;box-shadow:0 4px 18px rgba(35,15,55,.14);cursor:pointer";
-  button.addEventListener("click", () => navigateTopLevel(doc, "/"));
-  doc.body.appendChild(button);
-}
-
 function applyCouncilIdentity(doc: Document, academicYear = doc.documentElement.dataset.ypAcademicYear || "") {
   if (!doc.body) return;
   const replacements: [string, string][] = [
@@ -273,7 +261,7 @@ function normalizeMobileMenuIcons(doc: Document) {
   });
 }
 
-function ensureSharedHeader(doc: Document, _pageKey: string) {
+function ensureSharedHeader(doc: Document) {
   if (!doc.body) return;
   // The canonical header is rendered once by the Next.js root layout.
   doc.querySelectorAll<HTMLElement>("header").forEach((header) => header.remove());
@@ -475,7 +463,7 @@ function installSharedMotionStyles(doc: Document) {
   doc.head.appendChild(style);
 }
 
-function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: boolean) {
+function connectNavigation(frame: HTMLIFrameElement, pageKey: string) {
   const doc = frame.contentDocument;
   if (!doc) return;
 
@@ -510,7 +498,7 @@ function connectNavigation(frame: HTMLIFrameElement, pageKey: string, isMobile: 
   const connectAll = () => {
     installPageReveal(doc);
     installSharedMotionStyles(doc);
-    ensureSharedHeader(doc, pageKey);
+    ensureSharedHeader(doc);
     ensureSharedFooter(doc);
     applyCouncilIdentity(doc);
     connectHomeNavigation(doc);
@@ -1368,21 +1356,29 @@ function renderFaq(doc: Document, rows: PublicRow[], categories: FaqCategoryRow[
   list!.appendChild(item);
  });
 }
+const SCHOOL_EMAIL_PATTERN = /^[^@/\s]+@yantakao\.ac\.th$/i;
+function isValidSchoolEmail(email?: string | null) {
+  return typeof email === "string" && SCHOOL_EMAIL_PATTERN.test(email.trim());
+}
+function isGoogleSignedIn(user: User | null) {
+  return Boolean(user && user.providerData.some((info) => info.providerId === "google.com"));
+}
 function updateVotingAuthUI(doc: Document, user: User | null) {
  const status = doc.getElementById("voter-auth-status");
  const button = doc.getElementById("voter-signin-btn") as HTMLButtonElement | null;
  if (status) {
   status.textContent = user?.email
-   ? (user.emailVerified && user.email.toLowerCase().endsWith("@yantakao.ac.th") ? "เข้าสู่ระบบแล้ว: " + user.email : "บัญชีนี้ไม่ใช่อีเมลโรงเรียนที่ได้รับอนุญาต")
-   : "กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียน";
+   ? (user.emailVerified && isGoogleSignedIn(user) && isValidSchoolEmail(user.email)
+      ? "เข้าสู่ระบบแล้ว: " + user.email
+      : "บัญชีนี้ไม่ใช่อีเมล Google ของโรงเรียนที่ยืนยันแล้ว")
+   : "กรุณาเข้าสู่ระบบด้วยบัญชี Google ของโรงเรียน (@yantakao.ac.th)";
  }
  if (button) button.textContent = user ? "ออกจากระบบ" : "เข้าสู่ระบบด้วย Google";
 }
 
 function showSchoolEmailRequiredModal(doc:Document,user:User){
  const state=doc as Document & {__ypSchoolEmailModal?:HTMLElement;__ypSchoolEmailLoginPending?:boolean};
- const email=(user.email||"").toLowerCase();
- if(user.emailVerified&&email.endsWith("@yantakao.ac.th")){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;return;}
+ if(user.emailVerified&&isGoogleSignedIn(user)&&isValidSchoolEmail(user.email)){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;return;}
  if(state.__ypSchoolEmailModal)return;
  const overlay=doc.createElement("div");
  overlay.setAttribute("role","presentation");
@@ -1402,8 +1398,7 @@ function showSchoolEmailRequiredModal(doc:Document,user:User){
   try{
    if(auth.currentUser)await signOut(auth);
    const credential=await signInWithPopup(auth,googleProvider);
-   const nextEmail=(credential.user.email||"").toLowerCase();
-   if(!credential.user.emailVerified||!nextEmail.endsWith("@yantakao.ac.th")){
+   if(!credential.user.emailVerified||!isGoogleSignedIn(credential.user)||!isValidSchoolEmail(credential.user.email)){
     await signOut(auth);
     error.textContent="บัญชีที่เลือกยังไม่ใช่อีเมลโรงเรียนที่ได้รับอนุญาต กรุณาลองอีกครั้ง";
     login.textContent="ลองเข้าสู่ระบบอีกครั้ง";
@@ -1475,7 +1470,7 @@ function showVotingPrivacyNotice(doc: Document) {
  state.ypVotingNoticeShown = "true";
  void showVotingModal(doc, {
   title: "โปรดอ่านก่อนใช้สิทธิ์ลงคะแนน",
-  message: "ระบบตรวจสอบสิทธิ์จากรายชื่อผู้มีสิทธิ์ที่ผู้ดูแลอนุมัติรายหัวข้อ เพื่อป้องกันการลงคะแนนซ้ำ ระบบจะแยกข้อมูลการใช้สิทธิ์ออกจากตัวเลือกและไม่เปิดเผยคำตอบรายบุคคลต่อสาธารณะ โปรดตรวจสอบตัวเลือกให้ถูกต้อง เพราะเมื่อส่งคะแนนแล้วจะไม่สามารถแก้ไขได้",
+  message: "ระบบตรวจสอบสิทธิ์อัตโนมัติเฉพาะบัญชี Google ของโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th) เพื่อป้องกันการลงคะแนนซ้ำ ระบบจะแยกข้อมูลการใช้สิทธิ์ออกจากตัวเลือกและไม่เปิดเผยคำตอบรายบุคคลต่อสาธารณะ โปรดตรวจสอบตัวเลือกให้ถูกต้อง เพราะเมื่อส่งคะแนนแล้วจะไม่สามารถแก้ไขได้",
   highlightMessage: true,
   confirmText: "รับทราบและดำเนินการต่อ",
  });
@@ -1696,9 +1691,9 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
    const confirmed=await showVotingModal(doc,{title:"ยืนยันการส่งคะแนน",message:"คุณเลือก: "+selectedOption+" — เมื่อยืนยันส่งคะแนนแล้ว จะไม่สามารถแก้ไขหรือเปลี่ยนคำตอบได้ ต้องการยืนยันหรือไม่?",confirmText:"ยืนยันส่งคะแนน",cancelText:"กลับไปตรวจสอบ"});
    if(!confirmed)return;
    let user=auth.currentUser;
-   if(user&&(!user.emailVerified||!/^[^@/\s]+@yantakao\.ac\.th$/i.test(user.email||""))){
+   if(user&&(!user.emailVerified||!isGoogleSignedIn(user)||!isValidSchoolEmail(user.email))){
     showSchoolEmailRequiredModal(doc,user);
-    if(message)message.textContent="ไม่สามารถส่งคะแนนได้ กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียนที่ยืนยันแล้ว";
+    if(message)message.textContent="ไม่สามารถส่งคะแนนได้ กรุณาเข้าสู่ระบบด้วยบัญชี Google ของโรงเรียนที่ยืนยันแล้ว";
     return;
    }
    let activeVoteKey=voteKey;
@@ -1706,8 +1701,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
    try{
     if(!user)user=(await signInWithPopup(auth,googleProvider)).user;
     activeVoteKey=user.uid+":"+poll.id;
-    const email=(user.email||"").toLowerCase();
-    if(!user.emailVerified||!/^[^@/\s]+@yantakao\.ac\.th$/i.test(email)){
+    if(!user.emailVerified||!isGoogleSignedIn(user)||!isValidSchoolEmail(user.email)){
      showSchoolEmailRequiredModal(doc,user);
      throw new Error("กรุณาใช้บัญชี Google ของโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)");
     }
@@ -1751,7 +1745,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
    }
   };
  }
- if(message)message.textContent=hasVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้แล้ว":notEligible?"บัญชีนี้ไม่มีรายชื่อผู้มีสิทธิ์ในหัวข้อนี้":auth?.currentUser?"เลือกตัวเลือกที่ต้องการแล้วกดยืนยันคะแนน":"เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน";
+ if(message)message.textContent=hasVoted?"บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้แล้ว":notEligible?"บัญชีนี้ไม่มีสิทธิ์ลงคะแนน กรุณาใช้บัญชี Google ของโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)":auth?.currentUser?"เลือกตัวเลือกที่ต้องการแล้วกดยืนยันคะแนน":"เข้าสู่ระบบด้วยบัญชี Google ของโรงเรียน (@yantakao.ac.th) ก่อนลงคะแนน";
 }
 
 type PublicRow = { id:string; budget?:number|string; dueDate?:string; createdAt?:unknown; updatedAt?:unknown; type?:string; title?:string; question?:string; answer?:string; description?:string; summary?:string; content?:string; coverImage?:string; imageUrl?:string; driveUrl?:string; link?:string; evidenceUrl?:string; eventDate?:string; eventEndDate?:string; startTime?:string; endTime?:string; startAt?:string; endAt?:string; startAtTs?:unknown; endAtTs?:unknown; location?:string; academicYear?:string; academic_year?:string|number; year?:string|number; status?:string; progress?:number; owner?:string; department?:string; metric?:string; photoCount?:number; position?:string; fullName?:string; className?:string; visible?:boolean; options?:string[]; counts?:Record<string,number>; voteCount?:number; category?:string; contentType?:string; sortOrder?:number; };
@@ -2065,14 +2059,6 @@ function renderOrganization(doc:Document,rows:PublicRow[],centralYears:string[]=
    if(url){const photo=doc.createElement("img");photo.src=url;photo.alt=String(member.fullName||member.position||"สมาชิกสภานักเรียน");photo.loading="lazy";photo.className="size-14 shrink-0 rounded-xl object-cover sm:size-16";card.appendChild(photo);}
    else{const fallback=doc.createElement("div");fallback.className="grid size-14 shrink-0 place-items-center rounded-xl bg-[#FFECF5] text-xl font-bold text-[#94007D] sm:size-16";fallback.textContent=String(member.fullName||member.position||"ส").slice(0,1);card.appendChild(fallback);}
    const info=doc.createElement("div");info.className="min-w-0";const position=doc.createElement("p");position.className="text-xs font-semibold text-[#94007D]";position.textContent=String(member.position||"สมาชิกสภานักเรียน");const name=doc.createElement("h3");name.className="mt-1 break-words font-semibold text-[#211C8A]";name.textContent=String(member.fullName||"ยังไม่ระบุชื่อ");const classroom=doc.createElement("p");classroom.className="mt-1 text-xs text-[#817584]";classroom.textContent=String(member.className||"");info.append(position,name,classroom);card.appendChild(info);return card;
-  };
-  const addConnector=()=>{const line=doc.createElement("div");line.className="mx-auto h-6 w-px bg-[#c9b7ca]";chart.appendChild(line);};
-  const addGroup=(members:PublicRow[],layout="grid")=>{
-   if(!members.length)return;
-   const group=doc.createElement("section");group.className="grid gap-3";
-   // Department and position labels are displayed only inside each member card.
-   const grid=doc.createElement("div");grid.className=layout==="grid"?"grid gap-3 sm:grid-cols-2 xl:grid-cols-3":"mx-auto grid w-full max-w-md gap-3";
-   members.forEach(member=>grid.appendChild(makeCard(member)));group.appendChild(grid);chart.appendChild(group);
   };
   if(!current.length){const empty=doc.createElement("p");empty.className="rounded-xl border border-dashed border-[#eaddea] p-6 text-center text-sm text-[#817584]";empty.textContent="ยังไม่มีข้อมูลตำแหน่งที่เผยแพร่ในปีการศึกษานี้";chart.appendChild(empty);}
   else{
@@ -2594,7 +2580,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       }
       if (pageKey === "achievements") frameDoc.querySelectorAll<HTMLElement>('article[data-component-id="card-achievement"]').forEach(card => { card.style.display = "none"; });
       if (pageKey === "past-activities") frameDoc.querySelectorAll<HTMLElement>('article[data-component-id="card-past"]').forEach(card => { card.style.display = "none"; });
-      connectNavigation(frame, pageKey, frame === mobileRef.current);
+      connectNavigation(frame, pageKey);
       const firestore = db;
       if (!firestore) {
         console.error(

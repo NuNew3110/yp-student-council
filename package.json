@@ -11,6 +11,10 @@
     "test:rules": "firebase emulators:exec --only firestore --project demo-scyp-rules \"node --test test/firestore.rules.test.mjs\"",
     "test:voting-utils": "node --test test/voting-utils.test.mjs",
     "typecheck": "tsc --noEmit",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "postinstall": "node scripts/patch-firestore-exports.mjs"
   },

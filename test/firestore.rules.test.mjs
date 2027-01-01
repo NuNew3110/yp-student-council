@@ -46,8 +46,19 @@ beforeEach(async () => {
   });
 });
 
-function studentDb(uid = "student-1", email = "student@yantakao.ac.th", email_verified = true) {
-  return env.authenticatedContext(uid, { email, email_verified }).firestore();
+function studentDb(
+  uid = "student-1",
+  email = "student@yantakao.ac.th",
+  email_verified = true,
+  sign_in_provider = "google.com",
+) {
+  return env
+    .authenticatedContext(uid, {
+      email,
+      email_verified,
+      firebase: { sign_in_provider },
+    })
+    .firestore();
 }
 
 function adminDb(uid = "admin-1") {
@@ -105,6 +116,28 @@ test("an unverified school account cannot read participation markers", async () 
   });
   await assertFails(
     getDoc(doc(studentDb("student-1", "student@yantakao.ac.th", false), "polls", "poll", "voters", "student-1")),
+  );
+});
+
+test("a non-Google sign-in provider cannot read participation markers even with a verified school email", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "polls", "poll", "voters", "student-1"), {
+      createdAt: new Date(),
+    });
+  });
+  await assertFails(
+    getDoc(doc(studentDb("student-1", "student@yantakao.ac.th", true, "password"), "polls", "poll", "voters", "student-1")),
+  );
+});
+
+test("a lookalike school domain prefix cannot read participation markers", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "polls", "poll", "voters", "student-1"), {
+      createdAt: new Date(),
+    });
+  });
+  await assertFails(
+    getDoc(doc(studentDb("student-1", "student@evil-yantakao.ac.th", true, "google.com"), "polls", "poll", "voters", "student-1")),
   );
 });
 

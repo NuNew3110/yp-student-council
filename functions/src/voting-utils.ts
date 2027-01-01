@@ -1,3 +1,4 @@
+export const SCHOOL_EMAIL_DOMAIN = "yantakao.ac.th";
 const SCHOOL_EMAIL_PATTERN = /^[^@/\s]+@yantakao\.ac\.th$/i;
 
 export function normalizeSchoolEmail(email: unknown, emailVerified: unknown): string {
@@ -6,6 +7,25 @@ export function normalizeSchoolEmail(email: unknown, emailVerified: unknown): st
     throw new Error("บัญชีนี้ไม่ได้รับอนุญาตให้ลงคะแนน");
   }
   return normalized;
+}
+
+export type AuthTokenClaims = {
+  email?: unknown;
+  email_verified?: unknown;
+  firebase?: {
+    sign_in_provider?: unknown;
+  };
+};
+
+/**
+ * Verifies that the authenticated user signed in via Google Authentication
+ * with a verified email belonging to the approved school domain (@yantakao.ac.th).
+ */
+export function assertEligibleGoogleSchoolVoter(token: AuthTokenClaims | undefined): string {
+  if (token?.firebase?.sign_in_provider !== "google.com") {
+    throw new Error("ระบบนี้อนุญาตเฉพาะการเข้าสู่ระบบด้วยบัญชี Google ของโรงเรียนเท่านั้น");
+  }
+  return normalizeSchoolEmail(token.email, token.email_verified);
 }
 
 export type VoteTally = {

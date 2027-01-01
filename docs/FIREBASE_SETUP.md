@@ -54,5 +54,12 @@ npm ci --prefix functions
 npm run build --prefix functions
 npm run test:voting-utils
 # Production deploy (requires explicit approval):
-# npx firebase deploy --only functions
+# npx firebase deploy --only functions:castVote,functions:getVoteStatus,functions:deletePoll
+# npx firebase deploy --only firestore:rules
 ```
+
+## Automatic School Email Voting Verification
+
+- `castVote`, `getVoteStatus`, and `firestore.rules` (`isSchoolStudent()`) automatically allow any user authenticated with **Google Sign-In** (`sign_in_provider === "google.com"`), `email_verified === true`, and an exact `@yantakao.ac.th` email address.
+- Manual `eligibleVoters` whitelist management UI has been removed from Admin Voting. Existing legacy `eligibleVoters` documents remain protected (admin-only) and continue to be cleaned up by `deletePoll`.
+- **Deploy order:** Deploy updated Cloud Functions and `firestore.rules` before or alongside the updated web UI so both use automatic verification consistently.

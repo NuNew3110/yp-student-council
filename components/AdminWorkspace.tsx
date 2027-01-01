@@ -93,7 +93,7 @@ export default function AdminWorkspace({ section }: { section: Section }) {
 
         <main className="admin-content min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-28 pt-6 md:px-7 md:pt-8 lg:px-9">
           <div className="mb-6">
-            <div className="mb-2 text-xs font-semibold text-[#94007D]">Y.P. ADMIN / {current.short.toUpperCase()}</div>
+            <div className="mb-2 text-xs font-semibold text-[#94007D]">ระบบจัดการหลังบ้าน / {current.short}</div>
             <h1 className="text-2xl font-bold tracking-tight text-[#211C8A] md:text-3xl">{current.label}</h1>
             <p className="mt-2 text-sm text-[#817584]">{current.description}</p>
           </div>

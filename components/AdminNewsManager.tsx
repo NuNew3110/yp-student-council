@@ -344,7 +344,7 @@ export default function AdminNewsManager() {
           <form onSubmit={saveNews} className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-7">
             <div className="mb-5 flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-[#94007D]">Y.P. ADMIN / CONTENT</p>
+                <p className="text-xs font-semibold text-[#94007D]">ประกาศและกิจกรรม</p>
                 <h2 className="mt-1 text-xl font-bold text-[#211C8A]">{editingId ? `แก้ไข${form.type}` : `เพิ่ม${form.type}`}</h2>
               </div>
               <button type="button" onClick={() => setEditorOpen(false)} aria-label="ปิด" className="grid size-9 place-items-center rounded-full bg-[#f6f0f7] text-lg">×</button>
@@ -380,7 +380,7 @@ export default function AdminNewsManager() {
               </label>
               <div className="sm:col-span-2">
                 <label className={labelClass}>รายละเอียด
-                  <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} className={inputClass} rows={5} placeholder="เขียนรายละเอียด${form.type}" />
+                  <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} className={inputClass} rows={5} placeholder={`เขียนรายละเอียด${form.type}`} />
                 </label>
               </div>
               <div className="sm:col-span-2">

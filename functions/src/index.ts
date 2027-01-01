@@ -3,7 +3,7 @@ import { getFirestore, Timestamp, FieldValue } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-import { buildNextVoteTally, normalizeSchoolEmail } from "./voting-utils";
+import { assertEligibleGoogleSchoolVoter, buildNextVoteTally } from "./voting-utils";
 
 if (getApps().length === 0) initializeApp();
 
@@ -460,13 +460,12 @@ export const castVote = onCall(
       throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนลงคะแนน");
     }
 
-    let email: string;
     try {
-      email = normalizeSchoolEmail(request.auth.token.email, request.auth.token.email_verified);
+      assertEligibleGoogleSchoolVoter(request.auth.token);
     } catch {
       throw new HttpsError(
         "permission-denied",
-        "ระบบนี้อนุญาตเฉพาะบัญชีอีเมลโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)",
+        "ระบบนี้อนุญาตเฉพาะบัญชี Google ของโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)",
       );
     }
 
@@ -477,7 +476,6 @@ export const castVote = onCall(
     }
 
     const pollRef = db.collection("polls").doc(pollId);
-    const eligibleRef = pollRef.collection("eligibleVoters").doc(email);
     const voterRef = pollRef.collection("voters").doc(request.auth.uid);
 
     await db.runTransaction(async (transaction) => {
@@ -507,14 +505,7 @@ export const castVote = onCall(
         throw new HttpsError("failed-precondition", "หมดเวลารับคะแนนแล้ว");
       }
 
-      const [eligibleSnapshot, voterSnapshot] = await Promise.all([
-        transaction.get(eligibleRef),
-        transaction.get(voterRef),
-      ]);
-      const approvedEmail = String(eligibleSnapshot.data()?.email || "").trim().toLowerCase();
-      if (!eligibleSnapshot.exists || eligibleSnapshot.data()?.active !== true || approvedEmail !== email) {
-        throw new HttpsError("permission-denied", "บัญชีนี้ไม่มีรายชื่อเป็นผู้มีสิทธิ์ในหัวข้อโหวตนี้");
-      }
+      const voterSnapshot = await transaction.get(voterRef);
       if (voterSnapshot.exists) {
         throw new HttpsError("already-exists", "บัญชีนี้ใช้สิทธิ์ในหัวข้อนี้ไปแล้ว");
       }
@@ -624,27 +615,24 @@ export const getVoteStatus = onCall(
     if (!request.auth) {
       throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนตรวจสอบสิทธิ์");
     }
-    let email: string;
     try {
-      email = normalizeSchoolEmail(request.auth.token.email, request.auth.token.email_verified);
+      assertEligibleGoogleSchoolVoter(request.auth.token);
     } catch {
-      throw new HttpsError("permission-denied", "ระบบนี้อนุญาตเฉพาะบัญชีอีเมลโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)");
+      throw new HttpsError(
+        "permission-denied",
+        "ระบบนี้อนุญาตเฉพาะบัญชี Google ของโรงเรียนที่ยืนยันแล้ว (@yantakao.ac.th)",
+      );
     }
     const pollId = typeof request.data?.pollId === "string" ? request.data.pollId.trim() : "";
     if (!/^[A-Za-z0-9_-]{1,150}$/.test(pollId)) {
       throw new HttpsError("invalid-argument", "รหัสหัวข้อโหวตไม่ถูกต้อง");
     }
     const pollRef = db.collection("polls").doc(pollId);
-    const [pollSnapshot, eligibleSnapshot, voterSnapshot] = await Promise.all([
+    const [pollSnapshot, voterSnapshot] = await Promise.all([
       pollRef.get(),
-      pollRef.collection("eligibleVoters").doc(email).get(),
       pollRef.collection("voters").doc(request.auth.uid).get(),
     ]);
     if (!pollSnapshot.exists) throw new HttpsError("not-found", "ไม่พบหัวข้อโหวตนี้");
-    const approvedEmail = String(eligibleSnapshot.data()?.email || "").trim().toLowerCase();
-    if (!eligibleSnapshot.exists || eligibleSnapshot.data()?.active !== true || approvedEmail !== email) {
-      throw new HttpsError("permission-denied", "บัญชีนี้ไม่มีรายชื่อเป็นผู้มีสิทธิ์ในหัวข้อโหวตนี้");
-    }
     return { hasVoted: voterSnapshot.exists };
   },
 );

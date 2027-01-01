@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "improvement/**"
+      - "integration/**"
       - feature/admin-workflow-redesign
   pull_request:
     branches:
@@ -44,6 +45,8 @@ jobs:
         run: npm run test:rules
       - name: Build web application
         run: npm run build
+      - name: Build Cloudflare Worker bundle
+        run: npx opennextjs-cloudflare build
       - name: Install Functions dependencies
         run: npm ci --prefix functions
       - name: Build Firebase Functions

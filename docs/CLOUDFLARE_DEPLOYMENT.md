@@ -12,17 +12,19 @@ This project deploys Next.js 15 to Cloudflare Workers using `@opennextjs/cloudfl
 
 1. Run local checks:
    ```bash
-   npm run typecheck
-   npm run lint
+   npm run build --prefix functions
    npm run test:voting-utils
    npm run test:rules
+   npm run typecheck
+   npm run lint
    npm run build
-   npx opennextjs-cloudflare build
+   npm run cf:build
    ```
 2. Preview locally in `workerd`:
    ```bash
-   npx opennextjs-cloudflare preview
+   npm run cf:preview
    ```
+   *(Dashboard build command must be `npx opennextjs-cloudflare build` or `npm run cf:build` — NOT `npm run build` alone, otherwise `.open-next/worker.js` will not exist. Keep `"build": "next build"` in `package.json` because OpenNext invokes it internally.)*
 3. Confirm secrets are configured in Cloudflare (names only — never print values):
    - `GOOGLE_SERVICE_ACCOUNT_JSON`
    - `GOOGLE_DRIVE_ROOT_FOLDER_ID`

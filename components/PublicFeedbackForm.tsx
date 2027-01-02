@@ -14,6 +14,7 @@ export default function PublicFeedbackForm(){
   const [error,setError]=useState("");
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
+    if (process.env.NEXT_PUBLIC_SCYP_READ_ONLY === "1") return;
     if(!db){setError("ระบบยังไม่พร้อมใช้งาน กรุณาลองใหม่ภายหลัง");return;}
     if(message.trim().length<10){setError("กรุณากรอกรายละเอียดอย่างน้อย 10 ตัวอักษร เพื่อให้สภานักเรียนเข้าใจเรื่องที่ต้องการสื่อสาร");return;}
     if(category==="แจ้งปัญหา"&&!contact.trim()){setError("กรุณาระบุช่องทางติดต่ออย่างน้อย 1 ช่องทาง เพื่อให้สภานักเรียนสอบถามรายละเอียดเพิ่มเติม");return;}
@@ -27,6 +28,7 @@ export default function PublicFeedbackForm(){
     }catch(e){setError(e instanceof Error?e.message:"ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่");}
     finally{setBusy(false);}
   }
+  if (process.env.NEXT_PUBLIC_SCYP_READ_ONLY === "1") return <p>พรีวิวแบบอ่านอย่างเดียว ปิดรับข้อความ</p>;
   return <form onSubmit={submit} className="mt-8 rounded-3xl border border-[#f0eaf2] bg-[#fcf9fc] p-7 md:p-10">
     <h2 className="text-xl font-extrabold text-[#13087d]">แบบฟอร์มรับความคิดเห็น</h2>
     <p className="mt-2 text-sm leading-7 text-[#716b7c]">ข้อความจะส่งถึงคณะกรรมการสภานักเรียนโดยตรง ไม่จำเป็นต้องเขียนยาว แต่ควรมีรายละเอียดที่เข้าใจได้</p>

@@ -1490,8 +1490,7 @@ function showVotingPrivacyNotice(doc: Document) {
   confirmText: "รับทราบและดำเนินการต่อ",
  });
 }
-function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
- showVotingPrivacyNotice(doc);
+function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear="",notice=""){
  const main=doc.querySelector("main");if(!main)return;
  const state=doc as Document & {__ypSelectedPollId?:string;__ypVotingPolls?:PublicRow[];__ypVotingView?:"list"|"detail"};
  let hub=doc.querySelector<HTMLElement>("[data-yp-voting-hub]");
@@ -1565,6 +1564,8 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
  state.__ypVotingView=state.__ypVotingView==="detail"&&state.__ypSelectedPollId?"detail":"list";
  state.__ypVotingPolls=polls;
  const isDetail=state.__ypVotingView==="detail";
+ main.toggleAttribute("data-poll-open",isDetail);
+ if(isDetail && process.env.NEXT_PUBLIC_SCYP_READ_ONLY!=="1")showVotingPrivacyNotice(doc);
  cards.replaceChildren();
  cards.style.display=isDetail?"none":"grid";
  if(heading)heading.style.display=isDetail?"none":"block";
@@ -1589,7 +1590,11 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
   const action=doc.createElement("span");
   action.className="mt-4 block text-sm font-semibold";
   action.style.color="#94007D";
-  action.textContent="ดูรายละเอียดและร่วมลงคะแนน →";
+  const start=parseClientPollDate(poll.startAtTs??poll.startAt);
+  const end=parseClientPollDate(poll.endAtTs??poll.endAt);
+  const now=Date.now();
+  const status=end!==null&&now>=end?"ปิดรับแล้ว":start!==null&&now<start?"ยังไม่เปิดรับ":"เปิดรับโหวต";
+  action.textContent=status+" · ดูรายละเอียด →";
   card.append(title,desc,year,action);
   card.addEventListener("click",()=>{
    state.__ypSelectedPollId=poll.id;
@@ -1601,7 +1606,8 @@ function renderVotingHub(doc:Document,polls:PublicRow[],activeAcademicYear=""){
  if(!polls.length){
   const empty=doc.createElement("p");
   empty.className="rounded-xl border border-dashed p-5 text-sm text-[#817584]";
-  empty.textContent="ขณะนี้ยังไม่มีหัวข้อที่เปิดรับโหวต";
+  empty.setAttribute("role","status");
+  empty.textContent=notice||"ขณะนี้ยังไม่มีหัวข้อที่เปิดรับโหวต";
   cards.appendChild(empty);
  }
  if(isDetail)renderActivePoll(doc,polls.find(p=>p.id===state.__ypSelectedPollId));
@@ -1619,7 +1625,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  const totalNode=doc.getElementById("total-votes");
  const results=doc.getElementById("vote-results-list");
  const authButton=doc.getElementById("voter-signin-btn") as HTMLButtonElement|null;
- if(authButton) authButton.onclick=async()=>{
+ if(authButton && process.env.NEXT_PUBLIC_SCYP_READ_ONLY!=="1") authButton.onclick=async()=>{
   if(!auth)return;
   try{if(auth.currentUser)await signOut(auth);else await signInWithPopup(auth,googleProvider);}
   catch(error){if(message)message.textContent=error instanceof Error?error.message:"เข้าสู่ระบบไม่สำเร็จ";}
@@ -1675,7 +1681,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  const voteStatusState=doc as Document & {__ypVoteStatusChecked?:string[];__ypVoteStatusPending?:string[];__ypVoteAccessDenied?:string[]};
  const hasVoted=!!voteKey&&!!votingState.__ypVotedPollKeys?.includes(voteKey);
  const notEligible=!!voteKey&&!!voteStatusState.__ypVoteAccessDenied?.includes(voteKey);
- if(voteKey&&auth?.currentUser&&db&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
+ if(process.env.NEXT_PUBLIC_SCYP_READ_ONLY!=="1"&&voteKey&&auth?.currentUser&&db&&!voteStatusState.__ypVoteStatusChecked?.includes(voteKey)&&!voteStatusState.__ypVoteStatusPending?.includes(voteKey)){
   voteStatusState.__ypVoteStatusPending=[...(voteStatusState.__ypVoteStatusPending||[]),voteKey];
   void hasVotedInPoll(db,auth.currentUser,poll.id).then(used=>{
    if(used)votingState.__ypVotedPollKeys=Array.from(new Set([...(votingState.__ypVotedPollKeys||[]),voteKey]));
@@ -1697,6 +1703,13 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
  if(endAt)endAt.textContent=end===null?"ไม่กำหนดเวลาปิด": "ปิดรับคะแนน: "+new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Bangkok"}).format(new Date(end));
  updateVotingAuthUI(doc,auth?.currentUser||null);
  if(button){
+  if(process.env.NEXT_PUBLIC_SCYP_READ_ONLY==="1"){
+   form?.querySelectorAll<HTMLInputElement>("input").forEach(input=>{input.disabled=true;});
+   button.disabled=true;button.onclick=null;button.textContent="พรีวิวแบบอ่านอย่างเดียว";
+   if(message)message.textContent="ปิดการลงคะแนนในหน้าพรีวิว";
+   if(authButton)authButton.hidden=true;
+   return;
+  }
   button.disabled=beforeStart||afterEnd||options.length<3||hasVoted||notEligible;
   button.textContent=hasVoted?"ใช้สิทธิ์แล้ว":notEligible?"ไม่มีสิทธิ์ในหัวข้อนี้":beforeStart?"ยังไม่ถึงเวลาเปิดรับ":afterEnd?"ปิดรับคะแนนแล้ว":"ยืนยันการลงคะแนน";
   button.onclick=async()=>{
@@ -1740,7 +1753,7 @@ function renderActivePoll(doc:Document,poll:PublicRow|undefined){
        const updatedPoll={...poll,...refreshedPoll.data()} as PublicRow;
        const currentPolls=(doc as Document & {__ypVotingPolls?:PublicRow[]}).__ypVotingPolls||[];
        (doc as Document & {__ypVotingPolls?:PublicRow[]}).__ypVotingPolls=currentPolls.map(item=>item.id===poll.id?updatedPoll:item);
-       renderActivePoll(doc,updatedPoll);
+       if((doc as Document & {__ypSelectedPollId?:string}).__ypSelectedPollId===poll.id) renderActivePoll(doc,updatedPoll);
       }
      }
     } catch(refreshError) {
@@ -2614,18 +2627,12 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       if (pageKey === "past-activities") frameDoc.querySelectorAll<HTMLElement>('article[data-component-id="card-past"]').forEach(card => { card.style.display = "none"; });
       connectNavigation(frame, pageKey);
       const firestore = db;
+      if (pageKey === "online-voting") {
+        renderVotingHub(frameDoc, [], "", firestore
+          ? "กำลังโหลดหัวข้อโหวต…"
+          : "ระบบโหวตยังไม่พร้อมใช้งาน กรุณาติดต่อผู้ดูแลระบบ");
+      }
       if (!firestore) {
-        if (pageKey === "online-voting") {
-          renderActivePoll(frameDoc, undefined);
-          const unavailable = "ระบบโหวตยังไม่พร้อมใช้งาน";
-          for (const id of ["active-poll-title", "poll-status", "vote-status-msg", "submit-vote-btn"]) {
-            const node = frameDoc.getElementById(id);
-            if (node) node.textContent = unavailable;
-          }
-          const description = frameDoc.getElementById("active-poll-description");
-          if (description) description.textContent = "ยังเชื่อมต่อฐานข้อมูลไม่ได้ กรุณาติดต่อผู้ดูแลระบบ";
-          frameDoc.getElementById("voter-signin-btn")?.setAttribute("disabled", "");
-        }
         console.error(
           "[SCYP] Firebase is not configured. Check .env.local and the NEXT_PUBLIC_FIREBASE_* values, then restart the Next.js dev server."
         );
@@ -2642,7 +2649,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
       }
       let activeAcademicYear = "";
       let homeNewsItems: HomeNews[] = [];
-      let votingItems: PublicRow[] = [];
+      let votingItems: PublicRow[] | undefined;
       const stopBranding = onSnapshot(doc(firestore, "settings", "global"), (snapshot) => {
         applyBranding(frameDoc, snapshot.data()?.branding as Branding | undefined);
       });
@@ -2692,7 +2699,7 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
           }
           renderHomePolicyActivities();
         }
-        if(pageKey==="online-voting") renderVotingHub(frameDoc,votingItems,activeAcademicYear);
+        if(pageKey==="online-voting" && votingItems) renderVotingHub(frameDoc,votingItems,activeAcademicYear);
         renderPageRows();
       });
       const stopAcademicYears=onSnapshot(collection(firestore,"academicYears"),snapshot=>{publicYears=snapshot.docs.map(item=>String(item.id||item.data().year||item.data().academicYear||"")).filter(year=>/^25\d{2}$/.test(year));renderPageRows();});
@@ -2808,11 +2815,10 @@ export default function StitchFrame({ desktopSrc, mobileSrc, title, pageKey }: P
         renderVotingHub(frameDoc,polls,activeAcademicYear);
       },error=>{
         console.error("[SCYP] Public voting polls could not be loaded:",error);
-        let notice=frameDoc.getElementById("yp-voting-load-error");
-        if(!notice){notice=frameDoc.createElement("p");notice.id="yp-voting-load-error";notice.setAttribute("role","alert");notice.className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700";const main=frameDoc.querySelector("main");main?.prepend(notice);}
-        notice.textContent="โหลดหัวข้อโหวตไม่สำเร็จ กรุณาลองใหม่อีกครั้งหรือติดต่อผู้ดูแลระบบ";
+        votingItems=undefined;
+        renderVotingHub(frameDoc,[],activeAcademicYear,"โหลดหัวข้อโหวตไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
       }) : () => {};
-      const stopVotingAuth = pageKey==="online-voting" && auth ? onAuthStateChanged(auth,user=>{
+      const stopVotingAuth = pageKey==="online-voting" && process.env.NEXT_PUBLIC_SCYP_READ_ONLY!=="1" && auth ? onAuthStateChanged(auth,user=>{
         const ballot = frameDoc as Document & { __ypSelectedVoteOptions?: Record<string,number> };
         ballot.__ypSelectedVoteOptions = {};
         updateVotingAuthUI(frameDoc,user);if(user)showSchoolEmailRequiredModal(frameDoc,user);else{const state=frameDoc as Document & {__ypSchoolEmailModal?:HTMLElement;__ypSchoolEmailLoginPending?:boolean};if(!state.__ypSchoolEmailLoginPending){state.__ypSchoolEmailModal?.remove();state.__ypSchoolEmailModal=undefined;}}const state=frameDoc as Document & {__ypVotingPolls?:PublicRow[];__ypSelectedPollId?:string};renderActivePoll(frameDoc,(state.__ypVotingPolls||[]).find(p=>p.id===state.__ypSelectedPollId));}) : () => {};

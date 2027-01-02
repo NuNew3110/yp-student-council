@@ -4,6 +4,7 @@ import { DriveError, getPickerAccessToken, verifyActiveAdmin } from "@/lib/serve
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  if (process.env.NEXT_PUBLIC_SCYP_READ_ONLY === "1") return new Response(null, { status: 403 });
   try {
     await verifyActiveAdmin(request);
     const accessToken = await getPickerAccessToken();

@@ -26,6 +26,7 @@ export default async function AdminSectionPage({
 }: {
   params: Promise<{ section: string }>;
 }) {
+  if (process.env.NEXT_PUBLIC_SCYP_READ_ONLY === "1") notFound();
   const { section } = await params;
   if (section === "projects") redirect("/admin/pages?tab=policies");
   if (!adminSections.includes(section as AdminSection)) notFound();

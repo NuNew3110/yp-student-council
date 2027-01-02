@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
+import PreviewLogin from "./PreviewLogin";
 import { db } from "@/lib/firebase";
 import { useActiveAcademicYear } from "@/lib/useActiveAcademicYear";
 
@@ -66,6 +67,7 @@ export default function PublicSiteHeader() {
 
   return (
     <>
+      {process.env.NEXT_PUBLIC_SCYP_READ_ONLY === "1" && <PreviewLogin />}
       <header className="scyp-home-header scyp-home-header-desktop">
         <div className="scyp-home-header-inner">
           <Link href="/" aria-label="กลับหน้าหลัก" className="scyp-home-brand">

@@ -7,6 +7,7 @@ const collections = ["settings", "academicYears", "uiTextOverrides", "pageConten
   "events", "albums", "policies", "achievements", "faqs", "faqCategories", "organizationGroups", "organizationMembers"];
 
 export async function POST(request: Request) {
+  if (process.env.NEXT_PUBLIC_SCYP_READ_ONLY === "1") return new Response(null, { status: 403 });
   try {
     const { uid } = await verifyActiveAdmin(request);
     if (process.env.SCYP_MEDIA_CLEANUP !== "true") return Response.json({ disabled: true }, { status: 503 });

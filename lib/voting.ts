@@ -16,6 +16,7 @@ export async function hasVotedInPoll(db: Firestore, user: { uid: string; email: 
 // Every marker is fixed and choice-free. Rules require all three writes together.
 export async function castVote(db: Firestore, user: { uid: string; email: string | null },
   pollId: string, options: string[], index: number) {
+  if (process.env.NEXT_PUBLIC_SCYP_READ_ONLY === "1") throw new Error("พรีวิวแบบอ่านอย่างเดียว");
   if (!user.email || !Number.isInteger(index) || index < 0 || index >= options.length) {
     throw new Error("กรุณาตรวจสอบบัญชีและตัวเลือก");
   }
@@ -30,6 +31,7 @@ export async function castVote(db: Firestore, user: { uid: string; email: string
 }
 
 export async function deleteClosedPoll(db: Firestore, pollId: string) {
+  if (process.env.NEXT_PUBLIC_SCYP_READ_ONLY === "1") throw new Error("พรีวิวแบบอ่านอย่างเดียว");
   const batch = writeBatch(db);
   batch.delete(doc(db, "polls", pollId));
   batch.set(doc(db, "retiredPolls", pollId), { retired: true });

@@ -6,6 +6,7 @@ export const runtime = "nodejs";
 const maxBytes = 10 * 1024 * 1024;
 
 export async function POST(request: Request) {
+  if (process.env.NEXT_PUBLIC_SCYP_READ_ONLY === "1") return new Response(null, { status: 403 });
   try {
     // Reject oversized requests before parsing multipart data into memory.
     const contentLength = Number(request.headers.get("content-length") || 0);
